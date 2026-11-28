@@ -14,30 +14,26 @@ class SendMoneyPage extends StatefulWidget {
 }
 
 class _SendMoneyPageState extends State<SendMoneyPage> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _phoneController =
-      TextEditingController(text: '+2519');
+  final TextEditingController _phoneController = TextEditingController();
 
   static const Color telebirrGreen = Color(0xFF88C440);
+  static const Color telebirrBlue = Color(0xFF0084D6);
+
+  final List> _recentContacts = [
+    {'name': 'Tekalgn', 'phone': '+251913834355'},
+    {'name': 'Dejene', 'phone': '+251911223344'},
+    {'name': 'DANEAL', 'phone': '+251922334455'},
+    {'name': 'Melikamu', 'phone': '+251933445566'},
+    {'name': 'LEYLA', 'phone': '+251944556677'},
+  ];
 
   @override
   void dispose() {
-    _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
 
-  void _goToAmountPage() async {
-    final name = _nameController.text.trim();
-    final phone = _phoneController.text.trim();
-
-    if (name.isEmpty || phone.length < 9) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter valid name and phone number')),
-      );
-      return;
-    }
-
+  Future<void> _goToAmountPage(String name, String phone) async {
     final sentAmount = await Navigator.push<double>(
       context,
       MaterialPageRoute(
@@ -54,68 +50,347 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     }
   }
 
+  void _onNextPressed() {
+    final rawPhone = _phoneController.text.trim();
+    if (rawPhone.length < 9) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid mobile number')),
+      );
+      return;
+    }
+
+    final formattedPhone = rawPhone.startsWith('+251')
+        ? rawPhone
+        : rawPhone.startsWith('0')
+            ? '+251${rawPhone.substring(1)}'
+            : '+251$rawPhone';
+
+    final nameController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: const Text(
+            'Recipient Name',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          content: TextField(
+            controller: nameController,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: 'Enter recipient name',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: telebirrBlue,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                final name = nameController.text.trim().isEmpty
+                    ? 'telebirr User'
+                    : nameController.text.trim();
+                Navigator.pop(dialogCtx);
+                _goToAmountPage(name, formattedPhone);
+              },
+              child: const Text('Continue'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF5F6F8),
         foregroundColor: Colors.black,
-        elevation: 0.5,
+        elevation: 0,
         title: const Text(
-          'Send Money',
+          'Send Money to Individual',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Enter Recipient Details',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            // FAYDA Promotional Banner
+            Container(
+              height: 112,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF0A4B5C),
+                    Color(0xFF1E7B6D),
+                    Color(0xFF88C440),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Text(
+                          'ethio telecom  |  telebirr',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Link your telebirr\nwith FAYDA',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.badge_outlined,
+                      color: Colors.white,
+                      size: 36,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _nameController,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: 'Name',
-                hintText: 'e.g. Abebe Kebede',
-                border: OutlineInputBorder(
+            const SizedBox(height: 8),
+            // Banner indicator dots
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: telebirrGreen,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: telebirrGreen, width: 1.2),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Mobile Number Input Card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Please Enter Mobile Number',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: telebirrGreen, width: 1.5),
+                    ),
+                    child: Row(
+                      children: [
+                        const Text(
+                          '+251',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            style: const TextStyle(fontSize: 15),
+                            decoration: const InputDecoration(
+                              hintText: '0913834355',
+                              hintStyle: TextStyle(color: Colors.black38),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.crop_free,
+                          color: telebirrGreen,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(
+                          Icons.contact_phone_outlined,
+                          color: telebirrGreen,
+                          size: 22,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: telebirrBlue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: _onNextPressed,
+                      child: const Text(
+                        'Next',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 22),
+
+            // Recent Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Recent',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    setState(() => _recentContacts.clear());
+                  },
+                  child: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.grey,
+                    size: 21,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Recent List Card
+            if (_recentContacts.isNotEmpty)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: 'Mobile Number',
-                suffixIcon: const Icon(Icons.check_circle, color: telebirrGreen),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _recentContacts.length,
+                  separatorBuilder: (_, __) => Divider(
+                    height: 1,
+                    indent: 64,
+                    color: Colors.grey.shade200,
+                  ),
+                  itemBuilder: (context, index) {
+                    final contact = _recentContacts[index];
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      leading: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFC107),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.person,
+                          color: Colors.white,
+                          size: 26,
+                        ),
+                      ),
+                      title: Text(
+                        contact['name']!,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: Colors.black26,
+                      ),
+                      onTap: () => _goToAmountPage(
+                        contact['name']!,
+                        contact['phone']!,
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: telebirrGreen,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              onPressed: _goToAmountPage,
-              child: const Text(
-                'Next',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
           ],
         ),
       ),
