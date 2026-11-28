@@ -3,23 +3,25 @@ import 'package:flutter/material.dart';
 List<String> topGridLabel = [
   'Send Money',
   'Cash In/Out',
-  'Airtime/Packages',
-  'Request Money',
+  'Airtime/Buy Package',
+  'Zemen GEBEYA',
   'Financial Service With Dashen',
   'Financial Service With CBE',
-  'Pay for Merchants',
-  'App'
-];
-List<String> bottomGridLabel = [
-  '33rd Chrismass traid fair',
-  'Pay Ethio telecome Bill',
-  'Schedule Payment',
+  'Financial Service with Siinqee',
   'Transfer to Bank',
-  'Transfer to Wallet',
-  'Fuel payment',
-  'Nearby Fuel Station',
-  'More'
 ];
+
+List<String> bottomGridLabel = [
+  'Financial Service with Awash',
+  'Pay for Merchant',
+  'teleEV Charging',
+  'TOLO Payment',
+  'AA Traffic Penalty Payment',
+  'AATMA Parking Payment',
+  'tele Device Financing',
+  'More',
+];
+
 
 List<Image> carouselImages = const [
   Image(image: AssetImage('images/banner-1.jpg')),
