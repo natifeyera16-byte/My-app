@@ -20,9 +20,13 @@ class _MainScreenState extends State<MainScreen> {
       child: Text('Apps'),
     ),
     Center(
+      child: Text('Engage'),
+    ),
+    Center(
       child: Text('Account'),
     ),
   ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,9 +40,9 @@ class _MainScreenState extends State<MainScreen> {
           elevation: 0,
           currentIndex: _currentIndex,
           type: BottomNavigationBarType.fixed,
-          backgroundColor: const Color.fromRGBO(141, 199, 63, 0.85),
+          backgroundColor: const Color(0xFF88C440),
           selectedItemColor: Colors.white,
-          unselectedItemColor: Colors.white.withOpacity(.60),
+          unselectedItemColor: Colors.white.withOpacity(.70),
           selectedFontSize: 12,
           unselectedFontSize: 12,
           onTap: (value) {
@@ -51,21 +55,19 @@ class _MainScreenState extends State<MainScreen> {
             ),
             BottomNavigationBarItem(
               label: 'Payment',
-              icon: Icon(
-                Icons.payment,
-              ),
+              icon: Icon(Icons.payment_outlined),
             ),
             BottomNavigationBarItem(
               label: 'Apps',
-              icon: Icon(
-                Icons.apps,
-              ),
+              icon: Icon(Icons.grid_view_outlined),
+            ),
+            BottomNavigationBarItem(
+              label: 'Engage',
+              icon: Icon(Icons.chat_bubble_outline),
             ),
             BottomNavigationBarItem(
               label: 'Account',
-              icon: Icon(
-                Icons.person_2_outlined,
-              ),
+              icon: Icon(Icons.person_outline),
             ),
           ],
         ),
