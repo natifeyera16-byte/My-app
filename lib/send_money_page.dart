@@ -63,7 +63,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
         foregroundColor: Colors.black,
         elevation: 0.5,
         title: const Text(
-          'Send Money - Recipient',
+          'Send Money',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
         ),
       ),
@@ -82,7 +82,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: 'Name',
-                hintText: 'e.g. Abebe',
+                hintText: 'e.g. Abebe Kebede',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -142,6 +142,7 @@ class SendMoneyAmountPage extends StatefulWidget {
 class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
   String _amount = '';
   final TextEditingController _noteController = TextEditingController();
+  static const Color telebirrGreen = Color(0xFF88C440);
 
   @override
   void dispose() {
@@ -187,6 +188,7 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
     }
 
     final TextEditingController pinController = TextEditingController();
+    String errorText = '';
 
     showDialog(
       context: context,
@@ -194,7 +196,19 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
       builder: (dialogCtx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            void submitPin() {
+              if (pinController.text.length == 6) {
+                Navigator.pop(dialogCtx);
+                _finishTransaction(parsed);
+              } else {
+                setDialogState(() {
+                  errorText = 'Please enter 6-digit PIN';
+                });
+              }
+            }
+
             return AlertDialog(
+              backgroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -226,30 +240,53 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       letterSpacing: 12,
                       fontWeight: FontWeight.bold,
                     ),
                     decoration: InputDecoration(
                       counterText: '',
+                      hintText: '••••••',
+                      hintStyle: const TextStyle(color: Colors.black26),
                       filled: true,
                       fillColor: Colors.grey.shade100,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                     ),
                     onChanged: (val) {
-                      if (val.length == 6) {
-                        Navigator.pop(dialogCtx);
-                        _finishTransaction(parsed);
+                      if (errorText.isNotEmpty) {
+                        setDialogState(() => errorText = '');
                       }
                     },
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Enter any 6-digit PIN',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  if (errorText.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      errorText,
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: telebirrGreen,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: submitPin,
+                      child: const Text(
+                        'OK',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -302,7 +339,7 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
         foregroundColor: Colors.black,
         elevation: 0.5,
         title: const Text(
-          'Send Money - Amount',
+          'Send Money',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
         ),
       ),
@@ -414,7 +451,7 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
                           height: 155,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E88E5),
+                            color: telebirrGreen,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
@@ -466,95 +503,136 @@ class TelebirrReceiptPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 14),
-              const CircleAvatar(
-                radius: 30,
-                backgroundColor: telebirrGreen,
-                child: Icon(Icons.check, color: Colors.white, size: 38),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: const [
+                      Icon(Icons.download_outlined,
+                          color: telebirrGreen, size: 22),
+                      SizedBox(width: 4),
+                      Text('Download',
+                          style: TextStyle(
+                              color: telebirrGreen,
+                              fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                  Row(
+                    children: const [
+                      Icon(Icons.share_outlined,
+                          color: telebirrGreen, size: 20),
+                      SizedBox(width: 4),
+                      Text('Share',
+                          style: TextStyle(
+                              color: telebirrGreen,
+                              fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              const Text(
-                'Successful',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: telebirrGreen,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 16),
-              RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(
-                  style: const TextStyle(color: Colors.black),
-                  children: [
-                    TextSpan(
-                      text: '-${amount.toStringAsFixed(2)} ',
-                      style: const TextStyle(
-                          fontSize: 30, fontWeight: FontWeight.bold),
-                    ),
-                    const TextSpan(
-                      text: '(ETB)',
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              const Divider(),
-              const SizedBox(height: 10),
-              _row('Transaction Time:', transactionTime),
-              _row('Transaction Type:', 'Transfer Money'),
-              _row('Transaction To:', recipientName),
-              _row('Account Number:', phoneNumber),
-              _row('Transaction Number:', transactionId),
-              if (note.isNotEmpty) _row('Note:', note),
-              const SizedBox(height: 22),
-              Center(
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: CustomPaint(
-                        size: const Size(120, 120),
-                        painter: _SimpleQrPainter(transactionId),
-                      ),
+                    const SizedBox(height: 10),
+                    const CircleAvatar(
+                      radius: 28,
+                      backgroundColor: telebirrGreen,
+                      child: Icon(Icons.check, color: Colors.white, size: 36),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 10),
                     const Text(
-                      'Scan QR to verify receipt',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      'Successful',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: telebirrGreen,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
+                    const SizedBox(height: 16),
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: const TextStyle(color: Colors.black),
+                        children: [
+                          TextSpan(
+                            text: '-${amount.toStringAsFixed(2)} ',
+                            style: const TextStyle(
+                                fontSize: 32, fontWeight: FontWeight.bold),
+                          ),
+                          const TextSpan(
+                            text: '(ETB)',
+                            style:
+                                TextStyle(fontSize: 14, color: Colors.black54),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const Divider(thickness: 1),
+                    const SizedBox(height: 12),
+                    _row('Transaction Time:', transactionTime),
+                    _row('Transaction Type:', 'Transfer Money'),
+                    _row('Transaction To:', recipientName),
+                    _row('Account Number:', phoneNumber),
+                    _row('Transaction Number:', transactionId),
+                    if (note.isNotEmpty) _row('Note:', note),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: CustomPaint(
+                          size: const Size(125, 125),
+                          painter: _SimpleQrPainter(transactionId),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'QR Code',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: telebirrGreen,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: telebirrGreen,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'Finished',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Finished',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -562,13 +640,13 @@ class TelebirrReceiptPage extends StatelessWidget {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
               style: const TextStyle(color: Colors.black54, fontSize: 13.5)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,
