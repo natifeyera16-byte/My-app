@@ -33,7 +33,8 @@ class _BalanceInfoState extends State<BalanceInfo> {
   @override
   Widget build(BuildContext context) {
     final String balance =
-        showBalance ? Random().nextInt(1000).toString() : '******';
+                showBalance ? (widget.label.contains('Balance') ? '67,657' : '500.00') : '******';
+
     return Column(
       crossAxisAlignment: widget.crossAxisAlignment,
       children: [
