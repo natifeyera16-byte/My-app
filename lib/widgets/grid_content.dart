@@ -99,3 +99,25 @@ class GridIcons extends StatelessWidget {
     );
   }
 }
+
+List<Widget> topGridIcon = const [
+  GridIcons(icon: Icons.account_balance_wallet_outlined),
+  GridIcons(icon: Icons.payments_outlined),
+  GridIcons(icon: Icons.ad_units_outlined),
+  GridIcons(icon: Icons.shopping_bag_outlined),
+  GridIcons(icon: Icons.account_balance_outlined),
+  GridIcons(icon: Icons.account_balance),
+  GridIcons(icon: Icons.savings_outlined),
+  GridIcons(icon: Icons.compare_arrows),
+];
+
+List<Widget> bottomGridIcon = const [
+  GridIcons(icon: Icons.account_balance_outlined),
+  GridIcons(icon: Icons.storefront_outlined),
+  GridIcons(icon: Icons.ev_station_outlined),
+  GridIcons(icon: Icons.payment_outlined),
+  GridIcons(icon: Icons.directions_car_outlined),
+  GridIcons(icon: Icons.local_parking_outlined),
+  GridIcons(icon: Icons.phone_android_outlined),
+  GridIcons(icon: Icons.add_circle_outline),
+];
