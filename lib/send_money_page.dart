@@ -6,7 +6,7 @@ class SendMoneyPage extends StatefulWidget {
 
   const SendMoneyPage({
     Key? key,
-    this.currentBalance = 65846.00,
+    this.currentBalance = 67657.00,
   }) : super(key: key);
 
   @override
@@ -14,12 +14,14 @@ class SendMoneyPage extends StatefulWidget {
 }
 
 class _SendMoneyPageState extends State<SendMoneyPage> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController =
+      TextEditingController(text: '+251');
 
   static const Color telebirrGreen = Color(0xFF88C440);
   static const Color telebirrBlue = Color(0xFF0084D6);
 
-  final  _recentContacts = [
+  final _recentContacts = [
     {'name': 'Tekalgn', 'phone': '+251913834355'},
     {'name': 'Dejene', 'phone': '+251911223344'},
     {'name': 'DANEAL', 'phone': '+251922334455'},
@@ -29,6 +31,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 
   @override
   void dispose() {
+    _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -51,68 +54,19 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   }
 
   void _onNextPressed() {
-    final rawPhone = _phoneController.text.trim();
-    if (rawPhone.length < 9) {
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+
+    if (name.isEmpty || phone.length < 9) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid mobile number')),
+        const SnackBar(
+          content: Text('Please enter valid name and mobile number'),
+        ),
       );
       return;
     }
 
-    final formattedPhone = rawPhone.startsWith('+251')
-        ? rawPhone
-        : rawPhone.startsWith('0')
-            ? '+251${rawPhone.substring(1)}'
-            : '+251$rawPhone';
-
-    final nameController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (dialogCtx) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          title: const Text(
-            'Recipient Name',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-          content: TextField(
-            controller: nameController,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              hintText: 'Enter recipient name',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: telebirrBlue,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                final name = nameController.text.trim().isEmpty
-                    ? 'telebirr User'
-                    : nameController.text.trim();
-                Navigator.pop(dialogCtx);
-                _goToAmountPage(name, formattedPhone);
-              },
-              child: const Text('Continue'),
-            ),
-          ],
-        );
-      },
-    );
+    _goToAmountPage(name, phone);
   }
 
   @override
@@ -133,93 +87,8 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // FAYDA Promotional Banner
-            Container(
-              height: 112,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF0A4B5C),
-                    Color(0xFF1E7B6D),
-                    Color(0xFF88C440),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Text(
-                          'ethio telecom  |  telebirr',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Link your telebirr\nwith FAYDA',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            height: 1.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.badge_outlined,
-                      color: Colors.white,
-                      size: 36,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Banner indicator dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: telebirrGreen,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: telebirrGreen, width: 1.2),
-                  ),
-                ),
-              ],
-            ),
+            const _FaydaBanner(),
             const SizedBox(height: 12),
-
-            // Mobile Number Input Card
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -230,14 +99,33 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Please Enter Mobile Number',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      color: Colors.black87,
-                      fontWeight: FontWeight.w400,
+                    'Recipient Name',
+                    style: TextStyle(fontSize: 14, color: Colors.black87),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300, width: 1.3),
+                    ),
+                    child: TextField(
+                      controller: _nameController,
+                      textCapitalization: TextCapitalization.words,
+                      style: const TextStyle(fontSize: 15),
+                      decoration: const InputDecoration(
+                        hintText: 'e.g. Abebe Kebede',
+                        hintStyle: TextStyle(color: Colors.black38),
+                        border: InputBorder.none,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Please Enter Mobile Number',
+                    style: TextStyle(fontSize: 14, color: Colors.black87),
+                  ),
+                  const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
@@ -246,38 +134,23 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     ),
                     child: Row(
                       children: [
-                        const Text(
-                          '+251',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
                             controller: _phoneController,
                             keyboardType: TextInputType.phone,
                             style: const TextStyle(fontSize: 15),
                             decoration: const InputDecoration(
-                              hintText: '0913834355',
+                              hintText: '+251913834355',
                               hintStyle: TextStyle(color: Colors.black38),
                               border: InputBorder.none,
                             ),
                           ),
                         ),
-                        const Icon(
-                          Icons.crop_free,
-                          color: telebirrGreen,
-                          size: 22,
-                        ),
+                        const Icon(Icons.crop_free,
+                            color: telebirrGreen, size: 22),
                         const SizedBox(width: 12),
-                        const Icon(
-                          Icons.contact_phone_outlined,
-                          color: telebirrGreen,
-                          size: 22,
-                        ),
+                        const Icon(Icons.contact_phone_outlined,
+                            color: telebirrGreen, size: 22),
                       ],
                     ),
                   ),
@@ -298,19 +171,14 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                       child: const Text(
                         'Next',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
+                            fontSize: 16, fontWeight: FontWeight.w500),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 22),
-
-            // Recent Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -323,20 +191,13 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () {
-                    setState(() => _recentContacts.clear());
-                  },
-                  child: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.grey,
-                    size: 21,
-                  ),
+                  onTap: () => setState(() => _recentContacts.clear()),
+                  child: const Icon(Icons.delete_outline,
+                      color: Colors.grey, size: 21),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-
-            // Recent List Card
             if (_recentContacts.isNotEmpty)
               Container(
                 decoration: BoxDecoration(
@@ -356,9 +217,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     final contact = _recentContacts[index];
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
+                          horizontal: 14, vertical: 4),
                       leading: Container(
                         width: 38,
                         height: 38,
@@ -366,23 +225,16 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                           color: const Color(0xFFFFC107),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(
-                          Icons.person,
-                          color: Colors.white,
-                          size: 26,
-                        ),
+                        child: const Icon(Icons.person,
+                            color: Colors.white, size: 26),
                       ),
                       title: Text(
                         contact['name']!,
                         style: const TextStyle(
-                          fontSize: 15,
-                          color: Colors.black87,
-                        ),
+                            fontSize: 15, color: Colors.black87),
                       ),
-                      trailing: const Icon(
-                        Icons.chevron_right,
-                        color: Colors.black26,
-                      ),
+                      trailing: const Icon(Icons.chevron_right,
+                          color: Colors.black26),
                       onTap: () => _goToAmountPage(
                         contact['name']!,
                         contact['phone']!,
@@ -394,6 +246,98 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FaydaBanner extends StatelessWidget {
+  const _FaydaBanner();
+  static const Color telebirrGreen = Color(0xFF88C440);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          height: 110,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF0A4B5C),
+                Color(0xFF1E7B6D),
+                Color(0xFF88C440),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Text(
+                      'ethio telecom  |  telebirr',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Link your telebirr\nwith FAYDA',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.badge_outlined,
+                    color: Colors.white, size: 34),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: telebirrGreen,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: telebirrGreen, width: 1.2),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -444,7 +388,7 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
   String _generateTransactionId() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final rand = Random();
-    return 'C${List.generate(9, (_) => chars[rand.nextInt(chars.length)]).join()}';
+    return 'D${List.generate(9, (_) => chars[rand.nextInt(chars.length)]).join()}';
   }
 
   String _formatNow() {
@@ -471,6 +415,8 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
       builder: (dialogCtx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final pinText = pinController.text;
+
             void submitPin() {
               if (pinController.text.length == 6) {
                 Navigator.pop(dialogCtx);
@@ -482,88 +428,144 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
               }
             }
 
-            return AlertDialog(
+            return Dialog(
               backgroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
-              title: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(dialogCtx),
-                    child: const Icon(Icons.close, size: 22),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Enter PIN',
-                      textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => Navigator.pop(dialogCtx),
+                          child: const Icon(Icons.close,
+                              size: 22, color: Colors.black54),
+                        ),
+                        const Expanded(
+                          child: Text(
+                            'Enter PIN',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 22),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 22),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: pinController,
-                    autofocus: true,
-                    obscureText: true,
-                    maxLength: 6,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      letterSpacing: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    decoration: InputDecoration(
-                      counterText: '',
-                      hintText: '••••••',
-                      hintStyle: const TextStyle(color: Colors.black26),
-                      filled: true,
-                      fillColor: Colors.grey.shade100,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
+                    const SizedBox(height: 12),
+                    Divider(height: 1, color: Colors.grey.shade200),
+                    const SizedBox(height: 14),
+                    Text(
+                      'ETB ${parsed.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
                       ),
                     ),
-                    onChanged: (val) {
-                      if (errorText.isNotEmpty) {
-                        setDialogState(() => errorText = '');
-                      }
-                    },
-                  ),
-                  if (errorText.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Text(
-                      errorText,
-                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                      'To ${widget.recipientName}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.black54,
+                      ),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: telebirrGreen,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                    const SizedBox(height: 20),
+                    // 6-box Telebirr PIN field
+                    SizedBox(
+                      height: 48,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: List.generate(6, (i) {
+                              final filled = i < pinText.length;
+                              final isActive = i == pinText.length;
+                              return Container(
+                                width: 40,
+                                height: 46,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF7F8FA),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? telebirrGreen
+                                        : Colors.grey.shade300,
+                                    width: isActive ? 1.8 : 1.2,
+                                  ),
+                                ),
+                                child: filled
+                                    ? Container(
+                                        width: 11,
+                                        height: 11,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.black87,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
+                            }),
+                          ),
+                          Opacity(
+                            opacity: 0.0,
+                            child: TextField(
+                              controller: pinController,
+                              autofocus: true,
+                              maxLength: 6,
+                              keyboardType: TextInputType.number,
+                              decoration:
+                                  const InputDecoration(counterText: ''),
+                              onChanged: (val) {
+                                setDialogState(() {
+                                  errorText = '';
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (errorText.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText,
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 44,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: telebirrGreen,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: submitPin,
+                        child: const Text(
+                          'OK',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                       ),
-                      onPressed: submitPin,
-                      child: const Text(
-                        'OK',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -582,7 +584,6 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
           amount: amount,
           transactionId: _generateTransactionId(),
           transactionTime: _formatNow(),
-          note: _noteController.text.trim(),
         ),
       ),
     );
@@ -759,7 +760,6 @@ class TelebirrReceiptPage extends StatelessWidget {
   final double amount;
   final String transactionId;
   final String transactionTime;
-  final String note;
 
   const TelebirrReceiptPage({
     Key? key,
@@ -768,10 +768,39 @@ class TelebirrReceiptPage extends StatelessWidget {
     required this.amount,
     required this.transactionId,
     required this.transactionTime,
-    this.note = '',
   }) : super(key: key);
 
   static const Color telebirrGreen = Color(0xFF88C440);
+
+  void _showQrModal(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text('Transaction QR Code',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomPaint(
+              size: const Size(180, 180),
+              painter: _SimpleQrPainter(transactionId),
+            ),
+            const SizedBox(height: 10),
+            Text(transactionId,
+                style: const TextStyle(color: Colors.black54, fontSize: 13)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close', style: TextStyle(color: telebirrGreen)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -781,7 +810,7 @@ class TelebirrReceiptPage extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -789,10 +818,11 @@ class TelebirrReceiptPage extends StatelessWidget {
                     children: const [
                       Icon(Icons.download_outlined,
                           color: telebirrGreen, size: 22),
-                      SizedBox(width: 4),
+                      SizedBox(width: 6),
                       Text('Download',
                           style: TextStyle(
                               color: telebirrGreen,
+                              fontSize: 15,
                               fontWeight: FontWeight.w500)),
                     ],
                   ),
@@ -800,10 +830,11 @@ class TelebirrReceiptPage extends StatelessWidget {
                     children: const [
                       Icon(Icons.share_outlined,
                           color: telebirrGreen, size: 20),
-                      SizedBox(width: 4),
+                      SizedBox(width: 6),
                       Text('Share',
                           style: TextStyle(
                               color: telebirrGreen,
+                              fontSize: 15,
                               fontWeight: FontWeight.w500)),
                     ],
                   ),
@@ -813,11 +844,11 @@ class TelebirrReceiptPage extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 6),
                     const CircleAvatar(
                       radius: 28,
                       backgroundColor: telebirrGreen,
@@ -829,11 +860,11 @@ class TelebirrReceiptPage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: telebirrGreen,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 30),
                     RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
@@ -842,68 +873,73 @@ class TelebirrReceiptPage extends StatelessWidget {
                           TextSpan(
                             text: '-${amount.toStringAsFixed(2)} ',
                             style: const TextStyle(
-                                fontSize: 32, fontWeight: FontWeight.bold),
+                                fontSize: 34, fontWeight: FontWeight.w500),
                           ),
                           const TextSpan(
                             text: '(ETB)',
                             style:
-                                TextStyle(fontSize: 14, color: Colors.black54),
+                                TextStyle(fontSize: 13, color: Colors.black87),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const Divider(thickness: 1),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 36),
+                    Divider(thickness: 1, color: Colors.grey.shade200),
+                    const SizedBox(height: 8),
                     _row('Transaction Time:', transactionTime),
                     _row('Transaction Type:', 'Transfer Money'),
                     _row('Transaction To:', recipientName),
-                    _row('Account Number:', phoneNumber),
                     _row('Transaction Number:', transactionId),
-                    if (note.isNotEmpty) _row('Note:', note),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: CustomPaint(
-                          size: const Size(125, 125),
-                          painter: _SimpleQrPainter(transactionId),
+                    const SizedBox(height: 14),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        onTap: () => _showQrModal(context),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.qr_code_2,
+                                color: telebirrGreen, size: 22),
+                            SizedBox(width: 4),
+                            Text(
+                              'QR Code',
+                              style: TextStyle(
+                                color: telebirrGreen,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'QR Code',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                    const SizedBox(height: 18),
+                    const _FaydaBanner(),
+                    const SizedBox(height: 32),
+                    Center(
+                      child: SizedBox(
+                        width: 210,
+                        height: 46,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: telebirrGreen,
+                            foregroundColor: Colors.white,
+                            elevation: 1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text(
+                            'Finished',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                   ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: telebirrGreen,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Finished',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
                 ),
               ),
             ),
@@ -915,21 +951,22 @@ class TelebirrReceiptPage extends StatelessWidget {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(color: Colors.black54, fontSize: 13.5)),
+              style: const TextStyle(color: Colors.black45, fontSize: 14)),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
               style: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500),
+                color: Colors.black87,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],
