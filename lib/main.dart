@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'telebirr SuperApp',
+      title: 'Telebirr',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: mainColor,
@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// 1. Splash Screen (መክፈቻ ገጽ)
+// 1. Splash Screen (2 Seconds)
 class TelebirrSplashScreen extends StatefulWidget {
   const TelebirrSplashScreen({super.key});
 
@@ -39,7 +39,8 @@ class _TelebirrSplashScreenState extends State<TelebirrSplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () {
+    Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const TelebirrLoginPage()),
@@ -50,46 +51,81 @@ class _TelebirrSplashScreenState extends State<TelebirrSplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF88C440),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 140,
-              height: 140,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  )
-                ],
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 0.95,
+            colors: [
+              Color(0xFFF3F9EC),
+              Color(0xFFC5E59F),
+              Color(0xFF91C950),
+            ],
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'images/telebirr-logo.png',
+                height: 85,
+                errorBuilder: (_, __, ___) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(Icons.account_balance_wallet,
+                        size: 56, color: Color(0xFF0072BC)),
+                    SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'ቴሌብር',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0072BC),
+                            height: 1.0,
+                          ),
+                        ),
+                        Text(
+                          'telebirr',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFF3B71B),
+                            height: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              child: const Icon(Icons.account_balance_wallet_outlined,
-                  size: 80, color: Color(0xFF0084D6)),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'telebirr',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+              const SizedBox(height: 14),
+              RichText(
+                text: const TextSpan(
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'Super',
+                      style: TextStyle(color: Color(0xFF0072BC)),
+                    ),
+                    TextSpan(
+                      text: 'App',
+                      style: TextStyle(color: Color(0xFFF3B71B)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const Text(
-              'SuperApp',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFFFFC107),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -105,9 +141,8 @@ class TelebirrLoginPage extends StatefulWidget {
 }
 
 class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
-  // ስልክ ቁጥሩን ቋሚ አድርገነዋል
   final TextEditingController _phoneController =
-      TextEditingController(text: '+251968202653');
+      TextEditingController(text: '+251  968202653');
 
   static const Color telebirrGreen = Color(0xFF88C440);
   static const Color telebirrBlue = Color(0xFF0084D6);
@@ -138,43 +173,44 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.public, color: telebirrGreen, size: 28),
-                      SizedBox(width: 6),
-                      Text(
-                        'ethio telecom',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                  Image.asset(
+                    'images/ethio-logo.png',
+                    height: 30,
+                    errorBuilder: (_, __, ___) => const Row(
+                      children: [
+                        Icon(Icons.public, color: telebirrGreen, size: 28),
+                        SizedBox(width: 6),
+                        Text(
+                          'ethio telecom',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  Row(
-                    children: const [
-                      Icon(Icons.account_balance_wallet_outlined,
-                          color: telebirrBlue, size: 24),
-                      SizedBox(width: 4),
-                      Text(
-                        'telebirr',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: telebirrGreen,
-                        ),
+                  Image.asset(
+                    'images/telebirr-logo.png',
+                    height: 32,
+                    errorBuilder: (_, __, ___) => const Text(
+                      'telebirr',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: telebirrGreen,
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 18),
-              Align(
+              const Align(
                 alignment: Alignment.centerRight,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text(
                       'English',
                       style: TextStyle(
@@ -188,7 +224,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: 60),
+              const SizedBox(height: 55),
               const Text(
                 'Welcome to telebirr SuperApp!',
                 textAlign: TextAlign.center,
@@ -220,26 +256,18 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Container(
-                    width: 64,
-                    height: 3,
-                    color: telebirrGreen,
-                  ),
+                  Container(width: 64, height: 3, color: telebirrGreen),
                 ],
               ),
               const SizedBox(height: 34),
               const Text(
                 'Mobile Number',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  color: Colors.black54,
-                ),
+                style: TextStyle(fontSize: 14.5, color: Colors.black54),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                readOnly: true, // ስልክ ቁጥሩ እንዳይቀየር ቋሚ አድርገነዋል
+                readOnly: true,
                 style: const TextStyle(fontSize: 15.5, color: Colors.black87),
                 decoration: InputDecoration(
                   filled: true,
@@ -274,17 +302,14 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                   onPressed: _goToPinPage,
                   child: const Text(
                     'Next',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   Text(
                     "Don't have an account?  ",
                     style: TextStyle(fontSize: 13.5, color: Colors.black87),
@@ -300,9 +325,9 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                 ],
               ),
               const SizedBox(height: 26),
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: const [
+                children: [
                   Text(
                     'teleHub',
                     style: TextStyle(
@@ -321,7 +346,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 45),
               const Text(
                 'Terms and Conditions',
                 textAlign: TextAlign.center,
@@ -341,7 +366,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -350,7 +374,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   }
 }
 
-// 3. Enter PIN Page (ሙሉ ስክሪን የPIN ገጽ)
+// 3. Full-Screen Enter PIN Page
 class TelebirrPinPage extends StatefulWidget {
   const TelebirrPinPage({super.key});
 
@@ -363,14 +387,11 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
 
   void _onKeyTap(String value) {
     if (_pin.length < 6) {
-      setState(() {
-        _pin += value;
-      });
+      setState(() => _pin += value);
     }
-
-    // ባለ 6 አሃዝ ሲሞላ በቀጥታ ወደ ዋናው ገጽ (MainScreen) ይወስደዋል
     if (_pin.length == 6) {
-      Timer(const Duration(milliseconds: 300), () {
+      Timer(const Duration(milliseconds: 250), () {
+        if (!mounted) return;
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const MainScreen()),
@@ -382,9 +403,7 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
 
   void _onBackspace() {
     if (_pin.isNotEmpty) {
-      setState(() {
-        _pin = _pin.substring(0, _pin.length - 1);
-      });
+      setState(() => _pin = _pin.substring(0, _pin.length - 1));
     }
   }
 
@@ -393,15 +412,11 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
       child: InkWell(
         onTap: () => _onKeyTap(value),
         child: Container(
-          height: 80,
+          height: 76,
           alignment: Alignment.center,
           child: Text(
             value,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.normal,
-              color: Colors.black87,
-            ),
+            style: const TextStyle(fontSize: 26, color: Colors.black87),
           ),
         ),
       ),
@@ -418,7 +433,7 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
             Align(
               alignment: Alignment.topLeft,
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(12.0),
                 child: IconButton(
                   icon: const Icon(Icons.close, color: Colors.black54, size: 28),
                   onPressed: () => Navigator.pop(context),
@@ -428,11 +443,7 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
             const SizedBox(height: 30),
             const Text(
               'Enter PIN',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w400,
-                color: Colors.black87,
-              ),
+              style: TextStyle(fontSize: 20, color: Colors.black87),
             ),
             const SizedBox(height: 24),
             Row(
@@ -464,20 +475,13 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
               ),
             ),
             const Spacer(),
-            // የቁጥር መጫኛ ሰሌዳ
-            Container(
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Column(
                 children: [
-                  Row(
-                    children: [_buildKey('1'), _buildKey('2'), _buildKey('3')],
-                  ),
-                  Row(
-                    children: [_buildKey('4'), _buildKey('5'), _buildKey('6')],
-                  ),
-                  Row(
-                    children: [_buildKey('7'), _buildKey('8'), _buildKey('9')],
-                  ),
+                  Row(children: [_buildKey('1'), _buildKey('2'), _buildKey('3')]),
+                  Row(children: [_buildKey('4'), _buildKey('5'), _buildKey('6')]),
+                  Row(children: [_buildKey('7'), _buildKey('8'), _buildKey('9')]),
                   Row(
                     children: [
                       const Expanded(child: SizedBox()),
@@ -486,9 +490,9 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
                         child: InkWell(
                           onTap: _onBackspace,
                           child: Container(
-                            height: 80,
+                            height: 76,
                             alignment: Alignment.center,
-                            child: const Icon(Icons.backspace_outlined,
+                            child: const Icon(Icons.arrow_back,
                                 size: 24, color: Colors.black87),
                           ),
                         ),
