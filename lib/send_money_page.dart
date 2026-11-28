@@ -19,7 +19,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   static const Color telebirrGreen = Color(0xFF88C440);
   static const Color telebirrBlue = Color(0xFF0084D6);
 
-  final List> _recentContacts = [
+  final  _recentContacts = [
     {'name': 'Tekalgn', 'phone': '+251913834355'},
     {'name': 'Dejene', 'phone': '+251911223344'},
     {'name': 'DANEAL', 'phone': '+251922334455'},
