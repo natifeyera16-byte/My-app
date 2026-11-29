@@ -22,11 +22,13 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.16.9'
-
           channel: 'stable'
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Update App Logo
+        run: flutter pub run flutter_launcher_icons
 
       - name: Build APK
         run: flutter build apk --release
