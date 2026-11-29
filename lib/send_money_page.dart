@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+// Step 1: Enter Mobile Number ONLY
 class SendMoneyPage extends StatefulWidget {
   const SendMoneyPage({super.key});
 
@@ -9,21 +10,163 @@ class SendMoneyPage extends StatefulWidget {
 }
 
 class _SendMoneyPageState extends State<SendMoneyPage> {
-  final TextEditingController _nameController =
-      TextEditingController(text: 'Feyera');
-  final TextEditingController _phoneController =
-      TextEditingController(text: '251911986565');
+  final TextEditingController _phoneController = TextEditingController();
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _goToAmountPage() {
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _SendMoneyAmountPage(receiverPhone: phone),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canContinue = _phoneController.text.trim().isNotEmpty;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F6F5),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF5F6F5),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Send Money',
+          style: TextStyle(
+            color: Colors.black87,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(18.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Enter Mobile Number',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    autofocus: true,
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(fontSize: 16, color: Colors.black87),
+                    decoration: InputDecoration(
+                      hintText: '2519...',
+                      hintStyle: const TextStyle(color: Colors.black26),
+                      filled: true,
+                      fillColor: const Color(0xFFF7F8F7),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canContinue
+                      ? const Color(0xFF8CC63F)
+                      : const Color(0xFFD5E6C5),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: canContinue ? _goToAmountPage : null,
+                child: const Text(
+                  'Next',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Step 2: Amount Screen with Invisible Editable Name Above Phone Number
+class _SendMoneyAmountPage extends StatefulWidget {
+  final String receiverPhone;
+
+  const _SendMoneyAmountPage({required this.receiverPhone});
+
+  @override
+  State<_SendMoneyAmountPage> createState() => _SendMoneyAmountPageState();
+}
+
+class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
+  final FocusNode _nameFocusNode = FocusNode();
+  final FocusNode _noteFocusNode = FocusNode();
 
   String _amount = '';
 
   @override
+  void initState() {
+    super.initState();
+    _nameFocusNode.addListener(_onFocusChange);
+    _noteFocusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _nameFocusNode.removeListener(_onFocusChange);
+    _noteFocusNode.removeListener(_onFocusChange);
+    _nameFocusNode.dispose();
+    _noteFocusNode.dispose();
     _nameController.dispose();
-    _phoneController.dispose();
     _noteController.dispose();
     super.dispose();
   }
+
+  bool get _isSystemKeyboardActive =>
+      _nameFocusNode.hasFocus || _noteFocusNode.hasFocus;
 
   void _onKeyTap(String val) {
     setState(() {
@@ -43,6 +186,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 
   void _showPinDialog() {
     if (_amount.isEmpty || double.tryParse(_amount) == null) return;
+    FocusScope.of(context).unfocus();
     final formattedAmount = double.parse(_amount).toStringAsFixed(2);
     String pin = '';
 
@@ -61,14 +205,14 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                 Future.delayed(const Duration(milliseconds: 200), () {
                   if (!mounted) return;
                   Navigator.pop(ctx);
+                  final typedName = _nameController.text.trim();
                   Navigator.pushReplacement(
                     this.context,
                     MaterialPageRoute(
                       builder: (_) => ReceiptPage(
-                        receiverName: _nameController.text.trim().isEmpty
-                            ? 'Feyera'
-                            : _nameController.text.trim(),
-                        receiverPhone: _phoneController.text.trim(),
+                        receiverName: typedName.isEmpty
+                            ? widget.receiverPhone
+                            : typedName,
                         amount: formattedAmount,
                       ),
                     ),
@@ -91,7 +235,8 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     height: 58,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade200, width: 0.5),
+                      border:
+                          Border.all(color: Colors.grey.shade200, width: 0.5),
                     ),
                     child: Text(
                       v,
@@ -109,7 +254,6 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
             return Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // Center White PIN Card
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 22),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
@@ -144,14 +288,15 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                               text: formattedAmount,
                               style: const TextStyle(
                                 fontSize: 26,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                                 color: Colors.black87,
                               ),
                             ),
                             const TextSpan(
                               text: '  ETB',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w400,
                                 color: Colors.black54,
                               ),
                             ),
@@ -188,7 +333,6 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                   ),
                 ),
                 const SizedBox(height: 50),
-                // Bottom Numeric Keypad
                 Container(
                   color: Colors.white,
                   child: Column(
@@ -246,7 +390,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
             text,
             style: const TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w400,
               color: Colors.black87,
             ),
           ),
@@ -279,7 +423,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
       ),
       body: Column(
         children: [
-          // Editable Receiver Header (Name + Phone)
+          // Yellow/White Avatar + Completely Invisible Editable Name + Entered Phone
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
@@ -291,7 +435,8 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     color: const Color(0xFFF7C91E),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.person, color: Colors.white, size: 32),
+                  child:
+                      const Icon(Icons.person, color: Colors.white, size: 32),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -300,232 +445,283 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     children: [
                       TextField(
                         controller: _nameController,
+                        focusNode: _nameFocusNode,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                        cursorColor: const Color(0xFF8CC63F),
                         style: const TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                           color: Colors.black87,
                         ),
                         decoration: const InputDecoration(
                           isDense: true,
-                          contentPadding: EdgeInsets.zero,
+                          contentPadding: EdgeInsets.symmetric(vertical: 2),
                           border: InputBorder.none,
-                          hintText: 'Receiver Name',
+                          hintText: '',
                         ),
                       ),
                       const SizedBox(height: 2),
-                      TextField(
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
+                      Text(
+                        widget.receiverPhone,
                         style: const TextStyle(
                           fontSize: 13.5,
-                          color: Colors.black45,
-                        ),
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                          border: InputBorder.none,
-                          hintText: '2519...',
+                          color: Color(0xFF9E9E9E),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.edit, size: 16, color: Colors.black26),
               ],
             ),
           ),
 
           // Amount White Card
           Expanded(
-            child: Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.all(18),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Amount',
-                    style: TextStyle(fontSize: 15, color: Colors.black87),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _amount.isEmpty ? '' : _amount,
-                          style: const TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.only(left: 12),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            left: BorderSide(color: Colors.grey.shade200),
-                          ),
-                        ),
-                        child: const Text(
-                          '(ETB)',
-                          style: TextStyle(fontSize: 14, color: Colors.black38),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 24),
-                  TextField(
-                    controller: _noteController,
-                    style: const TextStyle(fontSize: 14),
-                    decoration: const InputDecoration(
-                      hintText: 'Add notes(optional)',
-                      hintStyle: TextStyle(color: Colors.black45, fontSize: 14),
-                      border: InputBorder.none,
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              behavior: HitTestBehavior.translucent,
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.all(18),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(14)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Amount',
+                      style: TextStyle(fontSize: 14.5, color: Colors.black87),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (_amount.isNotEmpty)
+                          Text(
+                            _amount,
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        if (!_isSystemKeyboardActive)
+                          Container(
+                            width: 2,
+                            height: 32,
+                            margin: const EdgeInsets.only(left: 1),
+                            color: const Color(0xFF8CC63F),
+                          ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.only(left: 12),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              left: BorderSide(color: Colors.grey.shade200),
+                            ),
+                          ),
+                          child: const Text(
+                            '(ETB)',
+                            style:
+                                TextStyle(fontSize: 13.5, color: Colors.black38),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 24, color: Color(0xFFEEEEEE)),
+                    TextField(
+                      controller: _noteController,
+                      focusNode: _noteFocusNode,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                      style: const TextStyle(fontSize: 14),
+                      decoration: const InputDecoration(
+                        hintText: 'Add notes(optional)',
+                        hintStyle:
+                            TextStyle(color: Color(0xFF757575), fontSize: 14),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
 
-          // Custom Telebirr Keypad
-          Container(
-            color: const Color(0xFFF5F6F5),
-            padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
-            child: Column(
-              children: [
-                const Icon(Icons.keyboard_arrow_down,
-                    color: Colors.black26, size: 22),
-                Row(
-                  children: [
-                    _keypadButton('1'),
-                    _keypadButton('2'),
-                    _keypadButton('3'),
-                    Expanded(
-                      child: InkWell(
-                        onTap: _onBackspace,
-                        child: Container(
-                          height: 56,
-                          margin: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6),
+          // Custom Telebirr Numeric Keypad
+          if (!_isSystemKeyboardActive)
+            Container(
+              color: const Color(0xFFF5F6F5),
+              padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+              child: Column(
+                children: [
+                  const Icon(Icons.keyboard_arrow_down,
+                      color: Colors.black26, size: 22),
+                  Row(
+                    children: [
+                      _keypadButton('1'),
+                      _keypadButton('2'),
+                      _keypadButton('3'),
+                      Expanded(
+                        child: InkWell(
+                          onTap: _onBackspace,
+                          child: Container(
+                            height: 56,
+                            margin: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(Icons.backspace_outlined,
+                                color: Colors.black87, size: 22),
                           ),
-                          alignment: Alignment.center,
-                          child: const Icon(Icons.backspace_outlined,
-                              color: Colors.black87, size: 22),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        children: [
-                          Row(children: [
-                            _keypadButton('4'),
-                            _keypadButton('5'),
-                            _keypadButton('6'),
-                          ]),
-                          Row(children: [
-                            _keypadButton('7'),
-                            _keypadButton('8'),
-                            _keypadButton('9'),
-                          ]),
-                          Row(children: [
-                            Expanded(
-                              flex: 2,
-                              child: InkWell(
-                                onTap: () => _onKeyTap('0'),
-                                child: Container(
-                                  height: 56,
-                                  margin: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const Text(
-                                    '0',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black87,
+                    ],
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          children: [
+                            Row(children: [
+                              _keypadButton('4'),
+                              _keypadButton('5'),
+                              _keypadButton('6'),
+                            ]),
+                            Row(children: [
+                              _keypadButton('7'),
+                              _keypadButton('8'),
+                              _keypadButton('9'),
+                            ]),
+                            Row(children: [
+                              Expanded(
+                                flex: 2,
+                                child: InkWell(
+                                  onTap: () => _onKeyTap('0'),
+                                  child: Container(
+                                    height: 56,
+                                    margin: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: const Text(
+                                      '0',
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w400,
+                                        color: Colors.black87,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            _keypadButton('.'),
-                          ]),
-                        ],
+                              _keypadButton('.'),
+                            ]),
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: InkWell(
-                        onTap: canSubmit ? _showPinDialog : null,
-                        child: Container(
-                          height: 180,
-                          margin: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: canSubmit
-                                ? const Color(0xFF88C440)
-                                : const Color(0xFFD5E6C5),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'OK',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                      Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: canSubmit ? _showPinDialog : null,
+                          child: Container(
+                            height: 180,
+                            margin: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: canSubmit
+                                  ? const Color(0xFF8CC63F)
+                                  : const Color(0xFFD5E6C5),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'OK',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
+// Step 3: Exact Telebirr Receipt Page
 class ReceiptPage extends StatelessWidget {
   final String receiverName;
-  final String receiverPhone;
   final String amount;
 
   const ReceiptPage({
     super.key,
     required this.receiverName,
-    required this.receiverPhone,
     required this.amount,
   });
 
+  // 10-character Transaction Number starting with DKB, DET, or DAB
   String _generateTransactionNumber() {
+    const prefixes = ['DKB', 'DET', 'DAB'];
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final rand = Random();
+    final prefix = prefixes[rand.nextInt(prefixes.length)];
     final rest =
-        List.generate(9, (_) => chars[rand.nextInt(chars.length)]).join();
-    return 'D$rest';
+        List.generate(7, (_) => chars[rand.nextInt(chars.length)]).join();
+    return '$prefix$rest';
+  }
+
+  void _showQrDialog(BuildContext context, String txNumber) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text(
+          'QR Code',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.qr_code_2, size: 180, color: Colors.black87),
+            const SizedBox(height: 8),
+            Text(
+              txNumber,
+              style: const TextStyle(fontSize: 13, color: Colors.black54),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Close',
+              style: TextStyle(color: Color(0xFF8CC63F)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -539,53 +735,202 @@ class ReceiptPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
             children: [
-              const SizedBox(height: 24),
-              const Icon(Icons.check_circle,
-                  color: Color(0xFF88C440), size: 64),
+              // Top Download & Share Row
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.save_alt,
+                          color: Color(0xFF8CC63F), size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        'Download',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          color: Color(0xFF8CC63F),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Icon(Icons.share_outlined,
+                          color: Color(0xFF8CC63F), size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        'Share',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          color: Color(0xFF8CC63F),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Green Checkmark Circle
+              Container(
+                width: 54,
+                height: 54,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF8CC63F),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 32),
+              ),
               const SizedBox(height: 10),
               const Text(
                 'Successful',
                 style: TextStyle(
-                  fontSize: 18,
-                  color: Color(0xFF88C440),
-                  fontWeight: FontWeight.w600,
+                  fontSize: 15.5,
+                  color: Color(0xFF8CC63F),
+                  fontWeight: FontWeight.w400,
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(
-                '-$amount (ETB)',
-                style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
+              const SizedBox(height: 52),
+
+              // Amount + small non-bold (ETB)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '-$amount',
+                    style: const TextStyle(
+                      fontSize: 35,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF1A1A1A),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    '(ETB)',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF4A4A4A),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 30),
-              const Divider(),
+              const SizedBox(height: 36),
+
+              // Thin Divider + 4 Transaction Rows
+              const Divider(color: Color(0xFFECECEC), height: 1, thickness: 1),
+              const SizedBox(height: 8),
               _row('Transaction Time:', timeStr),
               _row('Transaction Type:', 'Transfer Money'),
               _row('Transaction To:', receiverName),
               _row('Transaction Number:', txNumber),
-              const Spacer(),
+
+              // Right-Aligned QR Code Trigger
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: InkWell(
+                  onTap: () => _showQrDialog(context, txNumber),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.qr_code_2,
+                            color: Color(0xFF8CC63F), size: 22),
+                        SizedBox(width: 5),
+                        Text(
+                          'QR Code',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF8CC63F),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // FAYDA Ad Banner
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(
+                  'images/banner-1.jpg',
+                  width: double.infinity,
+                  height: 118,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox(height: 118),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // 2 Carousel Indicator Dots
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: const Color(0xFF8CC63F), width: 1.5),
+                      color: const Color(0xFF8CC63F),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: const Color(0xFF8CC63F), width: 1.2),
+                      color: Colors.transparent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 44),
+
+              // Centered Finished Button
               SizedBox(
-                width: double.infinity,
-                height: 48,
+                width: 195,
+                height: 44,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF88C440),
+                    backgroundColor: const Color(0xFF8CC63F),
                     foregroundColor: Colors.white,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Finished', style: TextStyle(fontSize: 16)),
+                  onPressed: () {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+                  child: const Text(
+                    'Finished',
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ),
               ),
+              const SizedBox(height: 18),
             ],
           ),
         ),
@@ -595,14 +940,26 @@ class ReceiptPage extends StatelessWidget {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.black54)),
-          Text(value,
-              style: const TextStyle(
-                  color: Colors.black87, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: Color(0xFF757575),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: Color(0xFF222222),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
         ],
       ),
     );
