@@ -1,10 +1,10 @@
+import 'dart:math';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/constants.dart';
-import 'package:telebirrbybr7/widgets/balance_info.dart';
 import 'package:telebirrbybr7/widgets/grid_content.dart';
 import 'package:telebirrbybr7/widgets/notification_area.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
@@ -20,14 +20,128 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
+  // Balance state (Flexible between 50,000.00 and 67,657.00, never below 50,000.00)
+  final Random _random = Random();
+  double _mainBalance = 67657.00;
+  bool _showMainBalance = true;
+  bool _showEndekise = true;
+  bool _showReward = true;
+
+  String _formatAmount(double amount) {
+    final fixed = amount.toStringAsFixed(2);
+    final parts = fixed.split('.');
+    final intPart = parts[0];
+    final decPart = parts[1];
+    final buffer = StringBuffer();
+    for (int i = 0; i < intPart.length; i++) {
+      final posFromRight = intPart.length - i;
+      buffer.write(intPart[i]);
+      if (posFromRight > 1 && posFromRight % 3 == 1) {
+        buffer.write(',');
+      }
+    }
+    return '$buffer.$decPart';
+  }
+
+  void _switchFlexibleBalance() {
+    // Generates realistic balance strictly between 50,000.00 and 67,657.00
+    final int wholeBirr = 50000 + _random.nextInt(17658);
+    final List<double> centsOptions = [0.00, 0.00, 0.25, 0.50, 0.75];
+    double nextVal = wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
+    if (nextVal > 67657.00) nextVal = 67657.00;
+    if (nextVal < 50000.00) nextVal = 50000.00;
+    setState(() {
+      _mainBalance = nextVal;
+      _showMainBalance = true;
+    });
+  }
+
+  void _toggleMainEye() {
+    setState(() {
+      if (_showMainBalance) {
+        _showMainBalance = false;
+      } else {
+        // Flexible switch when revealing balance
+        final int wholeBirr = 50000 + _random.nextInt(17658);
+        final List<double> centsOptions = [0.00, 0.00, 0.50, 0.75];
+        double nextVal = wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
+        if (nextVal > 67657.00) nextVal = 67657.00;
+        if (nextVal < 50000.00) nextVal = 50000.00;
+        _mainBalance = nextVal;
+        _showMainBalance = true;
+      }
+    });
+  }
+
+  void _openManualBalanceDialog() {
+    final controller = TextEditingController(
+      text: _mainBalance.toStringAsFixed(2),
+    );
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Balance (ETB)', style: TextStyle(fontSize: 16)),
+        content: TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            hintText: '50000.00 - 67657.00',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF88C440),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              final parsed =
+                  double.tryParse(controller.text.replaceAll(',', '').trim());
+              if (parsed != null) {
+                setState(() {
+                  _mainBalance = parsed < 50000.00 ? 50000.00 : parsed;
+                  _showMainBalance = true;
+                });
+              }
+              Navigator.pop(ctx);
+            },
+            child: const Text('Set'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEyeIcon(bool isVisible, VoidCallback onTap, {double size = 17}) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 6, right: 4, top: 2, bottom: 2),
+        child: Icon(
+          isVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          color: Colors.white,
+          size: size,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(245, 245, 245, 1),
+      backgroundColor: const Color.fromRGBO(245, 246, 248, 1),
       appBar: AppBar(
+        elevation: 0,
+        scrolledUnderElevation: 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color.fromRGBO(140, 199, 63, 1),
-          statusBarIconBrightness: Brightness.dark,
+          statusBarColor: Color(0xFF88C440),
+          statusBarIconBrightness: Brightness.light,
         ),
         backgroundColor: Colors.white,
         title: Row(
@@ -35,189 +149,378 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Image.asset(
               'images/ethio.png',
-              width: 100,
+              height: 30,
+              fit: BoxFit.contain,
             ),
             Image.asset(
               'images/telebirr.png',
-              width: 60,
-            )
+              height: 32,
+              fit: BoxFit.contain,
+            ),
           ],
         ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Stack(
+          Column(
             children: [
-              Container(
-                height: 170,
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color.fromRGBO(140, 199, 63, 1),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          UserIntroduction(),
-                          NotificationArea(),
+              // Top Green Header with Subtle Real Telebirr Swirl Texture
+              Stack(
+                children: [
+                  Container(
+                    height: 192,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF93CA4E),
+                          Color(0xFF83BE3D),
+                          Color(0xFF75B432),
                         ],
                       ),
-                      BalanceInfo(
-                        label: 'Balance (ETB) ',
-                        balanceFontSize: 25,
-                        labelFontSize: 16,
+                    ),
+                    child: CustomPaint(
+                      painter: _SubtleTelebirrSwirlPainter(),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // User Greeting & Notification Row
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                UserIntroduction(),
+                                NotificationArea(),
+                              ],
+                            ),
+
+                            // Main Balance (Centered like real Telebirr)
+                            Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Text(
+                                      'Balance (ETB)',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w500,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                    _buildEyeIcon(
+                                      _showMainBalance,
+                                      _toggleMainEye,
+                                      size: 17,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                GestureDetector(
+                                  onTap: _switchFlexibleBalance,
+                                  onLongPress: _openManualBalanceDialog,
+                                  child: Text(
+                                    _showMainBalance
+                                        ? _formatAmount(_mainBalance)
+                                        : '******',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 25,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Endekise & Reward (2-column left-aligned like real Telebirr)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Text(
+                                              'Endekise (ETB)',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            _buildEyeIcon(
+                                              _showEndekise,
+                                              () => setState(() =>
+                                                  _showEndekise = !_showEndekise),
+                                              size: 15,
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _showEndekise ? '0.00' : '******',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 17.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 10),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Text(
+                                                'Reward (ETB)',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                              _buildEyeIcon(
+                                                _showReward,
+                                                () => setState(() =>
+                                                    _showReward = !_showReward),
+                                                size: 15,
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _showReward ? '0.00' : '******',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 17.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          BalanceInfo(
-                            label: 'Endekise (ETB) ',
-                            balanceFontSize: 17,
-                            labelFontSize: 13,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                          ),
-                          BalanceInfo(
-                            label: 'Reward (ETB) ',
-                            balanceFontSize: 17,
-                            labelFontSize: 13,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Container(
-                  height: 15,
-                  width: MediaQuery.of(context).size.width,
-                  decoration: const BoxDecoration(
-                    color: Color.fromRGBO(251, 187, 71, 0.9),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(100),
-                      topRight: Radius.circular(100),
                     ),
                   ),
-                  child: Marquee(
-                    text: 'ONE APP FOR ALL YOUR NEEDS!',
-                    blankSpace: 400,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+
+                  // Bottom Curved Orange Marquee Strip
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      height: 19,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF3AA3C),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(20),
+                          topRight: Radius.circular(20),
+                        ),
+                      ),
+                      child: Marquee(
+                        text: 'ONE APP FOR ALL YOUR NEEDS!',
+                        blankSpace: 320,
+                        velocity: 38.0,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Main Scrollable Body
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: 10.0,
+                      right: 10.0,
+                      top: 6,
+                      bottom: 85,
+                    ),
+                    child: Column(
+                      children: [
+                        GridContent(
+                          gridIcon: topGridIcon,
+                          gridLabel: topGridLabel,
+                        ),
+                        const SizedBox(height: 14),
+                        CarouselSlider(
+                          options: CarouselOptions(
+                            autoPlay: true,
+                            viewportFraction: 0.94,
+                            height: 122,
+                            onPageChanged: (index, reason) {
+                              setState(() {
+                                _currentIndex = index;
+                              });
+                            },
+                          ),
+                          items: carouselImages.map((image) {
+                            return Builder(
+                              builder: (BuildContext context) {
+                                return Container(
+                                  width: MediaQuery.of(context).size.width,
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 5.0),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: FittedBox(
+                                      fit: BoxFit.cover,
+                                      clipBehavior: Clip.hardEdge,
+                                      child: image,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 6),
+                        ImageSliderIndicator(
+                          carouselImages: carouselImages,
+                          currentIndex: _currentIndex,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 4.0, bottom: 10.0),
+                          child: TransactionDetails(),
+                        ),
+                        GridContent(
+                          gridIcon: bottomGridIcon,
+                          gridLabel: bottomGridLabel,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(
-                    left: 8.0, right: 8, top: 5, bottom: 10),
-                child: Column(
+
+          // Centered Scan QR Button (Like real Telebirr)
+          Positioned(
+            left: 34,
+            right: 34,
+            bottom: 14,
+            child: SizedBox(
+              height: 46,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0086D4),
+                  foregroundColor: Colors.white,
+                  elevation: 3,
+                  shadowColor: Colors.black26,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                ),
+                onPressed: () {},
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    GridContent(
-                      gridIcon: topGridIcon,
-                      gridLabel: topGridLabel,
-                    ),
-                    const SizedBox(
-                      height: 15,
-                    ),
-                    CarouselSlider(
-                      options: CarouselOptions(
-                        autoPlay: true,
-                        aspectRatio: 39 / 9,
-                        onPageChanged: (index, reason) {
-                          setState(() {
-                            _currentIndex = index;
-                          });
-                        },
+                    Icon(Icons.qr_code_scanner_rounded, size: 22),
+                    SizedBox(width: 8),
+                    Text(
+                      'Scan QR',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
-                      items: carouselImages.map((image) {
-                        return Builder(
-                          builder: (BuildContext context) {
-                            return Container(
-                              height: 150,
-                              width: MediaQuery.of(context).size.width,
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 10.0),
-                              decoration: const BoxDecoration(
-                                  color: Colors.transparent),
-                              child: Container(
-                                child: image,
-                              ),
-                            );
-                          },
-                        );
-                      }).toList(),
                     ),
-                    ImageSliderIndicator(
-                      carouselImages: carouselImages,
-                      currentIndex: _currentIndex,
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 15.0),
-                      child: TransactionDetails(),
-                    ),
-                    GridContent(
-                      gridIcon: bottomGridIcon,
-                      gridLabel: bottomGridLabel,
-                    ),
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.1,
-                    )
                   ],
                 ),
               ),
             ),
-          )
-        ],
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(
-          bottom: 10.0,
-          right: 30.0,
-        ),
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width * 0.75,
-          child: MaterialButton(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10.0),
-            ),
-            onPressed: () {},
-            color: const Color.fromRGBO(2, 135, 208, 1),
-            textColor: Colors.white,
-            child: const Padding(
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.qr_code_scanner_rounded,
-                    size: 24,
+          ),
+
+          // Subtle Floating Map Pin Button (Bottom Right like real Telebirr)
+          Positioned(
+            right: 8,
+            bottom: 4,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.14),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
                   ),
-                  Text(
-                    '  Scan QR',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  )
                 ],
+              ),
+              child: const Icon(
+                Icons.location_on_outlined,
+                color: Color(0xFF88C440),
+                size: 20,
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+// Very subtle faint wave/swirl background matching real Telebirr SuperApp
+class _SubtleTelebirrSwirlPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.065)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+
+    // Gentle concentric oval waves from lower-left
+    final centerLeft = Offset(size.width * 0.24, size.height * 1.15);
+    for (double r = 38; r < size.width * 0.85; r += 11) {
+      canvas.drawOval(
+        Rect.fromCenter(center: centerLeft, width: r * 2.15, height: r * 1.65),
+        paint,
+      );
+    }
+
+    // Gentle concentric oval waves from upper-right
+    final centerRight = Offset(size.width * 0.94, size.height * 0.12);
+    for (double r = 34; r < size.width * 0.65; r += 11) {
+      canvas.drawOval(
+        Rect.fromCenter(center: centerRight, width: r * 1.9, height: r * 1.55),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class ImageSliderIndicator extends StatelessWidget {
@@ -236,12 +539,15 @@ class ImageSliderIndicator extends StatelessWidget {
       dotsCount: carouselImages.length,
       position: _currentIndex,
       decorator: DotsDecorator(
+        size: const Size.square(7.0),
+        activeSize: const Size.square(7.0),
         color: Colors.white,
+        activeColor: const Color(0xFF88C440),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15.0),
           side: const BorderSide(
-            color: Colors.green,
-            width: 1.5,
+            color: Color(0xFF88C440),
+            width: 1.2,
           ),
         ),
         activeShape: RoundedRectangleBorder(
