@@ -44,10 +44,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _switchFlexibleBalance() {
-    // Generates realistic balance strictly between 50,000.00 and 67,657.00
     final int wholeBirr = 50000 + _random.nextInt(17658);
     final List<double> centsOptions = [0.00, 0.00, 0.25, 0.50, 0.75];
-    double nextVal = wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
+    double nextVal =
+        wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
     if (nextVal > 67657.00) nextVal = 67657.00;
     if (nextVal < 50000.00) nextVal = 50000.00;
     setState(() {
@@ -61,10 +61,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (_showMainBalance) {
         _showMainBalance = false;
       } else {
-        // Flexible switch when revealing balance
         final int wholeBirr = 50000 + _random.nextInt(17658);
         final List<double> centsOptions = [0.00, 0.00, 0.50, 0.75];
-        double nextVal = wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
+        double nextVal =
+            wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
         if (nextVal > 67657.00) nextVal = 67657.00;
         if (nextVal < 50000.00) nextVal = 50000.00;
         _mainBalance = nextVal;
@@ -188,7 +188,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // User Greeting & Notification Row
                             const Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -238,9 +237,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
 
-                            // Endekise & Reward (2-column left-aligned like real Telebirr)
+                            // Endekise & Reward
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               child: Row(
                                 children: [
                                   Expanded(
@@ -261,7 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             _buildEyeIcon(
                                               _showEndekise,
                                               () => setState(() =>
-                                                  _showEndekise = !_showEndekise),
+                                                  _showEndekise =
+                                                      !_showEndekise),
                                               size: 15,
                                             ),
                                           ],
@@ -325,13 +326,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // Bottom Curved Orange Marquee Strip
+                  // Bottom Curved Orange Marquee Strip (Vertically Centered)
                   Positioned(
                     bottom: 0,
                     left: 0,
                     right: 0,
                     child: Container(
                       height: 19,
+                      padding: const EdgeInsets.only(bottom: 1.5),
                       decoration: const BoxDecoration(
                         color: Color(0xFFF3AA3C),
                         borderRadius: BorderRadius.only(
@@ -341,6 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Marquee(
                         text: 'ONE APP FOR ALL YOUR NEEDS!',
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         blankSpace: 320,
                         velocity: 38.0,
                         style: const TextStyle(
@@ -348,6 +351,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.3,
+                          height: 1.0,
+                          leadingDistribution: TextLeadingDistribution.even,
                         ),
                       ),
                     ),
@@ -424,7 +429,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
 
-          // Centered Scan QR Button (Like real Telebirr)
+          // Centered Scan QR Button
           Positioned(
             left: 34,
             right: 34,
@@ -460,7 +465,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Subtle Floating Map Pin Button (Bottom Right like real Telebirr)
+          // Subtle Floating Map Pin Button
           Positioned(
             right: 8,
             bottom: 4,
@@ -491,7 +496,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// Very subtle faint wave/swirl background matching real Telebirr SuperApp
 class _SubtleTelebirrSwirlPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -500,7 +504,6 @@ class _SubtleTelebirrSwirlPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1;
 
-    // Gentle concentric oval waves from lower-left
     final centerLeft = Offset(size.width * 0.24, size.height * 1.15);
     for (double r = 38; r < size.width * 0.85; r += 11) {
       canvas.drawOval(
@@ -509,7 +512,6 @@ class _SubtleTelebirrSwirlPainter extends CustomPainter {
       );
     }
 
-    // Gentle concentric oval waves from upper-right
     final centerRight = Offset(size.width * 0.94, size.height * 0.12);
     for (double r = 34; r < size.width * 0.65; r += 11) {
       canvas.drawOval(
