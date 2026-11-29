@@ -200,9 +200,9 @@ class GridIcons extends StatelessWidget {
 
 // Contrast & white-cleanup filter to make cropped logo images pop cleanly
 const ColorFilter _crispLogoFilter = ColorFilter.matrix(<double>[
-  1.16, 0, 0, 0, -18,
-  0, 1.16, 0, 0, -18,
-  0, 0, 1.16, 0, -18,
+  1.18, 0, 0, 0, -20,
+  0, 1.18, 0, 0, -20,
+  0, 0, 1.18, 0, -20,
   0, 0, 0, 1, 0,
 ]);
 
@@ -303,14 +303,12 @@ class _SendMoneyPainter extends CustomPainter {
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.fill;
 
-    // Wallet body
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.14, h * 0.34, w * 0.84, h * 0.86),
       const Radius.circular(4.5),
     );
     canvas.drawRRect(body, stroke);
 
-    // Subtle white gap on top edge for arrow shaft
     canvas.drawLine(
       Offset(w * 0.42, h * 0.34),
       Offset(w * 0.56, h * 0.34),
@@ -319,7 +317,6 @@ class _SendMoneyPainter extends CustomPainter {
         ..strokeWidth = 3.0,
     );
 
-    // Wallet right clasp
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.63, h * 0.52, w * 0.87, h * 0.68),
       const Radius.circular(3.0),
@@ -328,7 +325,6 @@ class _SendMoneyPainter extends CustomPainter {
     canvas.drawRRect(clasp, stroke);
     canvas.drawCircle(Offset(w * 0.72, h * 0.60), 1.6, fillGreen);
 
-    // Upward arrow
     final arrowX = w * 0.49;
     canvas.drawLine(Offset(arrowX, h * 0.44), Offset(arrowX, h * 0.12), stroke);
     final arrowHead = Path()
@@ -376,14 +372,12 @@ class _CashInOutPainter extends CustomPainter {
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.fill;
 
-    // Wallet body
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.15, h * 0.40, w * 0.83, h * 0.88),
       const Radius.circular(4.5),
     );
     canvas.drawRRect(body, stroke);
 
-    // Wallet right clasp
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.63, h * 0.56, w * 0.86, h * 0.72),
       const Radius.circular(3.0),
@@ -392,13 +386,11 @@ class _CashInOutPainter extends CustomPainter {
     canvas.drawRRect(clasp, stroke);
     canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.6, fillGreen);
 
-    // Coin with + on top
     final coinCenter = Offset(w * 0.49, h * 0.30);
     final coinRadius = w * 0.19;
     canvas.drawCircle(coinCenter, coinRadius, fillWhite);
     canvas.drawCircle(coinCenter, coinRadius, stroke);
 
-    // Plus sign inside coin
     final plusLen = w * 0.085;
     canvas.drawLine(
       Offset(coinCenter.dx - plusLen, coinCenter.dy),
@@ -447,7 +439,6 @@ class _AirtimeGiftPainter extends CustomPainter {
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.fill;
 
-    // Gift lid
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.20, h * 0.48, w * 0.80, h * 0.60),
@@ -456,7 +447,6 @@ class _AirtimeGiftPainter extends CustomPainter {
       stroke,
     );
 
-    // Gift box base
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.26, h * 0.60, w * 0.74, h * 0.88),
@@ -465,25 +455,21 @@ class _AirtimeGiftPainter extends CustomPainter {
       stroke,
     );
 
-    // Vertical ribbon stripe
     canvas.drawLine(Offset(w * 0.46, h * 0.48), Offset(w * 0.46, h * 0.88), stroke);
     canvas.drawLine(Offset(w * 0.54, h * 0.48), Offset(w * 0.54, h * 0.88), stroke);
 
-    // Bursting sparkles & ribbons above box
     final thinStroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
 
-    // Center burst rays
     canvas.drawLine(Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.24), thinStroke);
     canvas.drawLine(Offset(w * 0.42, h * 0.42), Offset(w * 0.30, h * 0.26), thinStroke);
     canvas.drawLine(Offset(w * 0.58, h * 0.42), Offset(w * 0.70, h * 0.26), thinStroke);
     canvas.drawLine(Offset(w * 0.34, h * 0.44), Offset(w * 0.20, h * 0.36), thinStroke);
     canvas.drawLine(Offset(w * 0.66, h * 0.44), Offset(w * 0.80, h * 0.36), thinStroke);
 
-    // Small festive dots & tiny stars around top
     canvas.drawCircle(Offset(w * 0.50, h * 0.14), 1.7, fillGreen);
     canvas.drawCircle(Offset(w * 0.24, h * 0.18), 1.5, fillGreen);
     canvas.drawCircle(Offset(w * 0.76, h * 0.18), 1.5, fillGreen);
@@ -522,7 +508,6 @@ class _TransferToBankPainter extends CustomPainter {
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.fill;
 
-    // Triangular roof
     final roof = Path()
       ..moveTo(w * 0.50, h * 0.14)
       ..lineTo(w * 0.12, h * 0.37)
@@ -530,7 +515,6 @@ class _TransferToBankPainter extends CustomPainter {
       ..close();
     canvas.drawPath(roof, fill);
 
-    // Roof base line
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.14, h * 0.38, w * 0.86, h * 0.44),
@@ -539,12 +523,10 @@ class _TransferToBankPainter extends CustomPainter {
       fill,
     );
 
-    // Three pillars
     canvas.drawRect(Rect.fromLTRB(w * 0.22, h * 0.48, w * 0.32, h * 0.72), fill);
     canvas.drawRect(Rect.fromLTRB(w * 0.45, h * 0.48, w * 0.55, h * 0.72), fill);
     canvas.drawRect(Rect.fromLTRB(w * 0.68, h * 0.48, w * 0.78, h * 0.72), fill);
 
-    // Two stepped base bars
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.17, h * 0.75, w * 0.83, h * 0.81),
@@ -615,6 +597,134 @@ class _SiinqeeVectorLogo extends StatelessWidget {
   }
 }
 
+// 6. Crisp Vector: Pay for Merchant (Solid Clean Green Storefront)
+class _PayMerchantVectorIcon extends StatelessWidget {
+  const _PayMerchantVectorIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _PayMerchantPainter()),
+    );
+  }
+}
+
+class _PayMerchantPainter extends CustomPainter {
+  const _PayMerchantPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final fillGreen = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.fill;
+    final fillWhite = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    // Top Awning
+    final awning = Path()
+      ..moveTo(w * 0.20, h * 0.18)
+      ..lineTo(w * 0.80, h * 0.18)
+      ..lineTo(w * 0.88, h * 0.40)
+      ..lineTo(w * 0.12, h * 0.40)
+      ..close();
+    canvas.drawPath(awning, fillGreen);
+
+    // Awning bottom scallops
+    final scallopRadius = w * 0.095;
+    for (int i = 0; i < 4; i++) {
+      final cx = w * (0.215 + i * 0.19);
+      canvas.drawCircle(Offset(cx, h * 0.40), scallopRadius, fillGreen);
+    }
+
+    // Storefront body
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.19, h * 0.46, w * 0.81, h * 0.84),
+        const Radius.circular(2.5),
+      ),
+      fillGreen,
+    );
+
+    // Clean inner white cutouts (window + door)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.27, h * 0.54, w * 0.50, h * 0.72),
+        const Radius.circular(1.5),
+      ),
+      fillWhite,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.56, h * 0.54, w * 0.73, h * 0.84),
+        const Radius.circular(1.5),
+      ),
+      fillWhite,
+    );
+
+    // Bottom base bar
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.13, h * 0.83, w * 0.87, h * 0.89),
+        const Radius.circular(1.5),
+      ),
+      fillGreen,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 7. Crisp Vector: More (Clean Green Circle + Plus)
+class _MoreVectorIcon extends StatelessWidget {
+  const _MoreVectorIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _MorePainter()),
+    );
+  }
+}
+
+class _MorePainter extends CustomPainter {
+  const _MorePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final stroke = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, size.width * 0.36, stroke);
+
+    final plusHalf = size.width * 0.14;
+    canvas.drawLine(
+      Offset(center.dx - plusHalf, center.dy),
+      Offset(center.dx + plusHalf, center.dy),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(center.dx, center.dy - plusHalf),
+      Offset(center.dx, center.dy + plusHalf),
+      stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 List<Widget> topGridIcon = const [
   _SendMoneyVectorIcon(),
   _CashInOutVectorIcon(),
@@ -649,57 +759,51 @@ List<Widget> bottomGridIcon = const [
     assetPath: 'images/awash.jpg',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFFD96B27),
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
+    scale: 1.08,
   ),
-  GridLogoImage(
-    assetPath: 'images/merchant.jpg',
-    fallbackIcon: Icons.storefront_outlined,
-    fallbackColor: Color(0xFF8CC63F),
-    width: 38,
-    height: 38,
-  ),
+  _PayMerchantVectorIcon(),
   GridLogoImage(
     assetPath: 'images/teleev.jpg',
     fallbackIcon: Icons.ev_station_outlined,
     fallbackColor: Color(0xFF8CC63F),
-    width: 40,
-    height: 40,
+    width: 62,
+    height: 42,
+    scale: 1.55,
   ),
   GridLogoImage(
     assetPath: 'images/tolo.jpg',
     fallbackIcon: Icons.payment_outlined,
     fallbackColor: Color(0xFF0055A4),
-    width: 40,
-    height: 40,
+    width: 58,
+    height: 42,
+    scale: 1.45,
   ),
   GridLogoImage(
     assetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.directions_car,
     fallbackColor: Color(0xFF0072BC),
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
+    scale: 1.25,
   ),
   GridLogoImage(
     assetPath: 'images/parking.jpg',
     secondaryAssetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.local_parking,
     fallbackColor: Color(0xFF0072BC),
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
+    scale: 1.25,
   ),
   GridLogoImage(
     assetPath: 'images/device.jpg',
     fallbackIcon: Icons.phone_android_outlined,
     fallbackColor: Color(0xFF8CC63F),
-    width: 40,
-    height: 40,
+    width: 62,
+    height: 42,
+    scale: 1.55,
   ),
-  GridLogoImage(
-    assetPath: 'images/more.jpg',
-    fallbackIcon: Icons.add_circle_outline,
-    fallbackColor: Color(0xFF8CC63F),
-    width: 38,
-    height: 38,
-  ),
+  _MoreVectorIcon(),
 ];
