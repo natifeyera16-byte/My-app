@@ -200,6 +200,9 @@ class GridLogoImage extends StatelessWidget {
   final String? secondaryAssetPath;
   final IconData fallbackIcon;
   final Color fallbackColor;
+  final double width;
+  final double height;
+  final double scale;
 
   const GridLogoImage({
     super.key,
@@ -207,34 +210,42 @@ class GridLogoImage extends StatelessWidget {
     this.secondaryAssetPath,
     required this.fallbackIcon,
     required this.fallbackColor,
+    this.width = 38,
+    this.height = 38,
+    this.scale = 1.0,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 36,
-      height: 36,
-      child: Image.asset(
-        assetPath,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) {
-          if (secondaryAssetPath != null) {
-            return Image.asset(
-              secondaryAssetPath!,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(
+      width: width,
+      height: height,
+      child: ClipRect(
+        child: Transform.scale(
+          scale: scale,
+          child: Image.asset(
+            assetPath,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) {
+              if (secondaryAssetPath != null) {
+                return Image.asset(
+                  secondaryAssetPath!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    fallbackIcon,
+                    color: fallbackColor,
+                    size: 28,
+                  ),
+                );
+              }
+              return Icon(
                 fallbackIcon,
                 color: fallbackColor,
                 size: 28,
-              ),
-            );
-          }
-          return Icon(
-            fallbackIcon,
-            color: fallbackColor,
-            size: 28,
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -245,16 +256,21 @@ List<Widget> topGridIcon = const [
     assetPath: 'images/send_money.jpg',
     fallbackIcon: Icons.account_balance_wallet_outlined,
     fallbackColor: Color(0xFF88C440),
+    scale: 1.15,
   ),
   GridLogoImage(
     assetPath: 'images/cash_in.jpg',
     fallbackIcon: Icons.payments_outlined,
     fallbackColor: Color(0xFF88C440),
+    scale: 1.15,
   ),
   GridLogoImage(
     assetPath: 'images/airtime.jpg',
     fallbackIcon: Icons.card_giftcard_outlined,
     fallbackColor: Color(0xFF88C440),
+    width: 44,
+    height: 38,
+    scale: 1.85,
   ),
   GridLogoImage(
     assetPath: 'images/zemen.jpg',
@@ -275,6 +291,9 @@ List<Widget> topGridIcon = const [
     assetPath: 'images/siinqee.jpg',
     fallbackIcon: Icons.savings_outlined,
     fallbackColor: Color(0xFF8B5A2B),
+    width: 68,
+    height: 38,
+    scale: 2.8,
   ),
   GridLogoImage(
     assetPath: 'images/bank.jpg',
