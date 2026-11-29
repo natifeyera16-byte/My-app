@@ -20,7 +20,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  // Balance state: Hidden by default until the eye icon is tapped
+  // Balance hidden by default until eye icon is tapped
   final Random _random = Random();
   double _mainBalance = 67657.00;
   bool _showMainBalance = false;
@@ -43,17 +43,20 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$buffer.$decPart';
   }
 
-  void _switchFlexibleBalance() {
-    // Only switches when already revealed via the eye icon
-    if (!_showMainBalance) return;
+  double _nextFlexibleAmount() {
     final int wholeBirr = 50000 + _random.nextInt(17658);
-    final List<double> centsOptions = [0.00, 0.00, 0.25, 0.50, 0.75];
+    const List<double> centsOptions = [0.00, 0.00, 0.25, 0.50, 0.75];
     double nextVal =
         wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
     if (nextVal > 67657.00) nextVal = 67657.00;
     if (nextVal < 50000.00) nextVal = 50000.00;
+    return nextVal;
+  }
+
+  void _switchFlexibleBalance() {
+    if (!_showMainBalance) return;
     setState(() {
-      _mainBalance = nextVal;
+      _mainBalance = _nextFlexibleAmount();
     });
   }
 
@@ -62,22 +65,15 @@ class _HomeScreenState extends State<HomeScreen> {
       if (_showMainBalance) {
         _showMainBalance = false;
       } else {
-        final int wholeBirr = 50000 + _random.nextInt(17658);
-        final List<double> centsOptions = [0.00, 0.00, 0.50, 0.75];
-        double nextVal =
-            wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
-        if (nextVal > 67657.00) nextVal = 67657.00;
-        if (nextVal < 50000.00) nextVal = 50000.00;
-        _mainBalance = nextVal;
+        _mainBalance = _nextFlexibleAmount();
         _showMainBalance = true;
       }
     });
   }
 
   void _openManualBalanceDialog() {
-    final controller = TextEditingController(
-      text: _mainBalance.toStringAsFixed(2),
-    );
+    final controller =
+        TextEditingController(text: _mainBalance.toStringAsFixed(2));
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -147,16 +143,8 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset(
-              'images/ethio.png',
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-            Image.asset(
-              'images/telebirr.png',
-              height: 32,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('images/ethio.png', height: 30, fit: BoxFit.contain),
+            Image.asset('images/telebirr.png', height: 32, fit: BoxFit.contain),
           ],
         ),
       ),
@@ -164,7 +152,6 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Column(
             children: [
-              // Top Green Header with Subtle Real Telebirr Swirl Texture
               Stack(
                 children: [
                   Container(
@@ -195,8 +182,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 NotificationArea(),
                               ],
                             ),
-
-                            // Main Balance
                             Column(
                               children: [
                                 Row(
@@ -236,8 +221,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-
-                            // Endekise & Reward
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 4),
@@ -325,8 +308,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-
-                  // Bottom Curved Orange Marquee Strip
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -359,8 +340,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-
-              // Main Scrollable Body
               Expanded(
                 child: SingleChildScrollView(
                   child: Padding(
@@ -388,9 +367,187 @@ class _HomeScreenState extends State<HomeScreen> {
                               });
                             },
                           ),
-                          items: carouselImages.map((image) {
-                            return Builder(
-                              builder: (BuildContext context) {
-                                return Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  margin: const EdgeInsets.
+                          items: carouselImages.map<Widget>((image) {
+                            return Container(
+                              width: MediaQuery.of(context).size.width,
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 5.0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: FittedBox(
+                                  fit: BoxFit.cover,
+                                  clipBehavior: Clip.hardEdge,
+                                  child: image,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 6),
+                        ImageSliderIndicator(
+                          carouselImages: carouselImages,
+                          currentIndex: _currentIndex,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 4.0, bottom: 10.0),
+                          child: TransactionDetails(),
+                        ),
+                        GridContent(
+                          gridIcon: bottomGridIcon,
+                          gridLabel: bottomGridLabel,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            left: 34,
+            right: 34,
+            bottom: 14,
+            child: SizedBox(
+              height: 46,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0086D4),
+                  foregroundColor: Colors.white,
+                  elevation: 3,
+                  shadowColor: Colors.black26,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                ),
+                onPressed: () {},
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.qr_code_scanner_rounded, size: 22),
+                    SizedBox(width: 8),
+                    Text(
+                      'Scan QR',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 8,
+            bottom: 4,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.14),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.location_on_outlined,
+                color: Color(0xFF88C440),
+                size: 20,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubtleTelebirrSwirlPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.065)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+
+    final centerLeft = Offset(size.width * 0.24, size.height * 1.15);
+    for (double r = 38; r < size.width * 0.85; r += 11) {
+      canvas.drawOval(
+        Rect.fromCenter(center: centerLeft, width: r * 2.15, height: r * 1.65),
+        paint,
+      );
+    }
+
+    final centerRight = Offset(size.width * 0.94, size.height * 0.12);
+    for (double r = 34; r < size.width * 0.65; r += 11) {
+      canvas.drawOval(
+        Rect.fromCenter(center: centerRight, width: r * 1.9, height: r * 1.55),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class ImageSliderIndicator extends StatelessWidget {
+  const ImageSliderIndicator({
+    super.key,
+    required this.carouselImages,
+    required int currentIndex,
+  }) : _currentIndex = currentIndex;
+
+  final List<Image> carouselImages;
+  final int _currentIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    return DotsIndicator(
+      dotsCount: carouselImages.length,
+      position: _currentIndex,
+      decorator: DotsDecorator(
+        size: const Size.square(7.0),
+        activeSize: const Size.square(7.0),
+        color: Colors.white,
+        activeColor: const Color(0xFF88C440),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15.0),
+          side: const BorderSide(
+            color: Color(0xFF88C440),
+            width: 1.2,
+          ),
+        ),
+        activeShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+      ),
+    );
+  }
+}
+
+class DropDownLang extends StatelessWidget {
+  const DropDownLang({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButton(
+      hint: const Text(
+        'Eng..',
+        style: TextStyle(color: Colors.white, fontSize: 13),
+      ),
+      icon: const Icon(
+        Icons.arrow_drop_down,
+        color: Colors.white,
+        size: 20,
+      ),
+      items: const [],
+      onChanged: (value) {},
+    );
+  }
+}
