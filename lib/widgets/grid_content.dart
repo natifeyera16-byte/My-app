@@ -230,7 +230,7 @@ List<Widget> topGridIcon = const [
   GridIcons(icon: Icons.payments_outlined),
   GridIcons(icon: Icons.card_giftcard_outlined),
   GridLogoImage(
-    assetPath: 'images/zemen.png',
+    assetPath: 'images/zemen.jpg',
     fallbackIcon: Icons.shopping_bag,
     fallbackColor: Color(0xFF0A4D3C),
   ),
@@ -245,7 +245,7 @@ List<Widget> topGridIcon = const [
     fallbackColor: Color(0xFF7B3F00),
   ),
   GridLogoImage(
-    assetPath: 'images/siinqee.png',
+    assetPath: 'images/siinqee.jpg',
     fallbackIcon: Icons.savings_outlined,
     fallbackColor: Color(0xFF8B5A2B),
   ),
@@ -254,33 +254,33 @@ List<Widget> topGridIcon = const [
 
 List<Widget> bottomGridIcon = const [
   GridLogoImage(
-    assetPath: 'images/awash.png',
+    assetPath: 'images/awash.jpg',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFFD96B27),
   ),
   GridIcons(icon: Icons.storefront_outlined),
   GridLogoImage(
-    assetPath: 'images/teleev.png',
+    assetPath: 'images/teleev.jpg',
     fallbackIcon: Icons.ev_station_outlined,
     fallbackColor: Color(0xFF88C440),
   ),
   GridLogoImage(
-    assetPath: 'images/tolo.png',
+    assetPath: 'images/tolo.jpg',
     fallbackIcon: Icons.payment_outlined,
     fallbackColor: Color(0xFF0055A4),
   ),
   GridLogoImage(
-    assetPath: 'images/traffic.png',
+    assetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.directions_car,
     fallbackColor: Color(0xFF0072BC),
   ),
   GridLogoImage(
-    assetPath: 'images/traffic.png',
+    assetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.local_parking,
     fallbackColor: Color(0xFF0072BC),
   ),
   GridLogoImage(
-    assetPath: 'images/device.png',
+    assetPath: 'images/device.jpg',
     fallbackIcon: Icons.phone_android_outlined,
     fallbackColor: Color(0xFF88C440),
   ),
