@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// 1. Splash Screen (2 Seconds - Exact Telebirr Image)
+// 1. Splash Screen (2 Seconds - Never Blank)
 class TelebirrSplashScreen extends StatefulWidget {
   const TelebirrSplashScreen({super.key});
 
@@ -51,14 +51,104 @@ class _TelebirrSplashScreenState extends State<TelebirrSplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF93C951),
       body: Image.asset(
         'images/splash.jpg',
         width: double.infinity,
         height: double.infinity,
         fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'images/splash.jpg ',
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const _FallbackTelebirrSplash(),
+        ),
       ),
     );
   }
+}
+
+class _FallbackTelebirrSplash extends StatelessWidget {
+  const _FallbackTelebirrSplash();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 0.85,
+              colors: [
+                Color(0xFFF3F9EC),
+                Color(0xFFC5E59F),
+                Color(0xFF93C951),
+              ],
+            ),
+          ),
+        ),
+        CustomPaint(painter: _SplashCirclesPainter()),
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'images/telebirr.png',
+                height: 68,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(height: 16),
+              RichText(
+                text: const TextSpan(
+                  style: TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.4,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'Super',
+                      style: TextStyle(color: Color(0xFF0072BC)),
+                    ),
+                    TextSpan(
+                      text: 'App',
+                      style: TextStyle(color: Color(0xFFF3B71B)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SplashCirclesPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.14)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    const double step = 76;
+    for (double y = 0; y < size.height + step; y += step) {
+      for (double x = 0; x < size.width + step; x += step) {
+        for (double r = 10; r <= 34; r += 8) {
+          canvas.drawCircle(Offset(x, y), r, paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // 2. Login Page (Exact ethio.png & telebirr.png Logos)
@@ -105,7 +195,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Exact Header Logos
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
