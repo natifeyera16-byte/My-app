@@ -1,7 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-// Step 1: Enter Mobile Number ONLY
+class _RecentContact {
+  final String name;
+  final String phone;
+  const _RecentContact({required this.name, required this.phone});
+}
+
+// Step 1: Send Money to Individual (Exact Telebirr Layout with Banner, +251, Recent)
 class SendMoneyPage extends StatefulWidget {
   const SendMoneyPage({super.key});
 
@@ -10,7 +16,16 @@ class SendMoneyPage extends StatefulWidget {
 }
 
 class _SendMoneyPageState extends State<SendMoneyPage> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _phoneController =
+      TextEditingController(text: '+251');
+
+  static final List<_RecentContact> _recentContacts = [
+    const _RecentContact(name: 'Tekalgn', phone: '251911234567'),
+    const _RecentContact(name: 'Dejene', phone: '251912345678'),
+    const _RecentContact(name: 'DANEAL', phone: '251913456789'),
+    const _RecentContact(name: 'Melikamu', phone: '251914567890'),
+    const _RecentContact(name: 'LEYLA', phone: '251915678901'),
+  ];
 
   @override
   void dispose() {
@@ -18,22 +33,33 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     super.dispose();
   }
 
-  void _goToAmountPage() {
-    final phone = _phoneController.text.trim();
-    if (phone.isEmpty) return;
+  bool get _canProceed {
+    final text = _phoneController.text.trim();
+    if (text.isEmpty || text == '+251' || text == '+') return false;
+    return true;
+  }
+
+  void _goToAmountPage({String? presetName, String? presetPhone}) {
+    final rawPhone = (presetPhone ?? _phoneController.text).trim();
+    if (rawPhone.isEmpty) return;
+
+    // Format +2519... cleanly as 2519... on the next screen like real Telebirr
+    final displayPhone =
+        rawPhone.startsWith('+') ? rawPhone.substring(1).replaceAll(' ', '') : rawPhone;
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => _SendMoneyAmountPage(receiverPhone: phone),
+        builder: (_) => _SendMoneyAmountPage(
+          receiverPhone: displayPhone,
+          initialName: presetName ?? '',
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final canContinue = _phoneController.text.trim().isNotEmpty;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F5),
       appBar: AppBar(
@@ -44,7 +70,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Send Money',
+          'Send Money to Individual',
           style: TextStyle(
             color: Colors.black87,
             fontSize: 18,
@@ -52,72 +78,233 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(18.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Top Ad Banner
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'images/banner-1.jpg',
+                width: double.infinity,
+                height: 118,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 118,
+                  color: const Color(0xFF0A4D3C),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'telebirr SuperApp',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // 2 Carousel Indicator Dots
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border:
+                        Border.all(color: const Color(0xFF8CC63F), width: 1.2),
+                    color: Colors.transparent,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFF8CC63F),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // White Input Card
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Enter Mobile Number',
+                    'Please Enter Mobile Number',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black54,
+                      fontSize: 14.5,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 14),
                   TextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    autofocus: true,
                     onChanged: (_) => setState(() {}),
-                    style: const TextStyle(fontSize: 16, color: Colors.black87),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.black87,
+                    ),
                     decoration: InputDecoration(
-                      hintText: '2519...',
-                      hintStyle: const TextStyle(color: Colors.black26),
-                      filled: true,
-                      fillColor: const Color(0xFFF7F8F7),
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      border: OutlineInputBorder(
+                          horizontal: 14, vertical: 13),
+                      enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(
+                            color: Color(0xFF8CC63F), width: 1.5),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(
+                            color: Color(0xFF8CC63F), width: 1.8),
+                      ),
+                      suffixIcon: const Padding(
+                        padding: EdgeInsets.only(right: 8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.qr_code_scanner,
+                                color: Color(0xFF8CC63F), size: 22),
+                            SizedBox(width: 12),
+                            Icon(Icons.contact_phone_outlined,
+                                color: Color(0xFF8CC63F), size: 22),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _canProceed
+                            ? const Color(0xFF0084D6)
+                            : const Color(0xFFCDE3F2),
+                        disabledBackgroundColor: const Color(0xFFCDE3F2),
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: _canProceed ? () => _goToAmountPage() : null,
+                      child: const Text(
+                        'Next',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 28),
-            SizedBox(
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: canContinue
-                      ? const Color(0xFF8CC63F)
-                      : const Color(0xFFD5E6C5),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            const SizedBox(height: 22),
+
+            // Recent Header + Trash Icon
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Recent',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                onPressed: canContinue ? _goToAmountPage : null,
-                child: const Text(
-                  'Next',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                InkWell(
+                  onTap: () {
+                    setState(() => _recentContacts.clear());
+                  },
+                  child: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.black38,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Recent Contacts List
+            if (_recentContacts.isNotEmpty)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: ListView.separated(
+                  physics: const NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: _recentContacts.length,
+                  separatorBuilder: (_, __) => const Divider(
+                    height: 1,
+                    indent: 14,
+                    endIndent: 14,
+                    color: Color(0xFFF0F0F0),
+                  ),
+                  itemBuilder: (context, index) {
+                    final contact = _recentContacts[index];
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7C91E),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.person,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      title: Text(
+                        contact.name,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: Colors.black26,
+                        size: 22,
+                      ),
+                      onTap: () => _goToAmountPage(
+                        presetName: contact.name,
+                        presetPhone: contact.phone,
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -128,15 +315,19 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 // Step 2: Amount Screen with Invisible Editable Name Above Phone Number
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
+  final String initialName;
 
-  const _SendMoneyAmountPage({required this.receiverPhone});
+  const _SendMoneyAmountPage({
+    required this.receiverPhone,
+    this.initialName = '',
+  });
 
   @override
   State<_SendMoneyAmountPage> createState() => _SendMoneyAmountPageState();
 }
 
 class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
-  final TextEditingController _nameController = TextEditingController();
+  late final TextEditingController _nameController;
   final TextEditingController _noteController = TextEditingController();
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _noteFocusNode = FocusNode();
@@ -146,6 +337,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   @override
   void initState() {
     super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
     _nameFocusNode.addListener(_onFocusChange);
     _noteFocusNode.addListener(_onFocusChange);
   }
@@ -739,7 +931,6 @@ class ReceiptPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
             children: [
-              // Top Download & Share Row
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -776,8 +967,6 @@ class ReceiptPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-
-              // Green Checkmark Circle
               Container(
                 width: 54,
                 height: 54,
@@ -797,8 +986,6 @@ class ReceiptPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 52),
-
-              // Amount + small non-bold (ETB)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -825,16 +1012,12 @@ class ReceiptPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 36),
-
-              // Thin Divider + 4 Transaction Rows
               const Divider(color: Color(0xFFECECEC), height: 1, thickness: 1),
               const SizedBox(height: 8),
               _row('Transaction Time:', timeStr),
               _row('Transaction Type:', 'Transfer Money'),
               _row('Transaction To:', receiverName),
               _row('Transaction Number:', txNumber),
-
-              // Right-Aligned QR Code Trigger
               const SizedBox(height: 6),
               Align(
                 alignment: Alignment.centerRight,
@@ -862,8 +1045,6 @@ class ReceiptPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-
-              // FAYDA Ad Banner
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
@@ -875,8 +1056,6 @@ class ReceiptPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // 2 Carousel Indicator Dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -904,8 +1083,6 @@ class ReceiptPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 44),
-
-              // Centered Finished Button
               SizedBox(
                 width: 195,
                 height: 44,
