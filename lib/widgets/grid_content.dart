@@ -82,89 +82,93 @@ class GridContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 8,
-        childAspectRatio: 0.78,
-      ),
-      itemCount: gridLabel.length,
-      itemBuilder: (context, index) {
-        final label = gridLabel[index];
-        final isAirtime = label.toLowerCase().contains('airtime');
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 8,
+          mainAxisExtent: 104,
+        ),
+        itemCount: gridLabel.length,
+        itemBuilder: (context, index) {
+          final label = gridLabel[index];
+          final isAirtime = label.toLowerCase().contains('airtime');
 
-        return GestureDetector(
-          onTap: () {
-            if (label.toLowerCase().contains('send money')) {
-              _showSendMoneyMenu(context);
-            }
-          },
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: double.infinity,
-                height: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    gridIcon[index],
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      maxLines: 3,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        overflow: TextOverflow.ellipsis,
-                        fontSize: 11.2,
-                        fontWeight: FontWeight.w500,
-                        height: 1.2,
+          return GestureDetector(
+            onTap: () {
+              if (label.toLowerCase().contains('send money')) {
+                _showSendMoneyMenu(context);
+              }
+            },
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      gridIcon[index],
+                      const SizedBox(height: 6),
+                      Text(
+                        label,
+                        maxLines: 3,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.black87,
+                          overflow: TextOverflow.ellipsis,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (isAirtime)
-                Positioned(
-                  top: -8,
-                  left: 2,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5A93C),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'Up to 35%',
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                if (isAirtime)
+                  Positioned(
+                    top: -7,
+                    left: 4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5A93C),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Text(
+                        'Up to 35%',
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -181,11 +185,11 @@ class GridIcons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.all(2.0),
       child: Icon(
         icon,
         color: color ?? const Color(0xFF88C440),
-        size: 30,
+        size: 28,
       ),
     );
   }
@@ -206,15 +210,15 @@ class GridLogoImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: Image.asset(
         assetPath,
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => Icon(
           fallbackIcon,
           color: fallbackColor,
-          size: 30,
+          size: 28,
         ),
       ),
     );
