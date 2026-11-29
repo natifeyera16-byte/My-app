@@ -191,24 +191,94 @@ class GridIcons extends StatelessWidget {
   }
 }
 
+class GridLogoImage extends StatelessWidget {
+  final String assetPath;
+  final IconData fallbackIcon;
+  final Color fallbackColor;
+
+  const GridLogoImage({
+    super.key,
+    required this.assetPath,
+    required this.fallbackIcon,
+    required this.fallbackColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 36,
+      height: 36,
+      child: Image.asset(
+        assetPath,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Icon(
+          fallbackIcon,
+          color: fallbackColor,
+          size: 30,
+        ),
+      ),
+    );
+  }
+}
+
 List<Widget> topGridIcon = const [
   GridIcons(icon: Icons.account_balance_wallet_outlined),
   GridIcons(icon: Icons.payments_outlined),
   GridIcons(icon: Icons.card_giftcard_outlined),
-  GridIcons(icon: Icons.shopping_bag, color: Color(0xFF0A4D3C)),
-  GridIcons(icon: Icons.account_balance, color: Color(0xFF1A3A7E)),
-  GridIcons(icon: Icons.account_balance, color: Color(0xFF7B3F00)),
-  GridIcons(icon: Icons.savings_outlined, color: Color(0xFF8B5A2B)),
+  GridLogoImage(
+    assetPath: 'images/zemen.png',
+    fallbackIcon: Icons.shopping_bag,
+    fallbackColor: Color(0xFF0A4D3C),
+  ),
+  GridLogoImage(
+    assetPath: 'images/dashen.png',
+    fallbackIcon: Icons.account_balance,
+    fallbackColor: Color(0xFF1A3A7E),
+  ),
+  GridLogoImage(
+    assetPath: 'images/cbe.png',
+    fallbackIcon: Icons.account_balance,
+    fallbackColor: Color(0xFF7B3F00),
+  ),
+  GridLogoImage(
+    assetPath: 'images/siinqee.png',
+    fallbackIcon: Icons.savings_outlined,
+    fallbackColor: Color(0xFF8B5A2B),
+  ),
   GridIcons(icon: Icons.account_balance_outlined),
 ];
 
 List<Widget> bottomGridIcon = const [
-  GridIcons(icon: Icons.account_balance, color: Color(0xFFD96B27)),
+  GridLogoImage(
+    assetPath: 'images/awash.png',
+    fallbackIcon: Icons.account_balance,
+    fallbackColor: Color(0xFFD96B27),
+  ),
   GridIcons(icon: Icons.storefront_outlined),
-  GridIcons(icon: Icons.ev_station_outlined),
-  GridIcons(icon: Icons.payment_outlined, color: Color(0xFF0055A4)),
-  GridIcons(icon: Icons.directions_car, color: Color(0xFF0072BC)),
-  GridIcons(icon: Icons.local_parking, color: Color(0xFF0072BC)),
-  GridIcons(icon: Icons.phone_android_outlined),
+  GridLogoImage(
+    assetPath: 'images/teleev.png',
+    fallbackIcon: Icons.ev_station_outlined,
+    fallbackColor: Color(0xFF88C440),
+  ),
+  GridLogoImage(
+    assetPath: 'images/tolo.png',
+    fallbackIcon: Icons.payment_outlined,
+    fallbackColor: Color(0xFF0055A4),
+  ),
+  GridLogoImage(
+    assetPath: 'images/traffic.png',
+    fallbackIcon: Icons.directions_car,
+    fallbackColor: Color(0xFF0072BC),
+  ),
+  GridLogoImage(
+    assetPath: 'images/traffic.png',
+    fallbackIcon: Icons.local_parking,
+    fallbackColor: Color(0xFF0072BC),
+  ),
+  GridLogoImage(
+    assetPath: 'images/device.png',
+    fallbackIcon: Icons.phone_android_outlined,
+    fallbackColor: Color(0xFF88C440),
+  ),
   GridIcons(icon: Icons.add_circle_outline),
 ];
