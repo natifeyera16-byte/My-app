@@ -152,7 +152,7 @@ class _SplashCirclesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Custom Painter for the Subtle Twisted Wave Background on Telebirr Login Page
+// Ultra-Soft Parallel Flowing Wave Background (No Dark Pinch/Crossing)
 class _LoginWaveTwistPainter extends CustomPainter {
   const _LoginWaveTwistPainter();
 
@@ -161,58 +161,58 @@ class _LoginWaveTwistPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Left-side flowing twisted wave ribbon (top-left sweeping down past Mobile Number)
-    const int leftLines = 28;
+    // 1. Soft, non-crossing parallel S-wave on the left (Matches Real Telebirr)
+    const int leftLines = 22;
     for (int i = 0; i < leftLines; i++) {
       final t = i / (leftLines - 1);
-      final alpha = 0.055 + 0.055 * (1 - (t - 0.5).abs() * 2);
+      final fade = 1.0 - (t - 0.5).abs() * 1.4;
       final paint = Paint()
-        ..color = const Color(0xFF8CB369).withOpacity(alpha)
+        ..color = const Color(0xFF9BB87F).withOpacity(0.018 + 0.028 * fade)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.95;
+        ..strokeWidth = 0.85;
 
-      final startX = w * (0.01 + t * 0.18);
-      final startY = -h * 0.03;
-
-      final cp1X = w * (0.26 - t * 0.09);
-      final cp1Y = h * (0.14 + t * 0.05);
-
-      final midX = w * (0.17 + (1 - t) * 0.08);
-      final midY = h * (0.28 + t * 0.03);
-
-      final cp2X = w * (0.11 + (1 - t) * 0.14);
-      final cp2Y = h * (0.37 + t * 0.04);
-
-      final cp3X = w * (0.40 - t * 0.14);
-      final cp3Y = h * (0.47 + t * 0.05);
-
-      final endX = -w * 0.06;
-      final endY = h * (0.44 + t * 0.17);
+      final shiftX = t * w * 0.14;
+      final shiftY = t * h * 0.045;
 
       final path = Path()
-        ..moveTo(startX, startY)
-        ..quadraticBezierTo(cp1X, cp1Y, midX, midY)
-        ..cubicTo(cp2X, cp2Y, cp3X, cp3Y, endX, endY);
+        ..moveTo(-w * 0.04 + shiftX * 0.65, -h * 0.02 + shiftY * 0.3)
+        ..cubicTo(
+          w * 0.16 + shiftX * 0.72,
+          h * 0.13 + shiftY * 0.55,
+          w * 0.14 + shiftX * 0.55,
+          h * 0.28 + shiftY * 0.75,
+          w * 0.22 + shiftX * 0.95,
+          h * 0.38 + shiftY * 0.9,
+        )
+        ..cubicTo(
+          w * 0.28 + shiftX * 1.05,
+          h * 0.46 + shiftY,
+          w * 0.14 + shiftX * 0.65,
+          h * 0.52 + shiftY * 1.1,
+          -w * 0.06,
+          h * 0.48 + shiftY * 1.35,
+        );
 
       canvas.drawPath(path, paint);
     }
 
-    // 2. Bottom-right soft concentric wave swirl
-    const int rightLines = 26;
+    // 2. Very faint soft concentric swirl at bottom-right corner
+    const int rightLines = 22;
     for (int i = 0; i < rightLines; i++) {
       final t = i / (rightLines - 1);
       final paint = Paint()
-        ..color = const Color(0xFF8CB369).withOpacity(0.05 + 0.045 * (1 - t * 0.5))
+        ..color =
+            const Color(0xFF9BB87F).withOpacity(0.022 + 0.022 * (1 - t * 0.5))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.95;
+        ..strokeWidth = 0.85;
 
-      final radius = w * (0.20 + t * 0.36);
-      final center = Offset(w * (0.98 - t * 0.06), h * (0.96 - t * 0.03));
+      final radius = w * (0.18 + t * 0.34);
+      final center = Offset(w * 1.02, h * 0.98);
 
       final rect = Rect.fromCenter(
         center: center,
-        width: radius * 1.9,
-        height: radius * 2.15,
+        width: radius * 1.85,
+        height: radius * 2.1,
       );
 
       canvas.drawOval(rect, paint);
@@ -223,7 +223,7 @@ class _LoginWaveTwistPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 2. Login Page (White Header + Twisted Wave Background + Moving Marquee)
+// 2. Login Page
 class TelebirrLoginPage extends StatefulWidget {
   const TelebirrLoginPage({super.key});
 
@@ -258,7 +258,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Crisp White Top Logo Bar
             Container(
               color: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -285,7 +284,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
               ),
             ),
 
-            // Soft Green-Tinted Body with Twisted Wave Background
             Expanded(
               child: ClipRect(
                 child: Stack(
@@ -344,7 +342,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                     ),
                                     const SizedBox(height: 60),
 
-                                    // Moving "Welcome to telebirr SuperApp!" text
                                     Center(
                                       child: SizedBox(
                                         width: 265,
@@ -518,13 +515,15 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                         ),
                                       ),
                                       SizedBox(height: 10),
-                                      Text(
-                                        '@2026 Ethio telecom. All rights reserved 1.3.3\nversion',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          color: Colors.black38,
-                                          height: 1.4,
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          '@2026 Ethio telecom.All rights reserved 1.3.3 version',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: Colors.black38,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -547,7 +546,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   }
 }
 
-// 3. Full-Screen Enter PIN Page (Medium Title + Bold Numbers)
+// 3. Full-Screen Login Enter PIN Page
 class TelebirrPinPage extends StatefulWidget {
   const TelebirrPinPage({super.key});
 
