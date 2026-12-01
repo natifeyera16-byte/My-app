@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/colors.dart';
@@ -152,7 +153,7 @@ class _SplashCirclesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Ultra-Soft Parallel Flowing Wave Background (No Dark Pinch/Crossing)
+// Subtle, Soft Flowing Wave Background (Natural Normal-Brightness Telebirr Look)
 class _LoginWaveTwistPainter extends CustomPainter {
   const _LoginWaveTwistPainter();
 
@@ -161,62 +162,67 @@ class _LoginWaveTwistPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Soft, non-crossing parallel S-wave on the left (Matches Real Telebirr)
-    const int leftLines = 22;
+    // 1. Subtle left-side flowing sage-green wave ribbon
+    const int leftLines = 28;
     for (int i = 0; i < leftLines; i++) {
       final t = i / (leftLines - 1);
-      final fade = 1.0 - (t - 0.5).abs() * 1.4;
+      final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
-        ..color = const Color(0xFF9BB87F).withOpacity(0.018 + 0.028 * fade)
+        ..color =
+            const Color(0xFF8FB36E).withOpacity(0.022 + 0.048 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85;
+        ..strokeWidth = 0.9;
 
-      final shiftX = t * w * 0.14;
-      final shiftY = t * h * 0.045;
+      final startX = -w * 0.04 + t * w * 0.24;
+      const startY = -12.0;
+
+      final cp1X = w * 0.05 + t * w * 0.24;
+      final cp1Y = h * (0.14 + t * 0.02);
+
+      final midX = w * 0.01 + t * w * 0.20;
+      final midY = h * (0.26 + t * 0.01);
+
+      final cp2X = w * 0.06 + t * w * 0.31;
+      final cp2Y = h * (0.39 - t * 0.02);
+
+      final cp3X = -w * 0.02 + t * w * 0.22;
+      final cp3Y = h * (0.48 + t * 0.03);
+
+      final endX = -w * 0.08;
+      final endY = h * (0.46 + t * 0.14);
 
       final path = Path()
-        ..moveTo(-w * 0.04 + shiftX * 0.65, -h * 0.02 + shiftY * 0.3)
-        ..cubicTo(
-          w * 0.16 + shiftX * 0.72,
-          h * 0.13 + shiftY * 0.55,
-          w * 0.14 + shiftX * 0.55,
-          h * 0.28 + shiftY * 0.75,
-          w * 0.22 + shiftX * 0.95,
-          h * 0.38 + shiftY * 0.9,
-        )
-        ..cubicTo(
-          w * 0.28 + shiftX * 1.05,
-          h * 0.46 + shiftY,
-          w * 0.14 + shiftX * 0.65,
-          h * 0.52 + shiftY * 1.1,
-          -w * 0.06,
-          h * 0.48 + shiftY * 1.35,
-        );
+        ..moveTo(startX, startY)
+        ..quadraticBezierTo(cp1X, cp1Y, midX, midY)
+        ..cubicTo(cp2X, cp2Y, cp3X, cp3Y, endX, endY);
 
       canvas.drawPath(path, paint);
     }
 
-    // 2. Very faint soft concentric swirl at bottom-right corner
-    const int rightLines = 22;
+    // 2. Subtle bottom-right concentric oval swirl
+    canvas.save();
+    canvas.translate(w * 0.94, h * 0.92);
+    canvas.rotate(-0.45);
+
+    const int rightLines = 26;
     for (int i = 0; i < rightLines; i++) {
       final t = i / (rightLines - 1);
+      final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
         ..color =
-            const Color(0xFF9BB87F).withOpacity(0.022 + 0.022 * (1 - t * 0.5))
+            const Color(0xFF8FB36E).withOpacity(0.020 + 0.043 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85;
+        ..strokeWidth = 0.9;
 
-      final radius = w * (0.18 + t * 0.34);
-      final center = Offset(w * 1.02, h * 0.98);
+      final rx = w * (0.14 + t * 0.34);
+      final ry = w * (0.18 + t * 0.42);
 
-      final rect = Rect.fromCenter(
-        center: center,
-        width: radius * 1.85,
-        height: radius * 2.1,
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
+        paint,
       );
-
-      canvas.drawOval(rect, paint);
     }
+    canvas.restore();
   }
 
   @override
@@ -295,8 +301,8 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFFF6FAF2),
-                            Color(0xFFF3F8ED),
+                            Color(0xFFF6FAF3),
+                            Color(0xFFF2F7EC),
                           ],
                         ),
                       ),
