@@ -27,6 +27,72 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Prepare Telebirr Adaptive App Icon
+        run: |
+          python3 -c "import PIL" 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageEnhance
+
+          os.makedirs("build_icons", exist_ok=True)
+          src = Image.open("images/app_logo.jpg").convert("RGB")
+          w, h = src.size
+          px = src.load()
+
+          # Find tight bounding box of the blue symbol
+          min_x, min_y, max_x, max_y = w, h, 0, 0
+          for y in range(h):
+              for x in range(w):
+                  r, g, b = px[x, y]
+                  if r < 225 or g < 225 or b < 225:
+                      if x < min_x: min_x = x
+                      if y < min_y: min_y = y
+                      if x > max_x: max_x = x
+                      if y > max_y: max_y = y
+
+          if max_x <= min_x or max_y <= min_y:
+              cropped = src.copy()
+          else:
+              pad = 4
+              cropped = src.crop((
+                  max(0, min_x - pad),
+                  max(0, min_y - pad),
+                  min(w, max_x + pad + 1),
+                  min(h, max_y + pad + 1),
+              ))
+
+          # Soften/fade the blue to match the real Telebirr icon
+          cropped = ImageEnhance.Color(cropped).enhance(0.78)
+          cw, ch = cropped.size
+          cpx = cropped.load()
+          for y in range(ch):
+              for x in range(cw):
+                  r, g, b = cpx[x, y]
+                  if r > 235 and g > 235 and b > 235:
+                      cpx[x, y] = (255, 255, 255)
+                  else:
+                      nr = min(255, int(r * 0.76 + 245 * 0.24))
+                      ng = min(255, int(g * 0.76 + 248 * 0.24))
+                      nb = min(255, int(b * 0.76 + 250 * 0.24))
+                      cpx[x, y] = (nr, ng, nb)
+
+          resample = getattr(Image, "Resampling", Image).LANCZOS
+
+          # Adaptive foreground (centered with real Telebirr white padding)
+          fg = Image.new("RGB", (1024, 1024), (255, 255, 255))
+          logo_fg = cropped.copy()
+          logo_fg.thumbnail((475, 475), resample)
+          fg.paste(logo_fg, ((1024 - logo_fg.width) // 2, (1024 - logo_fg.height) // 2))
+          fg.save("build_icons/app_logo_adaptive.png", "PNG")
+
+          # Legacy fallback icon
+          leg = Image.new("RGB", (1024, 1024), (255, 255, 255))
+          logo_leg = cropped.copy()
+          logo_leg.thumbnail((700, 700), resample)
+          leg.paste(logo_leg, ((1024 - logo_leg.width) // 2, (1024 - logo_leg.height) // 2))
+          leg.save("build_icons/app_logo_legacy.png", "PNG")
+          EOF
+
       - name: Update App Logo
         run: flutter pub run flutter_launcher_icons
 
