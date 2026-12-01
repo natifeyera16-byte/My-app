@@ -152,7 +152,78 @@ class _SplashCirclesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 2. Login Page (Moving "Welcome to telebirr SuperApp!" Marquee)
+// Custom Painter for the Subtle Twisted Wave Background on Telebirr Login Page
+class _LoginWaveTwistPainter extends CustomPainter {
+  const _LoginWaveTwistPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // 1. Left-side flowing twisted wave ribbon (top-left sweeping down past Mobile Number)
+    const int leftLines = 28;
+    for (int i = 0; i < leftLines; i++) {
+      final t = i / (leftLines - 1);
+      final alpha = 0.055 + 0.055 * (1 - (t - 0.5).abs() * 2);
+      final paint = Paint()
+        ..color = const Color(0xFF8CB369).withOpacity(alpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.95;
+
+      final startX = w * (0.01 + t * 0.18);
+      final startY = -h * 0.03;
+
+      final cp1X = w * (0.26 - t * 0.09);
+      final cp1Y = h * (0.14 + t * 0.05);
+
+      final midX = w * (0.17 + (1 - t) * 0.08);
+      final midY = h * (0.28 + t * 0.03);
+
+      final cp2X = w * (0.11 + (1 - t) * 0.14);
+      final cp2Y = h * (0.37 + t * 0.04);
+
+      final cp3X = w * (0.40 - t * 0.14);
+      final cp3Y = h * (0.47 + t * 0.05);
+
+      final endX = -w * 0.06;
+      final endY = h * (0.44 + t * 0.17);
+
+      final path = Path()
+        ..moveTo(startX, startY)
+        ..quadraticBezierTo(cp1X, cp1Y, midX, midY)
+        ..cubicTo(cp2X, cp2Y, cp3X, cp3Y, endX, endY);
+
+      canvas.drawPath(path, paint);
+    }
+
+    // 2. Bottom-right soft concentric wave swirl
+    const int rightLines = 26;
+    for (int i = 0; i < rightLines; i++) {
+      final t = i / (rightLines - 1);
+      final paint = Paint()
+        ..color = const Color(0xFF8CB369).withOpacity(0.05 + 0.045 * (1 - t * 0.5))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.95;
+
+      final radius = w * (0.20 + t * 0.36);
+      final center = Offset(w * (0.98 - t * 0.06), h * (0.96 - t * 0.03));
+
+      final rect = Rect.fromCenter(
+        center: center,
+        width: radius * 1.9,
+        height: radius * 2.15,
+      );
+
+      canvas.drawOval(rect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 2. Login Page (White Header + Twisted Wave Background + Moving Marquee)
 class TelebirrLoginPage extends StatefulWidget {
   const TelebirrLoginPage({super.key});
 
@@ -183,248 +254,293 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF5),
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 28,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'images/ethio.png',
-                              height: 30,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                'images/ethio-logo.png',
-                                height: 28,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                            Image.asset(
-                              'images/telebirr.png',
-                              height: 32,
-                              fit: BoxFit.contain,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'English',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              SizedBox(width: 4),
-                              Icon(Icons.arrow_drop_down,
-                                  color: Colors.black87),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 60),
-
-                        // Moving "Welcome to telebirr SuperApp!" text
-                        Center(
-                          child: SizedBox(
-                            width: 265,
-                            height: 34,
-                            child: Marquee(
-                              text: 'Welcome to telebirr SuperApp!',
-                              style: const TextStyle(
-                                fontSize: 21.5,
-                                fontWeight: FontWeight.bold,
-                                color: telebirrBlue,
-                              ),
-                              scrollAxis: Axis.horizontal,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              blankSpace: 90.0,
-                              velocity: 38.0,
-                              startPadding: 16.0,
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-                        const Text(
-                          'All-in-One',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: telebirrBlue,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Column(
-                          children: [
-                            const Text(
-                              'Login',
-                              style: TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              width: 60,
-                              height: 2.5,
-                              color: telebirrGreen,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 36),
-                        const Text(
-                          'Mobile Number',
-                          style: TextStyle(fontSize: 14, color: Colors.black54),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _phoneController,
-                          readOnly: true,
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            color: Colors.black87,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFF0F2F0),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 14,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(
-                                color: telebirrGreen,
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 34),
-                        SizedBox(
-                          height: 48,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: telebirrBlue,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: _goToPinPage,
-                            child: const Text(
-                              'Next',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              "Don't have an account?  ",
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: Colors.black87,
-                              ),
-                            ),
-                            Text(
-                              'Create New Account',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: telebirrGreen,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 28),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Text(
-                              'teleHub',
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: telebirrGreen,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              'Help',
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: telebirrGreen,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+        child: Column(
+          children: [
+            // Crisp White Top Logo Bar
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    'images/ethio.png',
+                    height: 30,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'images/ethio-logo.png',
+                      height: 28,
+                      fit: BoxFit.contain,
                     ),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 28),
-                      child: Column(
-                        children: [
-                          Text(
-                            'Terms and Conditions',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: telebirrGreen,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            '@2026 Ethio telecom. All rights reserved 1.3.3\nversion',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: Colors.black38,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
+                  ),
+                  Image.asset(
+                    'images/telebirr.png',
+                    height: 32,
+                    fit: BoxFit.contain,
+                  ),
+                ],
+              ),
+            ),
+
+            // Soft Green-Tinted Body with Twisted Wave Background
+            Expanded(
+              child: ClipRect(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xFFF6FAF2),
+                            Color(0xFFF3F8ED),
+                          ],
+                        ),
                       ),
+                    ),
+                    const CustomPaint(
+                      painter: _LoginWaveTwistPainter(),
+                    ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 14),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight - 28,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'English',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.black87,
+                                            ),
+                                          ),
+                                          SizedBox(width: 4),
+                                          Icon(Icons.arrow_drop_down,
+                                              color: Colors.black87),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 60),
+
+                                    // Moving "Welcome to telebirr SuperApp!" text
+                                    Center(
+                                      child: SizedBox(
+                                        width: 265,
+                                        height: 34,
+                                        child: Marquee(
+                                          text:
+                                              'Welcome to telebirr SuperApp!',
+                                          style: const TextStyle(
+                                            fontSize: 21.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: telebirrBlue,
+                                          ),
+                                          scrollAxis: Axis.horizontal,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          blankSpace: 90.0,
+                                          velocity: 38.0,
+                                          startPadding: 16.0,
+                                        ),
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 14),
+                                    const Text(
+                                      'All-in-One',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: telebirrBlue,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    Column(
+                                      children: [
+                                        const Text(
+                                          'Login',
+                                          style: TextStyle(
+                                            fontSize: 23,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Container(
+                                          width: 60,
+                                          height: 2.5,
+                                          color: telebirrGreen,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 36),
+                                    const Text(
+                                      'Mobile Number',
+                                      style: TextStyle(
+                                          fontSize: 14, color: Colors.black54),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    TextField(
+                                      controller: _phoneController,
+                                      readOnly: true,
+                                      style: const TextStyle(
+                                        fontSize: 15.5,
+                                        color: Colors.black87,
+                                      ),
+                                      decoration: InputDecoration(
+                                        filled: true,
+                                        fillColor: const Color(0xFFF0F2F0),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 14,
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          borderSide: BorderSide(
+                                              color: Colors.grey.shade300),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          borderSide: const BorderSide(
+                                            color: telebirrGreen,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 34),
+                                    SizedBox(
+                                      height: 48,
+                                      child: ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: telebirrBlue,
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        onPressed: _goToPinPage,
+                                        child: const Text(
+                                          'Next',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    const Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          "Don't have an account?  ",
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Create New Account',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            color: telebirrGreen,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 28),
+                                    const Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                      children: [
+                                        Text(
+                                          'teleHub',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: telebirrGreen,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Help',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: telebirrGreen,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 28),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Terms and Conditions',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: telebirrGreen,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      SizedBox(height: 10),
+                                      Text(
+                                        '@2026 Ethio telecom. All rights reserved 1.3.3\nversion',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: Colors.black38,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
