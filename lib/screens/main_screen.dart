@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:telebirrbybr7/screens/home_screen.dart';
 
@@ -11,67 +12,416 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  final tabs = const [
+  final List<Widget> _tabs = const [
     HomeScreen(),
-    Center(
-      child: Text('Payment'),
-    ),
-    Center(
-      child: Text('Apps'),
-    ),
-    Center(
-      child: Text('Engage'),
-    ),
-    Center(
-      child: Text('Account'),
-    ),
+    Center(child: Text('Payment')),
+    Center(child: Text('Apps')),
+    Center(child: Text('Engage')),
+    Center(child: Text('Account')),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: tabs[_currentIndex],
-      bottomNavigationBar: Theme(
-        data: ThemeData(
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-        ),
-        child: BottomNavigationBar(
-          elevation: 0,
-          currentIndex: _currentIndex,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: const Color(0xFF88C440),
-          selectedItemColor: Colors.white,
-          unselectedItemColor: Colors.white.withOpacity(.70),
-          selectedFontSize: 12,
-          unselectedFontSize: 12,
-          onTap: (value) {
-            setState(() => _currentIndex = value);
-          },
-          items: const [
-            BottomNavigationBarItem(
-              label: 'Home',
-              icon: Icon(Icons.home_outlined),
-            ),
-            BottomNavigationBarItem(
-              label: 'Payment',
-              icon: Icon(Icons.payment_outlined),
-            ),
-            BottomNavigationBarItem(
-              label: 'Apps',
-              icon: Icon(Icons.grid_view_outlined),
-            ),
-            BottomNavigationBarItem(
-              label: 'Engage',
-              icon: Icon(Icons.chat_bubble_outline),
-            ),
-            BottomNavigationBarItem(
-              label: 'Account',
-              icon: Icon(Icons.person_outline),
-            ),
-          ],
-        ),
+      backgroundColor: const Color(0xFFF6F7F6),
+      body: _tabs[_currentIndex],
+      bottomNavigationBar: _TelebirrBottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (value) => setState(() => _currentIndex = value),
       ),
     );
   }
+}
+
+class _TelebirrBottomNavBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _TelebirrBottomNavBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  static const Color _barGreen = Color(0xFF8CC63F);
+  static const List<String> _labels = [
+    'Home',
+    'Payment',
+    'Apps',
+    'Engage',
+    'Account',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final totalHeight = 68.0 + bottomPadding;
+
+    return Container(
+      height: totalHeight,
+      color: const Color(0xFFF6F7F6),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: currentIndex.toDouble()),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        builder: (context, animatedIndex, _) {
+          return Stack(
+            children: [
+              // Green Curved Bar + Floating Green Dot in the Active Notch
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _TelebirrNavBarPainter(
+                    selectedIndex: animatedIndex,
+                    itemCount: _labels.length,
+                    barColor: _barGreen,
+                  ),
+                ),
+              ),
+
+              // 5 Navigation Items
+              Padding(
+                padding: EdgeInsets.only(top: 17, bottom: bottomPadding + 5),
+                child: Row(
+                  children: List.generate(_labels.length, (index) {
+                    final isSelected = index == currentIndex;
+                    final itemColor = isSelected
+                        ? Colors.white
+                        : Colors.white.withOpacity(0.76);
+
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onTap(index),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 23,
+                              height: 23,
+                              child: CustomPaint(
+                                painter: _buildIconPainter(
+                                  index: index,
+                                  color: itemColor,
+                                  barColor: _barGreen,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _labels[index],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: itemColor,
+                                fontSize: 11.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  CustomPainter _buildIconPainter({
+    required int index,
+    required Color color,
+    required Color barColor,
+  }) {
+    switch (index) {
+      case 0:
+        return _HomeNavPainter(color);
+      case 1:
+        return _PaymentNavPainter(color, barColor);
+      case 2:
+        return _AppsNavPainter(color);
+      case 3:
+        return _EngageNavPainter(color);
+      default:
+        return _AccountNavPainter(color);
+    }
+  }
+}
+
+class _TelebirrNavBarPainter extends CustomPainter {
+  final double selectedIndex;
+  final int itemCount;
+  final Color barColor;
+
+  const _TelebirrNavBarPainter({
+    required this.selectedIndex,
+    required this.itemCount,
+    required this.barColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = barColor
+      ..style = PaintingStyle.fill;
+
+    const double topY = 9.0;
+    const double notchHalfWidth = 22.0;
+    const double notchDepth = 10.0;
+
+    final tabWidth = size.width / itemCount;
+    final cx = tabWidth * (selectedIndex + 0.5);
+
+    final path = Path()
+      ..moveTo(0, topY)
+      ..lineTo(cx - notchHalfWidth, topY)
+      ..cubicTo(
+        cx - notchHalfWidth * 0.52,
+        topY,
+        cx - notchHalfWidth * 0.42,
+        topY + notchDepth,
+        cx,
+        topY + notchDepth,
+      )
+      ..cubicTo(
+        cx + notchHalfWidth * 0.42,
+        topY + notchDepth,
+        cx + notchHalfWidth * 0.52,
+        topY,
+        cx + notchHalfWidth,
+        topY,
+      )
+      ..lineTo(size.width, topY)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(path, paint);
+
+    // Solid green indicator dot sitting inside the notch
+    canvas.drawCircle(Offset(cx, topY - 1.5), 5.0, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TelebirrNavBarPainter oldDelegate) {
+    return oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.barColor != barColor;
+  }
+}
+
+// 1. Home Icon (Crisp Outlined House)
+class _HomeNavPainter extends CustomPainter {
+  final Color color;
+  const _HomeNavPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.55
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final roof = Path()
+      ..moveTo(w * 0.12, h * 0.48)
+      ..lineTo(w * 0.50, h * 0.14)
+      ..lineTo(w * 0.88, h * 0.48);
+    canvas.drawPath(roof, stroke);
+
+    final body = Path()
+      ..moveTo(w * 0.22, h * 0.41)
+      ..lineTo(w * 0.22, h * 0.86)
+      ..lineTo(w * 0.78, h * 0.86)
+      ..lineTo(w * 0.78, h * 0.41);
+    canvas.drawPath(body, stroke);
+
+    final door = Path()
+      ..moveTo(w * 0.41, h * 0.86)
+      ..lineTo(w * 0.41, h * 0.59)
+      ..quadraticBezierTo(w * 0.50, h * 0.53, w * 0.59, h * 0.59)
+      ..lineTo(w * 0.59, h * 0.86);
+    canvas.drawPath(door, stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HomeNavPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+// 2. Payment Icon (Card + Small Coin Badge)
+class _PaymentNavPainter extends CustomPainter {
+  final Color color;
+  final Color barColor;
+  const _PaymentNavPainter(this.color, this.barColor);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final card = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.12, h * 0.20, w * 0.82, h * 0.72),
+      const Radius.circular(2.5),
+    );
+    canvas.drawRRect(card, stroke);
+
+    canvas.drawLine(
+      Offset(w * 0.12, h * 0.36),
+      Offset(w * 0.82, h * 0.36),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(w * 0.24, h * 0.54),
+      Offset(w * 0.44, h * 0.54),
+      stroke,
+    );
+
+    final coinCenter = Offset(w * 0.74, h * 0.70);
+    final coinRadius = w * 0.16;
+    canvas.drawCircle(
+      coinCenter,
+      coinRadius + 1.2,
+      Paint()
+        ..color = barColor
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawCircle(coinCenter, coinRadius, stroke);
+    canvas.drawCircle(
+      coinCenter,
+      1.1,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PaymentNavPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+// 3. Apps Icon (2x2 Outlined Rounded Squares)
+class _AppsNavPainter extends CustomPainter {
+  final Color color;
+  const _AppsNavPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    const r = Radius.circular(2.0);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.17, h * 0.17, w * 0.45, h * 0.45), r),
+      stroke,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.55, h * 0.17, w * 0.83, h * 0.45), r),
+      stroke,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.17, h * 0.55, w * 0.45, h * 0.83), r),
+      stroke,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.55, h * 0.55, w * 0.83, h * 0.83), r),
+      stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _AppsNavPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+// 4. Engage Icon (Circular Chat Bubble + 3 Dots)
+class _EngageNavPainter extends CustomPainter {
+  final Color color;
+  const _EngageNavPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final rect = Rect.fromCircle(
+      center: Offset(w * 0.50, h * 0.48),
+      radius: w * 0.34,
+    );
+
+    final bubble = Path()
+      ..arcTo(rect, 0.84 * math.pi, 1.78 * math.pi, false)
+      ..lineTo(w * 0.17, h * 0.83)
+      ..close();
+    canvas.drawPath(bubble, stroke);
+
+    final dotPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(w * 0.37, h * 0.48), 1.2, dotPaint);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.48), 1.2, dotPaint);
+    canvas.drawCircle(Offset(w * 0.63, h * 0.48), 1.2, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EngageNavPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+// 5. Account Icon (Clean Head + Curved Shoulders)
+class _AccountNavPainter extends CustomPainter {
+  final Color color;
+  const _AccountNavPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawCircle(Offset(w * 0.50, h * 0.31), w * 0.16, stroke);
+
+    final shoulders = Path()
+      ..moveTo(w * 0.19, h * 0.83)
+      ..quadraticBezierTo(w * 0.19, h * 0.57, w * 0.50, h * 0.57)
+      ..quadraticBezierTo(w * 0.81, h * 0.57, w * 0.81, h * 0.83)
+      ..close();
+    canvas.drawPath(shoulders, stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AccountNavPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
