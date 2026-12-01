@@ -117,7 +117,7 @@ class GridContent extends StatelessWidget {
                     borderRadius: BorderRadius.circular(11),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.045),
+                        color: Colors.black.withOpacity(0.04),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -136,10 +136,10 @@ class GridContent extends StatelessWidget {
                         maxLines: 3,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Color(0xFF1F1F1F),
+                          color: Color(0xFF222222),
                           overflow: TextOverflow.ellipsis,
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                           height: 1.22,
                         ),
                       ),
@@ -162,7 +162,7 @@ class GridContent extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 9.5,
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -198,11 +198,10 @@ class GridIcons extends StatelessWidget {
   }
 }
 
-// Contrast & white-cleanup filter to make cropped logo images pop cleanly
 const ColorFilter _crispLogoFilter = ColorFilter.matrix(<double>[
-  1.18, 0, 0, 0, -20,
-  0, 1.18, 0, 0, -20,
-  0, 0, 1.18, 0, -20,
+  1.15, 0, 0, 0, -16,
+  0, 1.15, 0, 0, -16,
+  0, 0, 1.15, 0, -16,
   0, 0, 0, 1, 0,
 ]);
 
@@ -269,15 +268,15 @@ class GridLogoImage extends StatelessWidget {
   }
 }
 
-// 1. Crisp Vector: Send Money (Wallet + Up Arrow)
+// 1. Light Thin Vector: Send Money (Wallet + Up Arrow)
 class _SendMoneyVectorIcon extends StatelessWidget {
   const _SendMoneyVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _SendMoneyPainter()),
     );
   }
@@ -293,7 +292,7 @@ class _SendMoneyPainter extends CustomPainter {
     final stroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -305,7 +304,7 @@ class _SendMoneyPainter extends CustomPainter {
 
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.14, h * 0.34, w * 0.84, h * 0.86),
-      const Radius.circular(4.5),
+      const Radius.circular(4.0),
     );
     canvas.drawRRect(body, stroke);
 
@@ -314,23 +313,23 @@ class _SendMoneyPainter extends CustomPainter {
       Offset(w * 0.56, h * 0.34),
       Paint()
         ..color = Colors.white
-        ..strokeWidth = 3.0,
+        ..strokeWidth = 2.4,
     );
 
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.63, h * 0.52, w * 0.87, h * 0.68),
-      const Radius.circular(3.0),
+      const Radius.circular(2.8),
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.60), 1.6, fillGreen);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.60), 1.3, fillGreen);
 
     final arrowX = w * 0.49;
-    canvas.drawLine(Offset(arrowX, h * 0.44), Offset(arrowX, h * 0.12), stroke);
+    canvas.drawLine(Offset(arrowX, h * 0.43), Offset(arrowX, h * 0.13), stroke);
     final arrowHead = Path()
-      ..moveTo(arrowX - w * 0.12, h * 0.24)
-      ..lineTo(arrowX, h * 0.12)
-      ..lineTo(arrowX + w * 0.12, h * 0.24);
+      ..moveTo(arrowX - w * 0.11, h * 0.24)
+      ..lineTo(arrowX, h * 0.13)
+      ..lineTo(arrowX + w * 0.11, h * 0.24);
     canvas.drawPath(arrowHead, stroke);
   }
 
@@ -338,15 +337,15 @@ class _SendMoneyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 2. Crisp Vector: Cash In/Out (Wallet + Plus Coin)
+// 2. Light Thin Vector: Cash In/Out (Wallet + Plus Coin)
 class _CashInOutVectorIcon extends StatelessWidget {
   const _CashInOutVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _CashInOutPainter()),
     );
   }
@@ -362,7 +361,7 @@ class _CashInOutPainter extends CustomPainter {
     final stroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -374,24 +373,24 @@ class _CashInOutPainter extends CustomPainter {
 
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.15, h * 0.40, w * 0.83, h * 0.88),
-      const Radius.circular(4.5),
+      const Radius.circular(4.0),
     );
     canvas.drawRRect(body, stroke);
 
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.63, h * 0.56, w * 0.86, h * 0.72),
-      const Radius.circular(3.0),
+      const Radius.circular(2.8),
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.6, fillGreen);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.3, fillGreen);
 
     final coinCenter = Offset(w * 0.49, h * 0.30);
-    final coinRadius = w * 0.19;
+    final coinRadius = w * 0.185;
     canvas.drawCircle(coinCenter, coinRadius, fillWhite);
     canvas.drawCircle(coinCenter, coinRadius, stroke);
 
-    final plusLen = w * 0.085;
+    final plusLen = w * 0.08;
     canvas.drawLine(
       Offset(coinCenter.dx - plusLen, coinCenter.dy),
       Offset(coinCenter.dx + plusLen, coinCenter.dy),
@@ -408,15 +407,15 @@ class _CashInOutPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 3. Crisp Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
+// 3. Light Thin Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
 class _AirtimeGiftVectorIcon extends StatelessWidget {
   const _AirtimeGiftVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 38,
-      height: 38,
+      width: 36,
+      height: 36,
       child: CustomPaint(painter: _AirtimeGiftPainter()),
     );
   }
@@ -432,7 +431,7 @@ class _AirtimeGiftPainter extends CustomPainter {
     final stroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.9
+      ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillGreen = Paint()
@@ -442,7 +441,7 @@ class _AirtimeGiftPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.20, h * 0.48, w * 0.80, h * 0.60),
-        const Radius.circular(2.0),
+        const Radius.circular(1.8),
       ),
       stroke,
     );
@@ -450,7 +449,7 @@ class _AirtimeGiftPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.26, h * 0.60, w * 0.74, h * 0.88),
-        const Radius.circular(2.0),
+        const Radius.circular(1.8),
       ),
       stroke,
     );
@@ -461,37 +460,37 @@ class _AirtimeGiftPainter extends CustomPainter {
     final thinStroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = 1.15
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawLine(Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.24), thinStroke);
-    canvas.drawLine(Offset(w * 0.42, h * 0.42), Offset(w * 0.30, h * 0.26), thinStroke);
-    canvas.drawLine(Offset(w * 0.58, h * 0.42), Offset(w * 0.70, h * 0.26), thinStroke);
-    canvas.drawLine(Offset(w * 0.34, h * 0.44), Offset(w * 0.20, h * 0.36), thinStroke);
-    canvas.drawLine(Offset(w * 0.66, h * 0.44), Offset(w * 0.80, h * 0.36), thinStroke);
+    canvas.drawLine(Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.25), thinStroke);
+    canvas.drawLine(Offset(w * 0.42, h * 0.42), Offset(w * 0.31, h * 0.27), thinStroke);
+    canvas.drawLine(Offset(w * 0.58, h * 0.42), Offset(w * 0.69, h * 0.27), thinStroke);
+    canvas.drawLine(Offset(w * 0.34, h * 0.44), Offset(w * 0.21, h * 0.36), thinStroke);
+    canvas.drawLine(Offset(w * 0.66, h * 0.44), Offset(w * 0.79, h * 0.36), thinStroke);
 
-    canvas.drawCircle(Offset(w * 0.50, h * 0.14), 1.7, fillGreen);
-    canvas.drawCircle(Offset(w * 0.24, h * 0.18), 1.5, fillGreen);
-    canvas.drawCircle(Offset(w * 0.76, h * 0.18), 1.5, fillGreen);
-    canvas.drawCircle(Offset(w * 0.37, h * 0.16), 1.3, fillGreen);
-    canvas.drawCircle(Offset(w * 0.63, h * 0.16), 1.3, fillGreen);
-    canvas.drawCircle(Offset(w * 0.15, h * 0.28), 1.4, fillGreen);
-    canvas.drawCircle(Offset(w * 0.85, h * 0.28), 1.4, fillGreen);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.15), 1.3, fillGreen);
+    canvas.drawCircle(Offset(w * 0.25, h * 0.19), 1.2, fillGreen);
+    canvas.drawCircle(Offset(w * 0.75, h * 0.19), 1.2, fillGreen);
+    canvas.drawCircle(Offset(w * 0.37, h * 0.17), 1.0, fillGreen);
+    canvas.drawCircle(Offset(w * 0.63, h * 0.17), 1.0, fillGreen);
+    canvas.drawCircle(Offset(w * 0.16, h * 0.28), 1.1, fillGreen);
+    canvas.drawCircle(Offset(w * 0.84, h * 0.28), 1.1, fillGreen);
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 4. Crisp Vector: Transfer to Bank (Solid Clean Green Bank Building)
+// 4. Clean Vector: Transfer to Bank
 class _TransferToBankVectorIcon extends StatelessWidget {
   const _TransferToBankVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _TransferToBankPainter()),
     );
   }
@@ -510,33 +509,33 @@ class _TransferToBankPainter extends CustomPainter {
 
     final roof = Path()
       ..moveTo(w * 0.50, h * 0.14)
-      ..lineTo(w * 0.12, h * 0.37)
-      ..lineTo(w * 0.88, h * 0.37)
+      ..lineTo(w * 0.14, h * 0.36)
+      ..lineTo(w * 0.86, h * 0.36)
       ..close();
     canvas.drawPath(roof, fill);
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.14, h * 0.38, w * 0.86, h * 0.44),
+        Rect.fromLTRB(w * 0.16, h * 0.38, w * 0.84, h * 0.43),
         const Radius.circular(1.0),
       ),
       fill,
     );
 
-    canvas.drawRect(Rect.fromLTRB(w * 0.22, h * 0.48, w * 0.32, h * 0.72), fill);
-    canvas.drawRect(Rect.fromLTRB(w * 0.45, h * 0.48, w * 0.55, h * 0.72), fill);
-    canvas.drawRect(Rect.fromLTRB(w * 0.68, h * 0.48, w * 0.78, h * 0.72), fill);
+    canvas.drawRect(Rect.fromLTRB(w * 0.23, h * 0.47, w * 0.32, h * 0.71), fill);
+    canvas.drawRect(Rect.fromLTRB(w * 0.455, h * 0.47, w * 0.545, h * 0.71), fill);
+    canvas.drawRect(Rect.fromLTRB(w * 0.68, h * 0.47, w * 0.77, h * 0.71), fill);
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.17, h * 0.75, w * 0.83, h * 0.81),
+        Rect.fromLTRB(w * 0.18, h * 0.75, w * 0.82, h * 0.80),
         const Radius.circular(1.0),
       ),
       fill,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.12, h * 0.83, w * 0.88, h * 0.89),
+        Rect.fromLTRB(w * 0.13, h * 0.83, w * 0.87, h * 0.88),
         const Radius.circular(1.5),
       ),
       fill,
@@ -547,7 +546,7 @@ class _TransferToBankPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 5. Crisp Vector-Text: Siinqee Bank Logo (Zero Blur)
+// 5. Crisp Vector-Text: Siinqee Bank Logo (Lighter & Cleaner)
 class _SiinqeeVectorLogo extends StatelessWidget {
   const _SiinqeeVectorLogo();
 
@@ -559,8 +558,8 @@ class _SiinqeeVectorLogo extends StatelessWidget {
         RichText(
           text: const TextSpan(
             style: TextStyle(
-              fontSize: 16.5,
-              fontWeight: FontWeight.w700,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
               height: 1.0,
             ),
@@ -575,8 +574,8 @@ class _SiinqeeVectorLogo extends StatelessWidget {
         RichText(
           text: const TextSpan(
             style: TextStyle(
-              fontSize: 5.2,
-              fontWeight: FontWeight.w600,
+              fontSize: 4.8,
+              fontWeight: FontWeight.w500,
               letterSpacing: 0.4,
               height: 1.0,
             ),
@@ -597,15 +596,15 @@ class _SiinqeeVectorLogo extends StatelessWidget {
   }
 }
 
-// 6. Crisp Vector: Pay for Merchant (Solid Clean Green Storefront)
+// 6. Clean Vector: Pay for Merchant
 class _PayMerchantVectorIcon extends StatelessWidget {
   const _PayMerchantVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _PayMerchantPainter()),
     );
   }
@@ -625,7 +624,6 @@ class _PayMerchantPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    // Top Awning
     final awning = Path()
       ..moveTo(w * 0.20, h * 0.18)
       ..lineTo(w * 0.80, h * 0.18)
@@ -634,14 +632,12 @@ class _PayMerchantPainter extends CustomPainter {
       ..close();
     canvas.drawPath(awning, fillGreen);
 
-    // Awning bottom scallops
     final scallopRadius = w * 0.095;
     for (int i = 0; i < 4; i++) {
       final cx = w * (0.215 + i * 0.19);
       canvas.drawCircle(Offset(cx, h * 0.40), scallopRadius, fillGreen);
     }
 
-    // Storefront body
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.19, h * 0.46, w * 0.81, h * 0.84),
@@ -650,7 +646,6 @@ class _PayMerchantPainter extends CustomPainter {
       fillGreen,
     );
 
-    // Clean inner white cutouts (window + door)
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.27, h * 0.54, w * 0.50, h * 0.72),
@@ -666,7 +661,6 @@ class _PayMerchantPainter extends CustomPainter {
       fillWhite,
     );
 
-    // Bottom base bar
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(w * 0.13, h * 0.83, w * 0.87, h * 0.89),
@@ -680,15 +674,15 @@ class _PayMerchantPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 7. Crisp Vector: More (Clean Green Circle + Plus)
+// 7. Light Thin Vector: More (Clean Green Circle + Plus)
 class _MoreVectorIcon extends StatelessWidget {
   const _MoreVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _MorePainter()),
     );
   }
@@ -703,7 +697,7 @@ class _MorePainter extends CustomPainter {
     final stroke = Paint()
       ..color = const Color(0xFF8CC63F)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round;
 
     canvas.drawCircle(center, size.width * 0.36, stroke);
@@ -733,22 +727,22 @@ List<Widget> topGridIcon = const [
     assetPath: 'images/zemen.jpg',
     fallbackIcon: Icons.shopping_bag,
     fallbackColor: Color(0xFF0A4D3C),
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
   ),
   GridLogoImage(
     assetPath: 'images/dashen.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF1A3A7E),
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
   ),
   GridLogoImage(
     assetPath: 'images/cbe.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF7B3F00),
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
   ),
   _SiinqeeVectorLogo(),
   _TransferToBankVectorIcon(),
@@ -759,8 +753,8 @@ List<Widget> bottomGridIcon = const [
     assetPath: 'images/awash.jpg',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFFD96B27),
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     scale: 1.08,
   ),
   _PayMerchantVectorIcon(),
@@ -768,42 +762,42 @@ List<Widget> bottomGridIcon = const [
     assetPath: 'images/teleev.jpg',
     fallbackIcon: Icons.ev_station_outlined,
     fallbackColor: Color(0xFF8CC63F),
-    width: 62,
-    height: 42,
-    scale: 1.55,
+    width: 60,
+    height: 40,
+    scale: 1.50,
   ),
   GridLogoImage(
     assetPath: 'images/tolo.jpg',
     fallbackIcon: Icons.payment_outlined,
     fallbackColor: Color(0xFF0055A4),
-    width: 58,
-    height: 42,
-    scale: 1.45,
+    width: 56,
+    height: 40,
+    scale: 1.40,
   ),
   GridLogoImage(
     assetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.directions_car,
     fallbackColor: Color(0xFF0072BC),
-    width: 44,
-    height: 44,
-    scale: 1.25,
+    width: 42,
+    height: 42,
+    scale: 1.22,
   ),
   GridLogoImage(
     assetPath: 'images/parking.jpg',
     secondaryAssetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.local_parking,
     fallbackColor: Color(0xFF0072BC),
-    width: 44,
-    height: 44,
-    scale: 1.25,
+    width: 42,
+    height: 42,
+    scale: 1.22,
   ),
   GridLogoImage(
     assetPath: 'images/device.jpg',
     fallbackIcon: Icons.phone_android_outlined,
     fallbackColor: Color(0xFF8CC63F),
-    width: 62,
-    height: 42,
-    scale: 1.55,
+    width: 60,
+    height: 40,
+    scale: 1.50,
   ),
   _MoreVectorIcon(),
 ];
