@@ -30,6 +30,69 @@ String formatEtbAmount(double amount) {
   return '$buffer.$decPart';
 }
 
+// Exact Real Telebirr Payment Method Wallet Icon (Green Wallet + Yellow Top Accent + White Dot)
+class _TelebirrBalanceWalletIcon extends StatelessWidget {
+  const _TelebirrBalanceWalletIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 26,
+      height: 24,
+      child: CustomPaint(painter: _TelebirrBalanceWalletPainter()),
+    );
+  }
+}
+
+class _TelebirrBalanceWalletPainter extends CustomPainter {
+  const _TelebirrBalanceWalletPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final yellowPaint = Paint()
+      ..color = const Color(0xFFF6C618)
+      ..style = PaintingStyle.fill;
+    final yellowTab = RRect.fromRectAndCorners(
+      Rect.fromLTRB(w * 0.44, h * 0.08, w * 0.84, h * 0.34),
+      topLeft: const Radius.circular(3.0),
+      topRight: const Radius.circular(3.0),
+    );
+    canvas.drawRRect(yellowTab, yellowPaint);
+
+    final greenPaint = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.fill;
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.06, h * 0.24, w * 0.92, h * 0.92),
+      const Radius.circular(3.8),
+    );
+    canvas.drawRRect(body, greenPaint);
+
+    final claspPaint = Paint()
+      ..color = const Color(0xFF7EB834)
+      ..style = PaintingStyle.fill;
+    final clasp = RRect.fromRectAndCorners(
+      Rect.fromLTRB(w * 0.62, h * 0.45, w * 0.94, h * 0.71),
+      topLeft: const Radius.circular(4.5),
+      bottomLeft: const Radius.circular(4.5),
+      topRight: const Radius.circular(2.5),
+      bottomRight: const Radius.circular(2.5),
+    );
+    canvas.drawRRect(clasp, claspPaint);
+
+    final whitePaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(w * 0.76, h * 0.58), w * 0.08, whitePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 // Reusable 2-Banner Slider (Fayda + Zemen GEBEYA) with 2 Dots
 class _TelebirrTwoBannerSlider extends StatefulWidget {
   const _TelebirrTwoBannerSlider();
@@ -393,7 +456,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   }
 }
 
-// Step 2: Amount Screen + Pre-PIN Confirmation Sheet + Floating PIN Overlay
+// Step 2: Bold Amount Screen + Pre-PIN Confirmation Sheet + Floating PIN Overlay
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
   final String initialName;
@@ -613,11 +676,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          const Icon(
-                            Icons.account_balance_wallet,
-                            color: Color(0xFF8CC63F),
-                            size: 26,
-                          ),
+                          const _TelebirrBalanceWalletIcon(),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -628,7 +687,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: Colors.black87,
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -691,7 +750,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Exact Floating White PIN Box + Dimmed Gap + Grid Keypad (Matches Real Telebirr)
+  // Step 2B: Floating White PIN Box + Larger Medium Keypad Numbers
   void _showPinScreen({
     required String receiverDisplay,
     required double totalDeducted,
@@ -741,19 +800,19 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   child: InkWell(
                     onTap: () => tapPin(v),
                     child: Container(
-                      height: 58,
+                      height: 62,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
                         border: Border(
-                          top: BorderSide(color: Color(0xFFECECEC), width: 0.7),
-                          right: BorderSide(color: Color(0xFFECECEC), width: 0.7),
+                          top: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
+                          right: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
                         ),
                       ),
                       child: Text(
                         v,
                         style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w400,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w500,
                           color: Color(0xFF222222),
                         ),
                       ),
@@ -767,15 +826,14 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               height: MediaQuery.of(context).size.height,
               child: Column(
                 children: [
-                  const Spacer(flex: 3),
+                  const Spacer(flex: 11),
 
-                  // Floating White PIN Dialog Card
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 42),
+                    margin: const EdgeInsets.symmetric(horizontal: 22),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(11),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -787,17 +845,17 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             child: const Padding(
                               padding: EdgeInsets.all(2),
                               child: Icon(Icons.close,
-                                  color: Colors.black45, size: 22),
+                                  color: Color(0xFF7A7A7A), size: 21),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         const Text(
                           'Enter PIN',
                           style: TextStyle(
-                            fontSize: 15.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF222222),
+                            color: Color(0xFF262626),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -809,9 +867,9 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             Text(
                               formattedTotal,
                               style: const TextStyle(
-                                fontSize: 28,
+                                fontSize: 27,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF1A1A1A),
+                                color: Color(0xFF1F1F1F),
                               ),
                             ),
                             const SizedBox(width: 5),
@@ -825,36 +883,33 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 28),
 
-                        // 6 Light Gray Square PIN Boxes
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
                             children: List.generate(6, (i) {
                               final filled = i < pin.length;
                               return Expanded(
-                                child: AspectRatio(
-                                  aspectRatio: 1.0,
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 4),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEDEDED),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: filled
-                                        ? Container(
-                                            width: 10,
-                                            height: 10,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFF222222),
-                                              shape: BoxShape.circle,
-                                            ),
-                                          )
-                                        : null,
+                                child: Container(
+                                  height: 44,
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 4.5),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEAECEF),
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
+                                  child: filled
+                                      ? Container(
+                                          width: 10,
+                                          height: 10,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF222222),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        )
+                                      : null,
                                 ),
                               );
                             }),
@@ -864,10 +919,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     ),
                   ),
 
-                  // Clear Dimmed Space Between Box and Keypad
-                  const Spacer(flex: 2),
+                  const Spacer(flex: 10),
 
-                  // Bottom Grid Numeric Keypad
                   Container(
                     color: Colors.white,
                     child: SafeArea(
@@ -882,14 +935,14 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             children: [
                               Expanded(
                                 child: Container(
-                                  height: 58,
+                                  height: 62,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFEBEBEB),
+                                    color: Color(0xFFE7E8EA),
                                     border: Border(
                                       top: BorderSide(
-                                          color: Color(0xFFE0E0E0), width: 0.7),
+                                          color: Color(0xFFDDDDDD), width: 0.7),
                                       right: BorderSide(
-                                          color: Color(0xFFE0E0E0), width: 0.7),
+                                          color: Color(0xFFDDDDDD), width: 0.7),
                                     ),
                                   ),
                                 ),
@@ -897,23 +950,23 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                               pinKey('0'),
                               Expanded(
                                 child: Material(
-                                  color: const Color(0xFFEBEBEB),
+                                  color: const Color(0xFFE7E8EA),
                                   child: InkWell(
                                     onTap: backPin,
                                     child: Container(
-                                      height: 58,
+                                      height: 62,
                                       alignment: Alignment.center,
                                       decoration: const BoxDecoration(
                                         border: Border(
                                           top: BorderSide(
-                                              color: Color(0xFFE0E0E0),
+                                              color: Color(0xFFDDDDDD),
                                               width: 0.7),
                                         ),
                                       ),
                                       child: const Icon(
                                         Icons.backspace_outlined,
-                                        color: Color(0xFF555555),
-                                        size: 21,
+                                        color: Color(0xFF444444),
+                                        size: 23,
                                       ),
                                     ),
                                   ),
@@ -949,8 +1002,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
           child: Text(
             text,
             style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w400,
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
               color: Colors.black87,
             ),
           ),
@@ -1064,8 +1117,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           Text(
                             _amount,
                             style: const TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w400,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
                               color: Colors.black87,
                             ),
                           ),
@@ -1176,8 +1229,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                                     child: const Text(
                                       '0',
                                       style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w400,
+                                        fontSize: 23,
+                                        fontWeight: FontWeight.w700,
                                         color: Colors.black87,
                                       ),
                                     ),
