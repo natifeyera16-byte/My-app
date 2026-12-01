@@ -393,7 +393,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   }
 }
 
-// Step 2: Amount Screen + Pre-PIN Confirmation Sheet + PIN Entry
+// Step 2: Amount Screen + Pre-PIN Confirmation Sheet + Floating PIN Overlay
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
   final String initialName;
@@ -691,17 +691,19 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Full-Screen Enter PIN (Medium Title + Bold Keypad Numbers)
+  // Step 2B: Exact Floating White PIN Box + Dimmed Gap + Grid Keypad (Matches Real Telebirr)
   void _showPinScreen({
     required String receiverDisplay,
     required double totalDeducted,
   }) {
     String pin = '';
+    final formattedTotal = formatEtbAmount(totalDeducted);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -718,7 +720,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     MaterialPageRoute(
                       builder: (_) => ReceiptPage(
                         receiverName: receiverDisplay,
-                        amount: formatEtbAmount(totalDeducted),
+                        amount: formattedTotal,
                       ),
                     ),
                   );
@@ -734,17 +736,25 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
             Widget pinKey(String v) {
               return Expanded(
-                child: InkWell(
-                  onTap: () => tapPin(v),
-                  child: SizedBox(
-                    height: 68,
-                    child: Center(
+                child: Material(
+                  color: Colors.white,
+                  child: InkWell(
+                    onTap: () => tapPin(v),
+                    child: Container(
+                      height: 58,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: Color(0xFFECECEC), width: 0.7),
+                          right: BorderSide(color: Color(0xFFECECEC), width: 0.7),
+                        ),
+                      ),
                       child: Text(
                         v,
                         style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF2B2B2B),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF222222),
                         ),
                       ),
                     ),
@@ -755,97 +765,155 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
             return SizedBox(
               height: MediaQuery.of(context).size.height,
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        icon: const Icon(Icons.close,
-                            color: Colors.black87, size: 24),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
+              child: Column(
+                children: [
+                  const Spacer(flex: 3),
+
+                  // Floating White PIN Dialog Card
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 42),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Enter PIN',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF2B2B2B),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(6, (i) {
-                        final filled = i < pin.length;
-                        return Container(
-                          width: 38,
-                          height: 38,
-                          margin: const EdgeInsets.symmetric(horizontal: 5),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F3),
-                            borderRadius: BorderRadius.circular(6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: GestureDetector(
+                            onTap: () => Navigator.pop(ctx),
+                            child: const Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Icon(Icons.close,
+                                  color: Colors.black45, size: 22),
+                            ),
                           ),
-                          child: filled
-                              ? Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black87,
-                                    shape: BoxShape.circle,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Enter PIN',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF222222),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              formattedTotal,
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF1A1A1A),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            const Text(
+                              'ETB',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF333333),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 30),
+
+                        // 6 Light Gray Square PIN Boxes
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Row(
+                            children: List.generate(6, (i) {
+                              final filled = i < pin.length;
+                              return Expanded(
+                                child: AspectRatio(
+                                  aspectRatio: 1.0,
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 4),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEDEDED),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: filled
+                                        ? Container(
+                                            width: 10,
+                                            height: 10,
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFF222222),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          )
+                                        : null,
                                   ),
-                                )
-                              : null,
-                        );
-                      }),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Forgot PIN',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF333333),
-                      ),
-                    ),
-                    const Spacer(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 20),
+                  ),
+
+                  // Clear Dimmed Space Between Box and Keypad
+                  const Spacer(flex: 2),
+
+                  // Bottom Grid Numeric Keypad
+                  Container(
+                    color: Colors.white,
+                    child: SafeArea(
+                      top: false,
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(children: [
-                            pinKey('1'),
-                            pinKey('2'),
-                            pinKey('3'),
-                          ]),
-                          Row(children: [
-                            pinKey('4'),
-                            pinKey('5'),
-                            pinKey('6'),
-                          ]),
-                          Row(children: [
-                            pinKey('7'),
-                            pinKey('8'),
-                            pinKey('9'),
-                          ]),
+                          Row(children: [pinKey('1'), pinKey('2'), pinKey('3')]),
+                          Row(children: [pinKey('4'), pinKey('5'), pinKey('6')]),
+                          Row(children: [pinKey('7'), pinKey('8'), pinKey('9')]),
                           Row(
                             children: [
-                              const Expanded(child: SizedBox(height: 68)),
+                              Expanded(
+                                child: Container(
+                                  height: 58,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFEBEBEB),
+                                    border: Border(
+                                      top: BorderSide(
+                                          color: Color(0xFFE0E0E0), width: 0.7),
+                                      right: BorderSide(
+                                          color: Color(0xFFE0E0E0), width: 0.7),
+                                    ),
+                                  ),
+                                ),
+                              ),
                               pinKey('0'),
                               Expanded(
-                                child: InkWell(
-                                  onTap: backPin,
-                                  child: const SizedBox(
-                                    height: 68,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.arrow_back,
-                                        color: Color(0xFF3A3A3A),
-                                        size: 26,
+                                child: Material(
+                                  color: const Color(0xFFEBEBEB),
+                                  child: InkWell(
+                                    onTap: backPin,
+                                    child: Container(
+                                      height: 58,
+                                      alignment: Alignment.center,
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          top: BorderSide(
+                                              color: Color(0xFFE0E0E0),
+                                              width: 0.7),
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.backspace_outlined,
+                                        color: Color(0xFF555555),
+                                        size: 21,
                                       ),
                                     ),
                                   ),
@@ -856,8 +924,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },
@@ -1157,7 +1225,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Telebirr Receipt Page (Shows Total Including Service Fee + 2 Banners)
+// Step 3: Exact Telebirr Receipt Page
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
