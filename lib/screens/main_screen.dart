@@ -22,12 +22,70 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F6),
-      body: _tabs[_currentIndex],
-      bottomNavigationBar: _TelebirrBottomNavBar(
-        currentIndex: _currentIndex,
-        onTap: (value) => setState(() => _currentIndex = value),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: _tabs[_currentIndex],
+                ),
+              ),
+              _TelebirrBottomNavBar(
+                currentIndex: _currentIndex,
+                onTap: (value) => setState(() => _currentIndex = value),
+              ),
+            ],
+          ),
+
+          // Floating White Circle with Green Location Pin (Above Account)
+          if (_currentIndex == 0)
+            Positioned(
+              right: 8,
+              bottom: 47 + bottomPadding,
+              child: const _TelebirrLocationButton(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TelebirrLocationButton extends StatelessWidget {
+  const _TelebirrLocationButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: const Color(0xFFE8E8E8),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.location_on,
+          color: Color(0xFF8CC63F),
+          size: 28,
+        ),
       ),
     );
   }
