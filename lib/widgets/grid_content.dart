@@ -35,7 +35,7 @@ class GridContent extends StatelessWidget {
                       'To Individual',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: Colors.black87,
                       ),
                     ),
@@ -57,7 +57,7 @@ class GridContent extends StatelessWidget {
                       'To Group',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: Colors.black87,
                       ),
                     ),
