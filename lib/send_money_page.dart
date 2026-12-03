@@ -249,7 +249,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     const _RecentContact(
       name: 'Chirstian',
       phone: '251948817071',
-      avatarAsset: 'images/chirstian.jpg',
+      avatarAsset: 'images/Chirstian.jpg',
     ),
     const _RecentContact(
       name: 'Amanuel',
