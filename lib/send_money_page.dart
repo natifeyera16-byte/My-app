@@ -30,6 +30,52 @@ String formatEtbAmount(double amount) {
   return '$buffer.$decPart';
 }
 
+// Reusable Contact Avatar (Shows Real Photo if Available, Otherwise Yellow Telebirr Icon)
+class _TelebirrContactAvatar extends StatelessWidget {
+  final String? assetPath;
+  final double size;
+  final double iconSize;
+
+  const _TelebirrContactAvatar({
+    this.assetPath,
+    required this.size,
+    required this.iconSize,
+  });
+
+  Widget _defaultAvatar() {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7C91E),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(
+        Icons.person,
+        color: Colors.white,
+        size: iconSize,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (assetPath == null || assetPath!.isEmpty) {
+      return _defaultAvatar();
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.asset(
+        assetPath!,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _defaultAvatar(),
+      ),
+    );
+  }
+}
+
 // Exact Real Telebirr Payment Method Wallet Icon (Green Wallet + Yellow Top Accent + White Dot)
 class _TelebirrBalanceWalletIcon extends StatelessWidget {
   const _TelebirrBalanceWalletIcon();
@@ -179,7 +225,12 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
 class _RecentContact {
   final String name;
   final String phone;
-  const _RecentContact({required this.name, required this.phone});
+  final String? avatarAsset;
+  const _RecentContact({
+    required this.name,
+    required this.phone,
+    this.avatarAsset,
+  });
 }
 
 // Step 1: Send Money to Individual
@@ -195,6 +246,15 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
       TextEditingController(text: '+251   ');
 
   static final List<_RecentContact> _recentContacts = [
+    const _RecentContact(
+      name: 'Chirstian',
+      phone: '251948817071',
+      avatarAsset: 'images/chirstian.jpg',
+    ),
+    const _RecentContact(
+      name: 'Amanuel',
+      phone: '251980282731',
+    ),
     const _RecentContact(name: 'Feyera', phone: '251911986565'),
     const _RecentContact(name: 'Tekalgn', phone: '251911234567'),
     const _RecentContact(name: 'Dejene', phone: '251912345678'),
@@ -237,18 +297,36 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     return digits.isEmpty ? rawPhone.trim() : digits;
   }
 
-  void _goToAmountPage({String? presetName, String? presetPhone}) {
+  void _goToAmountPage({
+    String? presetName,
+    String? presetPhone,
+    String? presetAvatar,
+  }) {
     final rawPhone = (presetPhone ?? _phoneController.text).trim();
     if (rawPhone.isEmpty) return;
 
     final displayPhone = _formatDisplayPhone(rawPhone);
+
+    String resolvedName = presetName ?? '';
+    String? resolvedAvatar = presetAvatar;
+
+    if (resolvedName.isEmpty) {
+      for (final c in _recentContacts) {
+        if (c.phone == displayPhone) {
+          resolvedName = c.name;
+          resolvedAvatar = c.avatarAsset;
+          break;
+        }
+      }
+    }
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => _SendMoneyAmountPage(
           receiverPhone: displayPhone,
-          initialName: presetName ?? '',
+          initialName: resolvedName,
+          avatarAsset: resolvedAvatar,
         ),
       ),
     );
@@ -414,18 +492,10 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7C91E),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.person,
-                          color: Colors.white,
-                          size: 28,
-                        ),
+                      leading: _TelebirrContactAvatar(
+                        assetPath: contact.avatarAsset,
+                        size: 40,
+                        iconSize: 28,
                       ),
                       title: Text(
                         contact.name,
@@ -443,6 +513,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                       onTap: () => _goToAmountPage(
                         presetName: contact.name,
                         presetPhone: contact.phone,
+                        presetAvatar: contact.avatarAsset,
                       ),
                     );
                   },
@@ -460,10 +531,12 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
   final String initialName;
+  final String? avatarAsset;
 
   const _SendMoneyAmountPage({
     required this.receiverPhone,
     this.initialName = '',
+    this.avatarAsset,
   });
 
   @override
@@ -1040,15 +1113,10 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7C91E),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child:
-                      const Icon(Icons.person, color: Colors.white, size: 32),
+                _TelebirrContactAvatar(
+                  assetPath: widget.avatarAsset,
+                  size: 46,
+                  iconSize: 32,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
