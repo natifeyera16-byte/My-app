@@ -30,6 +30,108 @@ String formatEtbAmount(double amount) {
   return '$buffer.$decPart';
 }
 
+// Exact Real Telebirr White Rounded Loading Box with Spinning Green Dots
+Future<void> _showTelebirrLoading(
+  BuildContext context, {
+  int milliseconds = 750,
+}) async {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withOpacity(0.32),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: _TelebirrLoadingBox()),
+    ),
+  );
+  await Future.delayed(Duration(milliseconds: milliseconds));
+  if (context.mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
+class _TelebirrLoadingBox extends StatefulWidget {
+  const _TelebirrLoadingBox();
+
+  @override
+  State<_TelebirrLoadingBox> createState() => _TelebirrLoadingBoxState();
+}
+
+class _TelebirrLoadingBoxState extends State<_TelebirrLoadingBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 92,
+      height: 92,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      alignment: Alignment.center,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          return CustomPaint(
+            size: const Size(42, 42),
+            painter: _TelebirrDotsSpinnerPainter(progress: _controller.value),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TelebirrDotsSpinnerPainter extends CustomPainter {
+  final double progress;
+  const _TelebirrDotsSpinnerPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    const int dotCount = 8;
+    const double ringRadius = 15.0;
+
+    for (int i = 0; i < dotCount; i++) {
+      final double fraction = i / dotCount;
+      final double angle = (fraction + progress) * 2 * pi;
+
+      // Graduated dot sizes from tiny tail dot to bold head dot
+      final double dotRadius = 1.6 + (fraction * 2.8);
+      final double opacity = 0.45 + (fraction * 0.55);
+
+      final paint = Paint()
+        ..color = const Color(0xFF8CC63F).withOpacity(opacity)
+        ..style = PaintingStyle.fill;
+
+      final dx = center.dx + ringRadius * cos(angle);
+      final dy = center.dy + ringRadius * sin(angle);
+      canvas.drawCircle(Offset(dx, dy), dotRadius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TelebirrDotsSpinnerPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}
+
 // Reusable Contact Avatar (Shows Real Photo if Available, Otherwise Yellow Telebirr Icon)
 class _TelebirrContactAvatar extends StatelessWidget {
   final String? assetPath;
@@ -272,6 +374,7 @@ class SendMoneyPage extends StatefulWidget {
 class _SendMoneyPageState extends State<SendMoneyPage> {
   final TextEditingController _phoneController =
       TextEditingController(text: '+251   ');
+  bool _isNavigating = false;
 
   static final List<_RecentContact> _recentContacts = [
     const _RecentContact(
@@ -325,13 +428,23 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     return digits.isEmpty ? rawPhone.trim() : digits;
   }
 
-  void _goToAmountPage({
+  Future<void> _goToAmountPage({
     String? presetName,
     String? presetPhone,
     String? presetAvatar,
-  }) {
+  }) async {
+    if (_isNavigating) return;
     final rawPhone = (presetPhone ?? _phoneController.text).trim();
     if (rawPhone.isEmpty) return;
+
+    _isNavigating = true;
+    FocusScope.of(context).unfocus();
+
+    await _showTelebirrLoading(context, milliseconds: 550);
+    if (!mounted) {
+      _isNavigating = false;
+      return;
+    }
 
     final displayPhone = _formatDisplayPhone(rawPhone);
 
@@ -348,6 +461,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
       }
     }
 
+    _isNavigating = false;
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -552,7 +666,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   }
 }
 
-// Step 2: Bold Amount Screen + Pre-PIN Confirmation Sheet + Floating PIN Overlay
+// Step 2: Bold Amount Screen + Loading + Pre-PIN Confirmation Sheet + Floating PIN Overlay
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
   final String initialName;
@@ -576,6 +690,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
   late final double _availableBalance;
   String _amount = '';
+  bool _isProcessing = false;
 
   @override
   void initState() {
@@ -619,6 +734,21 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
         _amount = _amount.substring(0, _amount.length - 1);
       });
     }
+  }
+
+  // Show Telebirr Loading Box right over Amount screen before Confirmation Sheet
+  Future<void> _onOkPressed() async {
+    if (_isProcessing) return;
+    final parsed = double.tryParse(_amount);
+    if (parsed == null || parsed <= 0) return;
+
+    _isProcessing = true;
+    FocusScope.of(context).unfocus();
+
+    await _showTelebirrLoading(context, milliseconds: 750);
+    _isProcessing = false;
+    if (!mounted) return;
+    _showConfirmSheet();
   }
 
   // Step 2A: Exact Telebirr Fee Confirmation Sheet BEFORE PIN
@@ -847,7 +977,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box + Larger Medium Keypad Numbers
+  // Step 2B: Floating White PIN Box + Loading Before Receipt
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -855,6 +985,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     required double totalDeducted,
   }) {
     String pin = '';
+    bool submitted = false;
     final formattedTotal = formatEtbAmount(totalDeducted);
     final formattedOriginal = formatEtbAmount(originalAmount);
     final formattedFee = formatEtbAmount(serviceFee);
@@ -868,13 +999,15 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             void tapPin(String v) {
-              if (pin.length < 6) {
-                setModalState(() => pin += v);
-              }
+              if (submitted || pin.length >= 6) return;
+              setModalState(() => pin += v);
               if (pin.length == 6) {
-                Future.delayed(const Duration(milliseconds: 200), () {
+                submitted = true;
+                Future.delayed(const Duration(milliseconds: 180), () async {
                   if (!mounted) return;
                   Navigator.pop(ctx);
+                  await _showTelebirrLoading(this.context, milliseconds: 850);
+                  if (!mounted) return;
                   Navigator.pushReplacement(
                     this.context,
                     MaterialPageRoute(
@@ -890,6 +1023,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
             }
 
             void backPin() {
+              if (submitted) return;
               if (pin.isNotEmpty) {
                 setModalState(() => pin = pin.substring(0, pin.length - 1));
               }
@@ -1336,7 +1470,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       Expanded(
                         flex: 1,
                         child: InkWell(
-                          onTap: canSubmit ? _showConfirmSheet : null,
+                          onTap: canSubmit ? _onOkPressed : null,
                           child: Container(
                             height: 180,
                             margin: const EdgeInsets.all(3),
@@ -1471,7 +1605,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(
                   children: [
-                    // 1. Top Download & Share Row (Exact real spacing & crisp size)
+                    // 1. Top Download & Share Row
                     const Padding(
                       padding: EdgeInsets.fromLTRB(12, 22, 12, 0),
                       child: Row(
@@ -1617,7 +1751,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
                     const SizedBox(height: 12),
 
-                    // 6. FAYDA / Promo Banner Slider (Exact compact height)
+                    // 6. FAYDA / Promo Banner Slider
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10),
                       child: _TelebirrTwoBannerSlider(
@@ -1629,7 +1763,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
                     const SizedBox(height: 30),
 
-                    // 7. Centered Finished Button (Sits cleanly above bottom nav bar)
+                    // 7. Centered Finished Button
                     SizedBox(
                       width: 176,
                       height: 42,
