@@ -11,72 +11,130 @@ class GridContent extends StatelessWidget {
   final List<Widget> gridIcon;
   final List<String> gridLabel;
 
-  void _showSendMoneyMenu(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black45,
-      builder: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16, bottom: 40),
-          child: Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            elevation: 6,
-            child: SizedBox(
-              width: 210,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.person_outline,
-                        color: Color(0xFF8CC63F), size: 26),
-                    title: const Text(
-                      'To Individual',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SendMoneyPage(),
+  void _showSendMoneyMenu(BuildContext rootContext, BuildContext tileContext) {
+    final RenderBox? box = tileContext.findRenderObject() as RenderBox?;
+    final Offset? topLeft = box?.localToGlobal(Offset.zero);
+    final Size? size = box?.size;
+    final Size screenSize = MediaQuery.of(rootContext).size;
+
+    final double menuLeft = (topLeft?.dx ?? 12.0).clamp(8.0, screenSize.width - 190.0);
+    final double menuTop = topLeft != null && size != null
+        ? (topLeft.dy + size.height + 8.0).clamp(100.0, screenSize.height - 170.0)
+        : 345.0;
+
+    showGeneralDialog(
+      context: rootContext,
+      barrierDismissible: true,
+      barrierLabel: 'Send Money Menu',
+      barrierColor: Colors.black.withOpacity(0.38),
+      transitionDuration: const Duration(milliseconds: 140),
+      pageBuilder: (ctx, _, __) {
+        return Stack(
+          children: [
+            Positioned(
+              left: menuLeft,
+              top: menuTop,
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                elevation: 6,
+                shadowColor: Colors.black26,
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: 182,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            rootContext,
+                            MaterialPageRoute(
+                              builder: (_) => const SendMoneyPage(),
+                            ),
+                          );
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 17,
+                          ),
+                          child: Row(
+                            children: [
+                              _ToIndividualVectorIcon(),
+                              SizedBox(width: 13),
+                              Expanded(
+                                child: Text(
+                                  'To Individual',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFF222222),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      );
-                    },
-                  ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
-                  ListTile(
-                    leading: const Icon(Icons.groups_outlined,
-                        color: Color(0xFF8CC63F), size: 26),
-                    title: const Text(
-                      'To Group',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black87,
                       ),
-                    ),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SendMoneyPage(),
+                      const Divider(
+                        height: 1,
+                        thickness: 0.7,
+                        indent: 14,
+                        endIndent: 14,
+                        color: Color(0xFFF0F0F0),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            rootContext,
+                            MaterialPageRoute(
+                              builder: (_) => const SendMoneyPage(),
+                            ),
+                          );
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 17,
+                          ),
+                          child: Row(
+                            children: [
+                              _ToGroupVectorIcon(),
+                              SizedBox(width: 13),
+                              Expanded(
+                                child: Text(
+                                  'To Group',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFF222222),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      );
-                    },
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
+          ],
+        );
+      },
+      transitionBuilder: (_, animation, __, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOut,
           ),
-        ),
-      ),
+          child: child,
+        );
+      },
     );
   }
 
@@ -98,82 +156,312 @@ class GridContent extends StatelessWidget {
           final label = gridLabel[index];
           final isAirtime = label.toLowerCase().contains('airtime');
 
-          return GestureDetector(
-            onTap: () {
-              if (label.toLowerCase().contains('send money')) {
-                _showSendMoneyMenu(context);
-              }
-            },
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(11),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        height: 42,
-                        child: Center(child: gridIcon[index]),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        label,
-                        maxLines: 3,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFF222222),
-                          overflow: TextOverflow.ellipsis,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w400,
-                          height: 1.22,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (isAirtime)
-                  Positioned(
-                    top: -7,
-                    left: 3,
-                    child: Container(
+          return Builder(
+            builder: (tileContext) {
+              return GestureDetector(
+                onTap: () {
+                  if (label.toLowerCase().contains('send money')) {
+                    _showSendMoneyMenu(context, tileContext);
+                  }
+                },
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 2),
+                          horizontal: 4, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0B44C),
-                        borderRadius: BorderRadius.circular(9),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(11),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: const Text(
-                        'Up to 35%',
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            height: 42,
+                            child: Center(child: gridIcon[index]),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            label,
+                            maxLines: 3,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF222222),
+                              overflow: TextOverflow.ellipsis,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
+                              height: 1.22,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-              ],
-            ),
+                    if (isAirtime)
+                      Positioned(
+                        top: -7,
+                        left: 3,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0B44C),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: const Text(
+                            'Up to 35%',
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),
     );
   }
+}
+
+// Exact Real Telebirr "To Individual" Icon (Green Wallet + Up Arrow + Single Person)
+class _ToIndividualVectorIcon extends StatelessWidget {
+  const _ToIndividualVectorIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _ToIndividualPainter()),
+    );
+  }
+}
+
+class _ToIndividualPainter extends CustomPainter {
+  const _ToIndividualPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final stroke = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final fillGreen = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.fill;
+
+    final softYellowFill = Paint()
+      ..color = const Color(0xFFF7E07E).withOpacity(0.45)
+      ..style = PaintingStyle.fill;
+
+    final fillWhite = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    // Top wallet flap accent
+    final topFlap = RRect.fromRectAndCorners(
+      Rect.fromLTRB(w * 0.16, h * 0.25, w * 0.78, h * 0.36),
+      topLeft: const Radius.circular(2.5),
+      topRight: const Radius.circular(2.5),
+    );
+    canvas.drawRRect(topFlap, softYellowFill);
+    canvas.drawRRect(topFlap, stroke);
+
+    // Main wallet body
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.08, h * 0.34, w * 0.88, h * 0.90),
+      const Radius.circular(3.0),
+    );
+    canvas.drawRRect(body, fillWhite);
+    canvas.drawRRect(body, stroke);
+
+    // Clear small gap on top edge for upward arrow
+    canvas.drawLine(
+      Offset(w * 0.40, h * 0.25),
+      Offset(w * 0.56, h * 0.25),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.4,
+    );
+    canvas.drawLine(
+      Offset(w * 0.42, h * 0.34),
+      Offset(w * 0.54, h * 0.34),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.2,
+    );
+
+    // Upward arrow
+    final arrowX = w * 0.48;
+    canvas.drawLine(Offset(arrowX, h * 0.42), Offset(arrowX, h * 0.08), stroke);
+    final arrowHead = Path()
+      ..moveTo(arrowX - w * 0.11, h * 0.19)
+      ..lineTo(arrowX, h * 0.08)
+      ..lineTo(arrowX + w * 0.11, h * 0.19);
+    canvas.drawPath(arrowHead, stroke);
+
+    // Right wallet clasp
+    final clasp = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.67, h * 0.54, w * 0.92, h * 0.72),
+      const Radius.circular(2.5),
+    );
+    canvas.drawRRect(clasp, fillWhite);
+    canvas.drawRRect(clasp, stroke);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
+
+    // Single person silhouette inside left-center of wallet
+    final personX = w * 0.39;
+    canvas.drawCircle(Offset(personX, h * 0.54), w * 0.085, fillGreen);
+    final shoulders = Path()
+      ..moveTo(personX - w * 0.145, h * 0.80)
+      ..quadraticBezierTo(
+          personX - w * 0.14, h * 0.65, personX, h * 0.65)
+      ..quadraticBezierTo(
+          personX + w * 0.14, h * 0.65, personX + w * 0.145, h * 0.80)
+      ..close();
+    canvas.drawPath(shoulders, fillGreen);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Exact Real Telebirr "To Group" Icon (Green Wallet + Up Arrow + Group Figures)
+class _ToGroupVectorIcon extends StatelessWidget {
+  const _ToGroupVectorIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _ToGroupPainter()),
+    );
+  }
+}
+
+class _ToGroupPainter extends CustomPainter {
+  const _ToGroupPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final stroke = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final fillGreen = Paint()
+      ..color = const Color(0xFF8CC63F)
+      ..style = PaintingStyle.fill;
+
+    final softYellowFill = Paint()
+      ..color = const Color(0xFFF7E07E).withOpacity(0.45)
+      ..style = PaintingStyle.fill;
+
+    final fillWhite = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    // Top wallet flap accent
+    final topFlap = RRect.fromRectAndCorners(
+      Rect.fromLTRB(w * 0.16, h * 0.25, w * 0.78, h * 0.36),
+      topLeft: const Radius.circular(2.5),
+      topRight: const Radius.circular(2.5),
+    );
+    canvas.drawRRect(topFlap, softYellowFill);
+    canvas.drawRRect(topFlap, stroke);
+
+    // Main wallet body
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.08, h * 0.34, w * 0.88, h * 0.90),
+      const Radius.circular(3.0),
+    );
+    canvas.drawRRect(body, fillWhite);
+    canvas.drawRRect(body, stroke);
+
+    // Clear gap for upward arrow
+    canvas.drawLine(
+      Offset(w * 0.40, h * 0.25),
+      Offset(w * 0.56, h * 0.25),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.4,
+    );
+    canvas.drawLine(
+      Offset(w * 0.42, h * 0.34),
+      Offset(w * 0.54, h * 0.34),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.2,
+    );
+
+    // Upward arrow
+    final arrowX = w * 0.48;
+    canvas.drawLine(Offset(arrowX, h * 0.42), Offset(arrowX, h * 0.08), stroke);
+    final arrowHead = Path()
+      ..moveTo(arrowX - w * 0.11, h * 0.19)
+      ..lineTo(arrowX, h * 0.08)
+      ..lineTo(arrowX + w * 0.11, h * 0.19);
+    canvas.drawPath(arrowHead, stroke);
+
+    // Right wallet clasp
+    final clasp = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.67, h * 0.54, w * 0.92, h * 0.72),
+      const Radius.circular(2.5),
+    );
+    canvas.drawRRect(clasp, fillWhite);
+    canvas.drawRRect(clasp, stroke);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
+
+    // Secondary person (slightly right/back)
+    final p2X = w * 0.50;
+    canvas.drawCircle(Offset(p2X, h * 0.57), w * 0.068, fillGreen);
+    final p2Body = Path()
+      ..moveTo(p2X - w * 0.11, h * 0.80)
+      ..quadraticBezierTo(p2X - w * 0.10, h * 0.67, p2X, h * 0.67)
+      ..quadraticBezierTo(p2X + w * 0.10, h * 0.67, p2X + w * 0.11, h * 0.80)
+      ..close();
+    canvas.drawPath(p2Body, fillGreen);
+
+    // Primary person (front-left)
+    final p1X = w * 0.31;
+    canvas.drawCircle(Offset(p1X, h * 0.54), w * 0.08, fillGreen);
+    final p1Body = Path()
+      ..moveTo(p1X - w * 0.13, h * 0.80)
+      ..quadraticBezierTo(p1X - w * 0.125, h * 0.655, p1X, h * 0.655)
+      ..quadraticBezierTo(p1X + w * 0.125, h * 0.655, p1X + w * 0.13, h * 0.80)
+      ..close();
+    canvas.drawPath(p1Body, fillGreen);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class GridIcons extends StatelessWidget {
