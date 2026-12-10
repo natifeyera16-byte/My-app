@@ -162,7 +162,6 @@ class _LoginWaveTwistPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Left-side flowing S-curve wave ribbon (matches real Telebirr Login)
     const int leftLines = 32;
     for (int i = 0; i < leftLines; i++) {
       final t = i / (leftLines - 1);
@@ -173,23 +172,18 @@ class _LoginWaveTwistPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.95;
 
-      // Top entry near top-left fanning rightward
       final startX = -w * 0.08 + t * w * 0.28;
       const startY = -18.0;
 
-      // Upper outward bend
       final cp1X = w * 0.04 + t * w * 0.28;
       final cp1Y = h * (0.11 + t * 0.02);
 
-      // Gentle inward waist around y = 0.24
       final midX = -w * 0.02 + t * w * 0.25;
       final midY = h * (0.24 + t * 0.015);
 
-      // Lower wide curve behind Mobile Number input box
       final cp2X = w * 0.08 + t * w * 0.36;
       final cp2Y = h * (0.37 - t * 0.025);
 
-      // Sweeping back gently toward left edge below the input box
       final cp3X = w * 0.04 + t * w * 0.32;
       final cp3Y = h * (0.50 + t * 0.03);
 
@@ -204,7 +198,6 @@ class _LoginWaveTwistPainter extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
-    // 2. Bottom-right soft concentric oval mesh
     canvas.save();
     canvas.translate(w * 0.95, h * 0.92);
     canvas.rotate(-0.36);
@@ -234,6 +227,72 @@ class _LoginWaveTwistPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// Thin White Spinning Arc Inside Login "Next" Button (Exact Real Telebirr Look)
+class _TelebirrNextSpinner extends StatefulWidget {
+  final double size;
+  const _TelebirrNextSpinner({this.size = 16});
+
+  @override
+  State<_TelebirrNextSpinner> createState() => _TelebirrNextSpinnerState();
+}
+
+class _TelebirrNextSpinnerState extends State<_TelebirrNextSpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: _controller,
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: CustomPaint(
+          painter: _TelebirrArcSpinnerPainter(),
+        ),
+      ),
+    );
+  }
+}
+
+class _TelebirrArcSpinnerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..color = Colors.white.withOpacity(0.92)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      rect.deflate(1.2),
+      0.2,
+      1.48 * math.pi,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 // 2. Login Page
 class TelebirrLoginPage extends StatefulWidget {
   const TelebirrLoginPage({super.key});
@@ -249,13 +308,22 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   static const Color telebirrGreen = Color(0xFF88C440);
   static const Color telebirrBlue = Color(0xFF0084D6);
 
+  bool _isLoadingNext = false;
+
   @override
   void dispose() {
     _phoneController.dispose();
     super.dispose();
   }
 
-  void _goToPinPage() {
+  Future<void> _goToPinPage() async {
+    if (_isLoadingNext) return;
+    setState(() => _isLoadingNext = true);
+
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+
+    setState(() => _isLoadingNext = false);
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const TelebirrPinPage()),
@@ -453,12 +521,28 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                           ),
                                         ),
                                         onPressed: _goToPinPage,
-                                        child: const Text(
-                                          'Next',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            if (_isLoadingNext) ...[
+                                              const _TelebirrNextSpinner(
+                                                  size: 16),
+                                              const SizedBox(width: 9),
+                                            ],
+                                            Text(
+                                              'Next',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: _isLoadingNext
+                                                    ? Colors.white
+                                                        .withOpacity(0.88)
+                                                    : Colors.white,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
