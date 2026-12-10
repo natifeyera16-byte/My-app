@@ -141,7 +141,15 @@ class _TelebirrBalanceWalletPainter extends CustomPainter {
 
 // Reusable 2-Banner Slider (Fayda + Zemen GEBEYA) with 2 Dots
 class _TelebirrTwoBannerSlider extends StatefulWidget {
-  const _TelebirrTwoBannerSlider();
+  final double height;
+  final double borderRadius;
+  final double dotSpacing;
+
+  const _TelebirrTwoBannerSlider({
+    this.height = 118,
+    this.borderRadius = 12,
+    this.dotSpacing = 10,
+  });
 
   @override
   State<_TelebirrTwoBannerSlider> createState() =>
@@ -165,22 +173,22 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 4),
             viewportFraction: 1.0,
-            height: 122,
+            height: widget.height,
             onPageChanged: (index, reason) {
               setState(() => _bannerIndex = index);
             },
           ),
           items: _bannerPaths.map((path) {
             return ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(widget.borderRadius),
               child: Image.asset(
                 path,
                 width: double.infinity,
-                height: 122,
+                height: widget.height,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   width: double.infinity,
-                  height: 122,
+                  height: widget.height,
                   color: const Color(0xFF0A4D3C),
                   alignment: Alignment.center,
                   child: const Text(
@@ -196,17 +204,17 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
             );
           }).toList(),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: widget.dotSpacing),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_bannerPaths.length, (i) {
             final isActive = i == _bannerIndex;
             if (isActive) {
               return Container(
-                width: 9,
-                height: 9,
-                margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                padding: const EdgeInsets.all(1.5),
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.all(1.3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -223,15 +231,15 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
               );
             }
             return Container(
-              width: 8,
-              height: 8,
-              margin: const EdgeInsets.symmetric(horizontal: 3.5),
+              width: 7,
+              height: 7,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.transparent,
                 border: Border.all(
                   color: const Color(0xFF8CC63F),
-                  width: 1.1,
+                  width: 1.0,
                 ),
               ),
             );
@@ -1361,7 +1369,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Updated Telebirr Receipt Page
+// Step 3: Exact Updated Telebirr Receipt Page (Phone-Calibrated Proportions)
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1456,193 +1464,205 @@ class _ReceiptPageState extends State<ReceiptPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Top Download & Share Row
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.save_alt_rounded,
-                            color: _greenText, size: 21),
-                        SizedBox(width: 7),
-                        Text(
-                          'Download',
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            color: _greenText,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.share_outlined,
-                            color: _greenText, size: 20),
-                        SizedBox(width: 7),
-                        Text(
-                          'Share',
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            color: _greenText,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Green Check Circle + Successful
-              Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(
-                  color: _greenMain,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 38,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Successful',
-                style: TextStyle(
-                  fontSize: 16.5,
-                  color: _greenText,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-
-              // Tall White Space Before Amount
-              const SizedBox(height: 80),
-
-              // Transferred Amount (-Amount (ETB))
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    '-${widget.amount}',
-                    style: const TextStyle(
-                      fontSize: 39,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF141414),
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    '(ETB)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF2B2B2B),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 44),
-
-              // Indented Divider + 5 Detail Rows + QR Code
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(
                   children: [
-                    const Divider(
-                      color: Color(0xFFEAEAEA),
-                      height: 1,
-                      thickness: 1,
-                    ),
-                    const SizedBox(height: 10),
-                    _row('Transaction Time:', _timeStr),
-                    _row('Transaction Type:', 'Transfer Money'),
-                    _row('Transaction To:', widget.receiverName),
-                    _row('Transaction Number:', _txNumber),
-                    _row('Service Fee:', _serviceFeeDisplay),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: InkWell(
-                        onTap: () => _showQrDialog(context),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                    // 1. Top Download & Share Row (Exact real spacing & crisp size)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(12, 22, 12, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
                             children: [
-                              Icon(Icons.qr_code_2,
-                                  color: _greenMain, size: 24),
-                              SizedBox(width: 5),
+                              Icon(Icons.save_alt_rounded,
+                                  color: _greenText, size: 18),
+                              SizedBox(width: 6),
                               Text(
-                                'QR Code',
+                                'Download',
                                 style: TextStyle(
-                                  fontSize: 15.5,
+                                  fontSize: 13.5,
                                   color: _greenText,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                             ],
                           ),
+                          Row(
+                            children: [
+                              Icon(Icons.share_outlined,
+                                  color: _greenText, size: 17),
+                              SizedBox(width: 6),
+                              Text(
+                                'Share',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  color: _greenText,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // 2. Green Check Circle + Successful
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: const BoxDecoration(
+                        color: _greenMain,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 31,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Successful',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        color: _greenText,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+
+                    // 3. White Gap Before Amount
+                    const SizedBox(height: 68),
+
+                    // 4. Transferred Amount (-Amount (ETB))
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          '-${widget.amount}',
+                          style: const TextStyle(
+                            fontSize: 33,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF1A1A1A),
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Text(
+                          '(ETB)',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF333333),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 34),
+
+                    // 5. Indented Divider + 5 Detail Rows + QR Code
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 26),
+                      child: Column(
+                        children: [
+                          const Divider(
+                            color: Color(0xFFEAEAEA),
+                            height: 1,
+                            thickness: 0.9,
+                          ),
+                          const SizedBox(height: 8),
+                          _row('Transaction Time:', _timeStr),
+                          _row('Transaction Type:', 'Transfer Money'),
+                          _row('Transaction To:', widget.receiverName),
+                          _row('Transaction Number:', _txNumber),
+                          _row('Service Fee:', _serviceFeeDisplay),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: InkWell(
+                              onTap: () => _showQrDialog(context),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.qr_code_2,
+                                        color: _greenMain, size: 20),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'QR Code',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: _greenText,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // 6. FAYDA / Promo Banner Slider (Exact compact height)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: _TelebirrTwoBannerSlider(
+                        height: 110,
+                        borderRadius: 12,
+                        dotSpacing: 9,
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // 7. Centered Finished Button (Sits cleanly above bottom nav bar)
+                    SizedBox(
+                      width: 176,
+                      height: 42,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _greenMain,
+                          foregroundColor: Colors.white,
+                          elevation: 2,
+                          shadowColor: const Color(0x3D000000),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        },
+                        child: const Text(
+                          'Finished',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ),
                     ),
+
+                    const SizedBox(height: 22),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              // Wider FAYDA / Promo Banner Slider (uses your existing banner assets)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _TelebirrTwoBannerSlider(),
-              ),
-
-              const SizedBox(height: 36),
-
-              // Centered Finished Button
-              SizedBox(
-                width: 192,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _greenMain,
-                    foregroundColor: Colors.white,
-                    elevation: 2,
-                    shadowColor: const Color(0x3D000000),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  },
-                  child: const Text(
-                    'Finished',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -1650,14 +1670,14 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9.5),
+      padding: const EdgeInsets.symmetric(vertical: 7.5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               color: Color(0xFF8E8E8E),
               fontWeight: FontWeight.w400,
             ),
@@ -1665,7 +1685,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
           Text(
             value,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               color: Color(0xFF1F1F1F),
               fontWeight: FontWeight.w400,
             ),
