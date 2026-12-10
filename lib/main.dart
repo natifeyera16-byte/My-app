@@ -153,7 +153,7 @@ class _SplashCirclesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Subtle, Soft Flowing Wave Background (Natural Normal-Brightness Telebirr Look)
+// Exact Real Telebirr Login Flowing S-Wave Ribbon + Bottom-Right Swirl
 class _LoginWaveTwistPainter extends CustomPainter {
   const _LoginWaveTwistPainter();
 
@@ -162,34 +162,39 @@ class _LoginWaveTwistPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Subtle left-side flowing sage-green wave ribbon
-    const int leftLines = 28;
+    // 1. Left-side flowing S-curve wave ribbon (matches real Telebirr Login)
+    const int leftLines = 32;
     for (int i = 0; i < leftLines; i++) {
       final t = i / (leftLines - 1);
       final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
         ..color =
-            const Color(0xFF8FB36E).withOpacity(0.022 + 0.048 * smoothBell)
+            const Color(0xFF8CB462).withOpacity(0.025 + 0.085 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9;
+        ..strokeWidth = 0.95;
 
-      final startX = -w * 0.04 + t * w * 0.24;
-      const startY = -12.0;
+      // Top entry near top-left fanning rightward
+      final startX = -w * 0.08 + t * w * 0.28;
+      const startY = -18.0;
 
-      final cp1X = w * 0.05 + t * w * 0.24;
-      final cp1Y = h * (0.14 + t * 0.02);
+      // Upper outward bend
+      final cp1X = w * 0.04 + t * w * 0.28;
+      final cp1Y = h * (0.11 + t * 0.02);
 
-      final midX = w * 0.01 + t * w * 0.20;
-      final midY = h * (0.26 + t * 0.01);
+      // Gentle inward waist around y = 0.24
+      final midX = -w * 0.02 + t * w * 0.25;
+      final midY = h * (0.24 + t * 0.015);
 
-      final cp2X = w * 0.06 + t * w * 0.31;
-      final cp2Y = h * (0.39 - t * 0.02);
+      // Lower wide curve behind Mobile Number input box
+      final cp2X = w * 0.08 + t * w * 0.36;
+      final cp2Y = h * (0.37 - t * 0.025);
 
-      final cp3X = -w * 0.02 + t * w * 0.22;
-      final cp3Y = h * (0.48 + t * 0.03);
+      // Sweeping back gently toward left edge below the input box
+      final cp3X = w * 0.04 + t * w * 0.32;
+      final cp3Y = h * (0.50 + t * 0.03);
 
-      final endX = -w * 0.08;
-      final endY = h * (0.46 + t * 0.14);
+      final endX = -w * 0.14;
+      final endY = h * (0.48 + t * 0.16);
 
       final path = Path()
         ..moveTo(startX, startY)
@@ -199,23 +204,23 @@ class _LoginWaveTwistPainter extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
-    // 2. Subtle bottom-right concentric oval swirl
+    // 2. Bottom-right soft concentric oval mesh
     canvas.save();
-    canvas.translate(w * 0.94, h * 0.92);
-    canvas.rotate(-0.45);
+    canvas.translate(w * 0.95, h * 0.92);
+    canvas.rotate(-0.36);
 
-    const int rightLines = 26;
+    const int rightLines = 28;
     for (int i = 0; i < rightLines; i++) {
       final t = i / (rightLines - 1);
       final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
         ..color =
-            const Color(0xFF8FB36E).withOpacity(0.020 + 0.043 * smoothBell)
+            const Color(0xFF8CB462).withOpacity(0.022 + 0.075 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9;
+        ..strokeWidth = 0.95;
 
-      final rx = w * (0.14 + t * 0.34);
-      final ry = w * (0.18 + t * 0.42);
+      final rx = w * (0.10 + t * 0.32);
+      final ry = w * (0.14 + t * 0.40);
 
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
@@ -289,7 +294,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                 ],
               ),
             ),
-
             Expanded(
               child: ClipRect(
                 child: Stack(
@@ -347,7 +351,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                       ),
                                     ),
                                     const SizedBox(height: 60),
-
                                     Center(
                                       child: SizedBox(
                                         width: 265,
@@ -369,7 +372,6 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                         ),
                                       ),
                                     ),
-
                                     const SizedBox(height: 14),
                                     const Text(
                                       'All-in-One',
@@ -552,7 +554,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   }
 }
 
-// 3. Full-Screen Login Enter PIN Page
+// 3. Full-Screen Login Enter PIN Page (Soft Circular Green Key Press)
 class TelebirrPinPage extends StatefulWidget {
   const TelebirrPinPage({super.key});
 
@@ -587,17 +589,32 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
 
   Widget _buildKey(String value) {
     return Expanded(
-      child: InkWell(
-        onTap: () => _onKeyTap(value),
-        child: Container(
-          height: 76,
-          alignment: Alignment.center,
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF2B2B2B),
+      child: SizedBox(
+        height: 76,
+        child: Center(
+          child: SizedBox(
+            width: 64,
+            height: 64,
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                splashColor: const Color(0xFF88C440).withOpacity(0.24),
+                highlightColor: const Color(0xFF88C440).withOpacity(0.18),
+                onTap: () => _onKeyTap(value),
+                child: Center(
+                  child: Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2B2B2B),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -676,15 +693,32 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
                       const Expanded(child: SizedBox()),
                       _buildKey('0'),
                       Expanded(
-                        child: InkWell(
-                          onTap: _onBackspace,
-                          child: Container(
-                            height: 76,
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.arrow_back,
-                              size: 26,
-                              color: Color(0xFF3A3A3A),
+                        child: SizedBox(
+                          height: 76,
+                          child: Center(
+                            child: SizedBox(
+                              width: 64,
+                              height: 64,
+                              child: Material(
+                                color: Colors.transparent,
+                                shape: const CircleBorder(),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  splashColor:
+                                      const Color(0xFF88C440).withOpacity(0.24),
+                                  highlightColor:
+                                      const Color(0xFF88C440).withOpacity(0.18),
+                                  onTap: _onBackspace,
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.arrow_back,
+                                      size: 26,
+                                      color: Color(0xFF3A3A3A),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
