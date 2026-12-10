@@ -3,10 +3,8 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/constants.dart';
 import 'package:telebirrbybr7/widgets/grid_content.dart';
-import 'package:telebirrbybr7/widgets/notification_area.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
 
@@ -154,143 +152,92 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Stack(
                 children: [
-                  Container(
-                    height: 196,
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF93CA4E),
-                          Color(0xFF83BE3D),
-                          Color(0xFF75B432),
-                        ],
+                  ClipRect(
+                    child: Container(
+                      height: 196,
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xFF8EC745),
+                            Color(0xFF80BC39),
+                            Color(0xFF74B230),
+                          ],
+                        ),
                       ),
-                    ),
-                    child: CustomPaint(
-                      painter: _SubtleTelebirrSwirlPainter(),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 26),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                UserIntroduction(),
-                                NotificationArea(),
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Text(
-                                      'Balance (ETB)',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.15,
+                      child: CustomPaint(
+                        painter: _RealTelebirrBalanceWavePainter(),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 24),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  UserIntroduction(),
+                                  _CleanBalanceHeaderActions(),
+                                ],
+                              ),
+                              Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Text(
+                                        'Balance (ETB)',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.15,
+                                        ),
+                                      ),
+                                      _buildEyeIcon(
+                                        _showMainBalance,
+                                        _toggleMainEye,
+                                        size: 16,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  GestureDetector(
+                                    onTap: _switchFlexibleBalance,
+                                    onLongPress: _openManualBalanceDialog,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: SizedBox(
+                                      height: 30,
+                                      child: Center(
+                                        child: _showMainBalance
+                                            ? Text(
+                                                _formatAmount(_mainBalance),
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 25,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 0.3,
+                                                ),
+                                              )
+                                            : const _BoldTelebirrAsterisks(
+                                                count: 6,
+                                                size: 15.5,
+                                                strokeWidth: 3.3,
+                                                spacing: 5.0,
+                                              ),
                                       ),
                                     ),
-                                    _buildEyeIcon(
-                                      _showMainBalance,
-                                      _toggleMainEye,
-                                      size: 16,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                GestureDetector(
-                                  onTap: _switchFlexibleBalance,
-                                  onLongPress: _openManualBalanceDialog,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: SizedBox(
-                                    height: 30,
-                                    child: Center(
-                                      child: _showMainBalance
-                                          ? Text(
-                                              _formatAmount(_mainBalance),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 25,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.3,
-                                              ),
-                                            )
-                                          : const _BoldTelebirrAsterisks(
-                                              count: 6,
-                                              size: 15.5,
-                                              strokeWidth: 3.3,
-                                              spacing: 5.0,
-                                            ),
-                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            const Text(
-                                              'Endekise (ETB)',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 15.0,
-                                                fontWeight: FontWeight.w500,
-                                                letterSpacing: 0.1,
-                                              ),
-                                            ),
-                                            _buildEyeIcon(
-                                              _showEndekise,
-                                              () => setState(() =>
-                                                  _showEndekise =
-                                                      !_showEndekise),
-                                              size: 14.5,
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 4),
-                                        SizedBox(
-                                          height: 22,
-                                          child: Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: _showEndekise
-                                                ? const Text(
-                                                    '0.00',
-                                                    style: TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 17.5,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  )
-                                                : const _BoldTelebirrAsterisks(
-                                                    count: 6,
-                                                    size: 9.0,
-                                                    strokeWidth: 2.1,
-                                                    spacing: 3.0,
-                                                  ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 10),
+                                ],
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                child: Row(
+                                  children: [
+                                    Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -298,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           Row(
                                             children: [
                                               const Text(
-                                                'Reward (ETB)',
+                                                'Endekise (ETB)',
                                                 style: TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 15.0,
@@ -307,9 +254,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ),
                                               ),
                                               _buildEyeIcon(
-                                                _showReward,
+                                                _showEndekise,
                                                 () => setState(() =>
-                                                    _showReward = !_showReward),
+                                                    _showEndekise =
+                                                        !_showEndekise),
                                                 size: 14.5,
                                               ),
                                             ],
@@ -319,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             height: 22,
                                             child: Align(
                                               alignment: Alignment.centerLeft,
-                                              child: _showReward
+                                              child: _showEndekise
                                                   ? const Text(
                                                       '0.00',
                                                       style: TextStyle(
@@ -340,41 +288,82 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 10),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                const Text(
+                                                  'Reward (ETB)',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 15.0,
+                                                    fontWeight: FontWeight.w500,
+                                                    letterSpacing: 0.1,
+                                                  ),
+                                                ),
+                                                _buildEyeIcon(
+                                                  _showReward,
+                                                  () => setState(() =>
+                                                      _showReward =
+                                                          !_showReward),
+                                                  size: 14.5,
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            SizedBox(
+                                              height: 22,
+                                              child: Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: _showReward
+                                                    ? const Text(
+                                                        '0.00',
+                                                        style: TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 17.5,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                      )
+                                                    : const _BoldTelebirrAsterisks(
+                                                        count: 6,
+                                                        size: 9.0,
+                                                        strokeWidth: 2.1,
+                                                        spacing: 3.0,
+                                                      ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  // Clean Curved Orange Strip (No Scrolling Notification Text)
                   Positioned(
                     bottom: 0,
                     left: 0,
                     right: 0,
                     child: Container(
-                      height: 19,
-                      padding: const EdgeInsets.only(bottom: 1.5),
+                      height: 15,
                       decoration: const BoxDecoration(
                         color: Color(0xFFF3AA3C),
                         borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(20),
-                          topRight: Radius.circular(20),
-                        ),
-                      ),
-                      child: Marquee(
-                        text: 'ONE APP FOR ALL YOUR NEEDS!',
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        blankSpace: 320,
-                        velocity: 38.0,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                          height: 1.0,
-                          leadingDistribution: TextLeadingDistribution.even,
+                          topLeft: Radius.circular(18),
+                          topRight: Radius.circular(18),
                         ),
                       ),
                     ),
@@ -484,6 +473,51 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+// Clean Top-Right Header Actions (Search + Plain Bell with ZERO Notification Badge + Eng)
+class _CleanBalanceHeaderActions extends StatelessWidget {
+  const _CleanBalanceHeaderActions();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.search,
+          color: Colors.white,
+          size: 23,
+        ),
+        SizedBox(width: 14),
+        Icon(
+          Icons.notifications_none_rounded,
+          color: Colors.white,
+          size: 22,
+        ),
+        SizedBox(width: 12),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Eng',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            SizedBox(width: 2),
+            Icon(
+              Icons.arrow_drop_down,
+              color: Colors.white,
+              size: 20,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 // Chunky Bold 6-Pointed Asterisks Matching Real Telebirr (******)
 class _BoldTelebirrAsterisks extends StatelessWidget {
   final int count;
@@ -550,29 +584,53 @@ class _BoldAsteriskPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth;
 }
 
-class _SubtleTelebirrSwirlPainter extends CustomPainter {
+// Exact Real Telebirr Balance Card Flowing Concentric Green Waves
+class _RealTelebirrBalanceWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withOpacity(0.065)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
+    final w = size.width;
+    final h = size.height;
 
-    final centerLeft = Offset(size.width * 0.24, size.height * 1.15);
-    for (double r = 38; r < size.width * 0.85; r += 11) {
+    // 1. Left & Center-Left sweeping concentric arch waves
+    const int leftRings = 24;
+    final leftCenter = Offset(w * 0.17, h * 1.16);
+    for (int i = 0; i < leftRings; i++) {
+      final t = i / (leftRings - 1);
+      final fade = sin(t * pi);
+      final paint = Paint()
+        ..color = Colors.white.withOpacity(0.035 + 0.085 * fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1;
+
+      final rx = w * (0.14 + t * 0.72);
+      final ry = h * (0.28 + t * 1.18);
       canvas.drawOval(
-        Rect.fromCenter(center: centerLeft, width: r * 2.15, height: r * 1.65),
+        Rect.fromCenter(center: leftCenter, width: rx * 2, height: ry * 2),
         paint,
       );
     }
 
-    final centerRight = Offset(size.width * 0.94, size.height * 0.12);
-    for (double r = 34; r < size.width * 0.65; r += 11) {
+    // 2. Right sweeping concentric wave mesh curving inward toward center
+    canvas.save();
+    canvas.translate(w * 0.96, h * 0.34);
+    canvas.rotate(-0.20);
+    const int rightRings = 24;
+    for (int i = 0; i < rightRings; i++) {
+      final t = i / (rightRings - 1);
+      final fade = sin(t * pi);
+      final paint = Paint()
+        ..color = Colors.white.withOpacity(0.03 + 0.08 * fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1;
+
+      final rx = w * (0.12 + t * 0.64);
+      final ry = h * (0.22 + t * 1.05);
       canvas.drawOval(
-        Rect.fromCenter(center: centerRight, width: r * 1.9, height: r * 1.55),
+        Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
         paint,
       );
     }
+    canvas.restore();
   }
 
   @override
