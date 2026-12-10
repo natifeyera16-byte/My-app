@@ -165,22 +165,22 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 4),
             viewportFraction: 1.0,
-            height: 118,
+            height: 122,
             onPageChanged: (index, reason) {
               setState(() => _bannerIndex = index);
             },
           ),
           items: _bannerPaths.map((path) {
             return ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: Image.asset(
                 path,
                 width: double.infinity,
-                height: 118,
+                height: 122,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   width: double.infinity,
-                  height: 118,
+                  height: 122,
                   color: const Color(0xFF0A4D3C),
                   alignment: Alignment.center,
                   child: const Text(
@@ -196,22 +196,42 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
             );
           }).toList(),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_bannerPaths.length, (i) {
             final isActive = i == _bannerIndex;
+            if (isActive) {
+              return Container(
+                width: 9,
+                height: 9,
+                margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                padding: const EdgeInsets.all(1.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF8CC63F),
+                    width: 1.0,
+                  ),
+                ),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFF8CC63F),
+                  ),
+                ),
+              );
+            }
             return Container(
-              width: 7.5,
-              height: 7.5,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 3.5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color:
-                    isActive ? const Color(0xFF8CC63F) : Colors.transparent,
+                color: Colors.transparent,
                 border: Border.all(
                   color: const Color(0xFF8CC63F),
-                  width: 1.2,
+                  width: 1.1,
                 ),
               ),
             );
@@ -359,7 +379,6 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           children: [
             const _TelebirrTwoBannerSlider(),
             const SizedBox(height: 12),
-
             Container(
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
               decoration: BoxDecoration(
@@ -445,7 +464,6 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
               ),
             ),
             const SizedBox(height: 22),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -470,7 +488,6 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
               ],
             ),
             const SizedBox(height: 10),
-
             if (_recentContacts.isNotEmpty)
               Container(
                 decoration: BoxDecoration(
@@ -670,7 +687,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   ],
                 ),
                 const SizedBox(height: 22),
-
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -727,7 +743,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -786,7 +801,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   ),
                 ),
                 const SizedBox(height: 22),
-
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -803,6 +817,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       Navigator.pop(ctx);
                       _showPinScreen(
                         receiverDisplay: receiverDisplay,
+                        originalAmount: parsed,
+                        serviceFee: serviceFee,
                         totalDeducted: totalAmount,
                       );
                     },
@@ -826,10 +842,14 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   // Step 2B: Floating White PIN Box + Larger Medium Keypad Numbers
   void _showPinScreen({
     required String receiverDisplay,
+    required double originalAmount,
+    required double serviceFee,
     required double totalDeducted,
   }) {
     String pin = '';
     final formattedTotal = formatEtbAmount(totalDeducted);
+    final formattedOriginal = formatEtbAmount(originalAmount);
+    final formattedFee = formatEtbAmount(serviceFee);
 
     showModalBottomSheet(
       context: context,
@@ -852,7 +872,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     MaterialPageRoute(
                       builder: (_) => ReceiptPage(
                         receiverName: receiverDisplay,
-                        amount: formattedTotal,
+                        amount: formattedOriginal,
+                        serviceFee: formattedFee,
                       ),
                     ),
                   );
@@ -900,7 +921,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               child: Column(
                 children: [
                   const Spacer(flex: 11),
-
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 22),
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
@@ -957,7 +977,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           ],
                         ),
                         const SizedBox(height: 28),
-
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
@@ -991,9 +1010,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       ],
                     ),
                   ),
-
                   const Spacer(flex: 10),
-
                   Container(
                     color: Colors.white,
                     child: SafeArea(
@@ -1156,7 +1173,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               ],
             ),
           ),
-
           Expanded(
             child: GestureDetector(
               onTap: () => FocusScope.of(context).unfocus(),
@@ -1232,7 +1248,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               ),
             ),
           ),
-
           if (!_isSystemKeyboardActive)
             Container(
               color: const Color(0xFFF5F6F5),
@@ -1346,15 +1361,17 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Telebirr Receipt Page
+// Step 3: Exact Updated Telebirr Receipt Page
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
+  final String? serviceFee;
 
   const ReceiptPage({
     super.key,
     required this.receiverName,
     required this.amount,
+    this.serviceFee,
   });
 
   @override
@@ -1362,8 +1379,12 @@ class ReceiptPage extends StatefulWidget {
 }
 
 class _ReceiptPageState extends State<ReceiptPage> {
+  static const Color _greenMain = Color(0xFF8BC53F);
+  static const Color _greenText = Color(0xFF86B846);
+
   late final String _timeStr;
   late final String _txNumber;
+  late final String _serviceFeeDisplay;
 
   @override
   void initState() {
@@ -1373,10 +1394,21 @@ class _ReceiptPageState extends State<ReceiptPage> {
         '${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')} '
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
     _txNumber = _generateTransactionNumber();
+
+    String feeFormatted;
+    if (widget.serviceFee != null && widget.serviceFee!.trim().isNotEmpty) {
+      feeFormatted = widget.serviceFee!.trim();
+    } else {
+      final parsedAmount =
+          double.tryParse(widget.amount.replaceAll(',', '').trim()) ?? 0.0;
+      feeFormatted = formatEtbAmount(calculateTelebirrServiceFee(parsedAmount));
+    }
+    final feeNum = double.tryParse(feeFormatted.replaceAll(',', '')) ?? 0.0;
+    _serviceFeeDisplay = feeNum <= 0 ? '0.00 ETB' : '-$feeFormatted ETB';
   }
 
   String _generateTransactionNumber() {
-    const prefixes = ['DKB', 'DET', 'DAB', 'DKU'];
+    const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU'];
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final rand = Random();
     final prefix = prefixes[rand.nextInt(prefixes.length)];
@@ -1411,7 +1443,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
             onPressed: () => Navigator.pop(context),
             child: const Text(
               'Close',
-              style: TextStyle(color: Color(0xFF8CC63F)),
+              style: TextStyle(color: _greenMain),
             ),
           ),
         ],
@@ -1425,64 +1457,78 @@ class _ReceiptPageState extends State<ReceiptPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
             children: [
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.save_alt,
-                          color: Color(0xFF8CC63F), size: 20),
-                      SizedBox(width: 6),
-                      Text(
-                        'Download',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          color: Color(0xFF8CC63F),
-                          fontWeight: FontWeight.w400,
+              // Top Download & Share Row
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.save_alt_rounded,
+                            color: _greenText, size: 21),
+                        SizedBox(width: 7),
+                        Text(
+                          'Download',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            color: _greenText,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Icon(Icons.share_outlined,
-                          color: Color(0xFF8CC63F), size: 20),
-                      SizedBox(width: 6),
-                      Text(
-                        'Share',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          color: Color(0xFF8CC63F),
-                          fontWeight: FontWeight.w400,
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.share_outlined,
+                            color: _greenText, size: 20),
+                        SizedBox(width: 7),
+                        Text(
+                          'Share',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            color: _greenText,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 18),
+
+              const SizedBox(height: 12),
+
+              // Green Check Circle + Successful
               Container(
-                width: 54,
-                height: 54,
+                width: 60,
+                height: 60,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF8CC63F),
+                  color: _greenMain,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, color: Colors.white, size: 32),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: Colors.white,
+                  size: 38,
+                ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               const Text(
                 'Successful',
                 style: TextStyle(
-                  fontSize: 15.5,
-                  color: Color(0xFF8CC63F),
+                  fontSize: 16.5,
+                  color: _greenText,
                   fontWeight: FontWeight.w400,
                 ),
               ),
-              const SizedBox(height: 52),
+
+              // Tall White Space Before Amount
+              const SizedBox(height: 80),
+
+              // Transferred Amount (-Amount (ETB))
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1491,9 +1537,9 @@ class _ReceiptPageState extends State<ReceiptPage> {
                   Text(
                     '-${widget.amount}',
                     style: const TextStyle(
-                      fontSize: 35,
+                      fontSize: 39,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF1A1A1A),
+                      color: Color(0xFF141414),
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -1501,57 +1547,82 @@ class _ReceiptPageState extends State<ReceiptPage> {
                   const Text(
                     '(ETB)',
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF4A4A4A),
+                      color: Color(0xFF2B2B2B),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 36),
-              const Divider(color: Color(0xFFECECEC), height: 1, thickness: 1),
-              const SizedBox(height: 8),
-              _row('Transaction Time:', _timeStr),
-              _row('Transaction Type:', 'Transfer Money'),
-              _row('Transaction To:', widget.receiverName),
-              _row('Transaction Number:', _txNumber),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerRight,
-                child: InkWell(
-                  onTap: () => _showQrDialog(context),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.qr_code_2,
-                            color: Color(0xFF8CC63F), size: 22),
-                        SizedBox(width: 5),
-                        Text(
-                          'QR Code',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF8CC63F),
-                            fontWeight: FontWeight.w500,
+
+              const SizedBox(height: 44),
+
+              // Indented Divider + 5 Detail Rows + QR Code
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  children: [
+                    const Divider(
+                      color: Color(0xFFEAEAEA),
+                      height: 1,
+                      thickness: 1,
+                    ),
+                    const SizedBox(height: 10),
+                    _row('Transaction Time:', _timeStr),
+                    _row('Transaction Type:', 'Transfer Money'),
+                    _row('Transaction To:', widget.receiverName),
+                    _row('Transaction Number:', _txNumber),
+                    _row('Service Fee:', _serviceFeeDisplay),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        onTap: () => _showQrDialog(context),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.qr_code_2,
+                                  color: _greenMain, size: 24),
+                              SizedBox(width: 5),
+                              Text(
+                                'QR Code',
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  color: _greenText,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              const _TelebirrTwoBannerSlider(),
-              const SizedBox(height: 44),
+
+              const SizedBox(height: 16),
+
+              // Wider FAYDA / Promo Banner Slider (uses your existing banner assets)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: _TelebirrTwoBannerSlider(),
+              ),
+
+              const SizedBox(height: 36),
+
+              // Centered Finished Button
               SizedBox(
-                width: 195,
-                height: 44,
+                width: 192,
+                height: 46,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8CC63F),
+                    backgroundColor: _greenMain,
                     foregroundColor: Colors.white,
-                    elevation: 0,
+                    elevation: 2,
+                    shadowColor: const Color(0x3D000000),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -1562,13 +1633,14 @@ class _ReceiptPageState extends State<ReceiptPage> {
                   child: const Text(
                     'Finished',
                     style: TextStyle(
-                      fontSize: 15.5,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -1578,23 +1650,23 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: const EdgeInsets.symmetric(vertical: 9.5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: const TextStyle(
-              fontSize: 13.5,
-              color: Color(0xFF757575),
+              fontSize: 14,
+              color: Color(0xFF8E8E8E),
               fontWeight: FontWeight.w400,
             ),
           ),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 13.5,
-              color: Color(0xFF222222),
+              fontSize: 14,
+              color: Color(0xFF1F1F1F),
               fontWeight: FontWeight.w400,
             ),
           ),
