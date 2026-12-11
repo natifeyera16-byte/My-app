@@ -113,7 +113,6 @@ class _TelebirrDotsSpinnerPainter extends CustomPainter {
       final double fraction = i / dotCount;
       final double angle = (fraction + progress) * 2 * pi;
 
-      // Graduated dot sizes from tiny tail dot to bold head dot
       final double dotRadius = 1.6 + (fraction * 2.8);
       final double opacity = 0.45 + (fraction * 0.55);
 
@@ -132,7 +131,7 @@ class _TelebirrDotsSpinnerPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-// Reusable Contact Avatar (Shows Real Photo if Available, Otherwise Yellow Telebirr Icon)
+// Reusable Contact Avatar (Shows Real Photo if Available, Otherwise Original Yellow Dv.png)
 class _TelebirrContactAvatar extends StatelessWidget {
   final String? assetPath;
   final double size;
@@ -144,7 +143,7 @@ class _TelebirrContactAvatar extends StatelessWidget {
     required this.iconSize,
   });
 
-  Widget _defaultAvatar() {
+  Widget _fallbackAvatar() {
     return Container(
       width: size,
       height: size,
@@ -156,6 +155,20 @@ class _TelebirrContactAvatar extends StatelessWidget {
         Icons.person,
         color: Colors.white,
         size: iconSize,
+      ),
+    );
+  }
+
+  Widget _defaultAvatar() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.asset(
+        'images/Dv.png',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => _fallbackAvatar(),
       ),
     );
   }
@@ -178,16 +191,23 @@ class _TelebirrContactAvatar extends StatelessWidget {
   }
 }
 
-// Exact Real Telebirr Payment Method Wallet Icon (Green Wallet + Yellow Top Accent + White Dot)
+// Original Telebirr Payment Method Wallet Icon (DH.png with Vector Fallback)
 class _TelebirrBalanceWalletIcon extends StatelessWidget {
   const _TelebirrBalanceWalletIcon();
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 26,
-      height: 24,
-      child: CustomPaint(painter: _TelebirrBalanceWalletPainter()),
+    return SizedBox(
+      width: 28,
+      height: 26,
+      child: Image.asset(
+        'images/DH.png',
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const CustomPaint(
+          painter: _TelebirrBalanceWalletPainter(),
+        ),
+      ),
     );
   }
 }
@@ -736,7 +756,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     }
   }
 
-  // Show Telebirr Loading Box right over Amount screen before Confirmation Sheet
   Future<void> _onOkPressed() async {
     if (_isProcessing) return;
     final parsed = double.tryParse(_amount);
@@ -751,7 +770,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     _showConfirmSheet();
   }
 
-  // Step 2A: Exact Telebirr Fee Confirmation Sheet BEFORE PIN
   void _showConfirmSheet() {
     final parsed = double.tryParse(_amount);
     if (parsed == null || parsed <= 0) return;
@@ -977,7 +995,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box + Loading Before Receipt
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1041,7 +1058,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       decoration: const BoxDecoration(
                         border: Border(
                           top: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
-                          right: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
+                          right:
+                              BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
                         ),
                       ),
                       child: Text(
@@ -1365,8 +1383,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           ),
                           child: const Text(
                             '(ETB)',
-                            style:
-                                TextStyle(fontSize: 13.5, color: Colors.black38),
+                            style: TextStyle(
+                                fontSize: 13.5, color: Colors.black38),
                           ),
                         ),
                       ],
@@ -1503,7 +1521,14 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Updated Telebirr Receipt Page (Phone-Calibrated Proportions)
+const ColorFilter _receiptGreenFilter = ColorFilter.matrix(<double>[
+  0.475, 0, 0, 0, 134,
+  0, 0.278, 0, 0, 184,
+  0, 0, 0.725, 0, 70,
+  0, 0, 0, 1, 0,
+]);
+
+// Step 3: Exact Updated Telebirr Receipt Page (Original PNG Icons)
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1605,18 +1630,30 @@ class _ReceiptPageState extends State<ReceiptPage> {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(
                   children: [
-                    // 1. Top Download & Share Row
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(12, 22, 12, 0),
+                    // 1. Top Download & Share Row (Original eg.png + 4n.png)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 22, 12, 0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.save_alt_rounded,
-                                  color: _greenText, size: 18),
-                              SizedBox(width: 6),
-                              Text(
+                              ColorFiltered(
+                                colorFilter: _receiptGreenFilter,
+                                child: Image.asset(
+                                  'images/eg.png',
+                                  width: 18,
+                                  height: 18,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.save_alt_rounded,
+                                    color: _greenText,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
                                 'Download',
                                 style: TextStyle(
                                   fontSize: 13.5,
@@ -1628,10 +1665,20 @@ class _ReceiptPageState extends State<ReceiptPage> {
                           ),
                           Row(
                             children: [
-                              Icon(Icons.share_outlined,
-                                  color: _greenText, size: 17),
-                              SizedBox(width: 6),
-                              Text(
+                              Image.asset(
+                                'images/4n.png',
+                                width: 16,
+                                height: 16,
+                                color: _greenText,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.share_outlined,
+                                  color: _greenText,
+                                  size: 17,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
                                 'Share',
                                 style: TextStyle(
                                   fontSize: 13.5,
@@ -1647,18 +1694,25 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
                     const SizedBox(height: 8),
 
-                    // 2. Green Check Circle + Successful
-                    Container(
+                    // 2. Original Green Check Circle (Dn.png) + Successful
+                    Image.asset(
+                      'images/Dn.png',
                       width: 52,
                       height: 52,
-                      decoration: const BoxDecoration(
-                        color: _greenMain,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 31,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 52,
+                        height: 52,
+                        decoration: const BoxDecoration(
+                          color: _greenMain,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 31,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
