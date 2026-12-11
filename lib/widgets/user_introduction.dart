@@ -12,13 +12,15 @@ class UserIntroduction extends StatelessWidget {
         Icon(
           Icons.person,
           color: Colors.white,
-          size: 35,
+          size: 32,
         ),
+        SizedBox(width: 6),
         Text(
           'Selam, Natnael',
           style: TextStyle(
-            color: Colors.white70,
-            fontSize: 15,
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
           ),
         ),
       ],
