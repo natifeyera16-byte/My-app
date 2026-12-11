@@ -117,11 +117,24 @@ class _HomeScreenState extends State<HomeScreen> {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.only(left: 6, right: 4, top: 2, bottom: 2),
-        child: Icon(
-          isVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          color: Colors.white,
-          size: size,
-        ),
+        child: isVisible
+            ? Icon(
+                Icons.visibility_outlined,
+                color: Colors.white,
+                size: size,
+              )
+            : Image.asset(
+                'images/SB1.png',
+                width: size + 1,
+                height: size + 1,
+                color: Colors.white,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Icon(
+                  Icons.visibility_off_outlined,
+                  color: Colors.white,
+                  size: size,
+                ),
+              ),
       ),
     );
   }
@@ -141,8 +154,28 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset('images/ethio.png', height: 30, fit: BoxFit.contain),
-            Image.asset('images/telebirr.png', height: 32, fit: BoxFit.contain),
+            Image.asset(
+              'images/s1.png',
+              height: 28,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              errorBuilder: (_, __, ___) => Image.asset(
+                'images/ethio.png',
+                height: 30,
+                fit: BoxFit.contain,
+              ),
+            ),
+            Image.asset(
+              'images/dZ.png',
+              height: 32,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              errorBuilder: (_, __, ___) => Image.asset(
+                'images/telebirr.png',
+                height: 32,
+                fit: BoxFit.contain,
+              ),
+            ),
           ],
         ),
       ),
@@ -450,12 +483,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 onPressed: () {},
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.qr_code_scanner_rounded, size: 22),
-                    SizedBox(width: 8),
-                    Text(
+                    Image.asset(
+                      'images/Wi.png',
+                      width: 21,
+                      height: 21,
+                      color: Colors.white,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
                       'Scan QR',
                       style: TextStyle(
                         fontSize: 16,
@@ -473,28 +516,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// Clean Top-Right Header Actions (Search + Plain Bell with ZERO Notification Badge + Eng)
+// Clean Top-Right Header Actions (Search + Original Bell + Eng)
 class _CleanBalanceHeaderActions extends StatelessWidget {
   const _CleanBalanceHeaderActions();
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
+        const Icon(
           Icons.search,
           color: Colors.white,
           size: 23,
         ),
-        SizedBox(width: 14),
-        Icon(
-          Icons.notifications_none_rounded,
+        const SizedBox(width: 14),
+        Image.asset(
+          'images/9w.png',
+          width: 20,
+          height: 20,
           color: Colors.white,
-          size: 22,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.notifications_none_rounded,
+            color: Colors.white,
+            size: 22,
+          ),
         ),
-        SizedBox(width: 12),
-        Row(
+        const SizedBox(width: 12),
+        const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
@@ -591,7 +641,6 @@ class _RealTelebirrBalanceWavePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Left & Center-Left sweeping concentric arch waves
     const int leftRings = 24;
     final leftCenter = Offset(w * 0.17, h * 1.16);
     for (int i = 0; i < leftRings; i++) {
@@ -610,7 +659,6 @@ class _RealTelebirrBalanceWavePainter extends CustomPainter {
       );
     }
 
-    // 2. Right sweeping concentric wave mesh curving inward toward center
     canvas.save();
     canvas.translate(w * 0.96, h * 0.34);
     canvas.rotate(-0.20);
