@@ -124,7 +124,6 @@ class _TelebirrBottomNavBar extends StatelessWidget {
         builder: (context, animatedIndex, _) {
           return Stack(
             children: [
-              // Green Curved Bar + Floating Green Dot in the Active Notch
               Positioned.fill(
                 child: CustomPaint(
                   painter: _TelebirrNavBarPainter(
@@ -134,8 +133,6 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                   ),
                 ),
               ),
-
-              // 5 Navigation Items
               Padding(
                 padding: EdgeInsets.only(top: 17, bottom: bottomPadding + 5),
                 child: Row(
@@ -155,8 +152,8 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                             SizedBox(
                               width: 23,
                               height: 23,
-                              child: CustomPaint(
-                                painter: _buildIconPainter(
+                              child: Center(
+                                child: _buildNavIcon(
                                   index: index,
                                   color: itemColor,
                                   barColor: _barGreen,
@@ -190,22 +187,56 @@ class _TelebirrBottomNavBar extends StatelessWidget {
     );
   }
 
-  CustomPainter _buildIconPainter({
+  Widget _buildNavIcon({
     required int index,
     required Color color,
     required Color barColor,
   }) {
     switch (index) {
       case 0:
-        return _HomeNavPainter(color);
+        return Image.asset(
+          'images/dJ.png',
+          width: 21,
+          height: 21,
+          color: color,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => SizedBox(
+            width: 23,
+            height: 23,
+            child: CustomPaint(painter: _HomeNavPainter(color)),
+          ),
+        );
       case 1:
-        return _PaymentNavPainter(color, barColor);
+        return SizedBox(
+          width: 23,
+          height: 23,
+          child: CustomPaint(painter: _PaymentNavPainter(color, barColor)),
+        );
       case 2:
-        return _AppsNavPainter(color);
+        return Image.asset(
+          'images/Wh.png',
+          width: 20,
+          height: 20,
+          color: color,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => SizedBox(
+            width: 23,
+            height: 23,
+            child: CustomPaint(painter: _AppsNavPainter(color)),
+          ),
+        );
       case 3:
-        return _EngageNavPainter(color);
+        return SizedBox(
+          width: 23,
+          height: 23,
+          child: CustomPaint(painter: _EngageNavPainter(color)),
+        );
       default:
-        return _AccountNavPainter(color);
+        return SizedBox(
+          width: 23,
+          height: 23,
+          child: CustomPaint(painter: _AccountNavPainter(color)),
+        );
     }
   }
 }
@@ -259,8 +290,6 @@ class _TelebirrNavBarPainter extends CustomPainter {
       ..close();
 
     canvas.drawPath(path, paint);
-
-    // Solid green indicator dot sitting inside the notch
     canvas.drawCircle(Offset(cx, topY - 1.5), 5.0, paint);
   }
 
@@ -271,7 +300,6 @@ class _TelebirrNavBarPainter extends CustomPainter {
   }
 }
 
-// 1. Home Icon (Crisp Outlined House)
 class _HomeNavPainter extends CustomPainter {
   final Color color;
   const _HomeNavPainter(this.color);
@@ -313,7 +341,6 @@ class _HomeNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// 2. Payment Icon (Card + Small Coin Badge)
 class _PaymentNavPainter extends CustomPainter {
   final Color color;
   final Color barColor;
@@ -371,7 +398,6 @@ class _PaymentNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// 3. Apps Icon (2x2 Outlined Rounded Squares)
 class _AppsNavPainter extends CustomPainter {
   final Color color;
   const _AppsNavPainter(this.color);
@@ -413,7 +439,6 @@ class _AppsNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// 4. Engage Icon (Circular Chat Bubble + 3 Dots)
 class _EngageNavPainter extends CustomPainter {
   final Color color;
   const _EngageNavPainter(this.color);
@@ -453,7 +478,6 @@ class _EngageNavPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// 5. Account Icon (Clean Head + Curved Shoulders)
 class _AccountNavPainter extends CustomPainter {
   final Color color;
   const _AccountNavPainter(this.color);
