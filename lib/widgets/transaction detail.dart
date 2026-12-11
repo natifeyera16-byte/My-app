@@ -14,14 +14,17 @@ class TransactionDetails extends StatelessWidget {
           'Transaction Details',
           textAlign: TextAlign.end,
           style: TextStyle(
-              color: Color.fromRGBO(19, 132, 185, 1),
-              fontWeight: FontWeight.bold),
+            color: Color(0xFF0086D4),
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
+        SizedBox(width: 2),
         Icon(
           Icons.keyboard_arrow_right_rounded,
-          color: Color.fromRGBO(19, 132, 185, 1),
-          weight: 12,
-        )
+          color: Color(0xFF0086D4),
+          size: 20,
+        ),
       ],
     );
   }
