@@ -17,9 +17,11 @@ class GridContent extends StatelessWidget {
     final Size? size = box?.size;
     final Size screenSize = MediaQuery.of(rootContext).size;
 
-    final double menuLeft = (topLeft?.dx ?? 12.0).clamp(8.0, screenSize.width - 190.0);
+    final double menuLeft =
+        (topLeft?.dx ?? 12.0).clamp(8.0, screenSize.width - 190.0);
     final double menuTop = topLeft != null && size != null
-        ? (topLeft.dy + size.height + 8.0).clamp(100.0, screenSize.height - 170.0)
+        ? (topLeft.dy + size.height + 8.0)
+            .clamp(100.0, screenSize.height - 170.0)
         : 345.0;
 
     showGeneralDialog(
@@ -62,7 +64,7 @@ class GridContent extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              _ToIndividualVectorIcon(),
+                              _ToIndividualAssetIcon(),
                               SizedBox(width: 13),
                               Expanded(
                                 child: Text(
@@ -102,7 +104,7 @@ class GridContent extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              _ToGroupVectorIcon(),
+                              _ToGroupAssetIcon(),
                               SizedBox(width: 13),
                               Expanded(
                                 child: Text(
@@ -238,7 +240,50 @@ class GridContent extends StatelessWidget {
   }
 }
 
-// Exact Real Telebirr "To Individual" Icon (Green Wallet + Up Arrow + Single Person)
+const ColorFilter _toGroupGreenFilter = ColorFilter.matrix(<double>[
+  0.451, 0, 0, 0, 140,
+  0, 0.224, 0, 0, 198,
+  0, 0, 0.753, 0, 63,
+  0, 0, 0, 1, 0,
+]);
+
+class _ToIndividualAssetIcon extends StatelessWidget {
+  const _ToIndividualAssetIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'images/S_1.png',
+      width: 26,
+      height: 26,
+      color: const Color(0xFF8CC63F),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => const _ToIndividualVectorIcon(),
+    );
+  }
+}
+
+class _ToGroupAssetIcon extends StatelessWidget {
+  const _ToGroupAssetIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColorFiltered(
+      colorFilter: _toGroupGreenFilter,
+      child: Image.asset(
+        'images/dM1.png',
+        width: 26,
+        height: 26,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const _ToGroupVectorIcon(),
+      ),
+    );
+  }
+}
+
+// Fallback Vector "To Individual" Icon
 class _ToIndividualVectorIcon extends StatelessWidget {
   const _ToIndividualVectorIcon();
 
@@ -279,7 +324,6 @@ class _ToIndividualPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    // Top wallet flap accent
     final topFlap = RRect.fromRectAndCorners(
       Rect.fromLTRB(w * 0.16, h * 0.25, w * 0.78, h * 0.36),
       topLeft: const Radius.circular(2.5),
@@ -288,7 +332,6 @@ class _ToIndividualPainter extends CustomPainter {
     canvas.drawRRect(topFlap, softYellowFill);
     canvas.drawRRect(topFlap, stroke);
 
-    // Main wallet body
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.08, h * 0.34, w * 0.88, h * 0.90),
       const Radius.circular(3.0),
@@ -296,7 +339,6 @@ class _ToIndividualPainter extends CustomPainter {
     canvas.drawRRect(body, fillWhite);
     canvas.drawRRect(body, stroke);
 
-    // Clear small gap on top edge for upward arrow
     canvas.drawLine(
       Offset(w * 0.40, h * 0.25),
       Offset(w * 0.56, h * 0.25),
@@ -312,7 +354,6 @@ class _ToIndividualPainter extends CustomPainter {
         ..strokeWidth = 2.2,
     );
 
-    // Upward arrow
     final arrowX = w * 0.48;
     canvas.drawLine(Offset(arrowX, h * 0.42), Offset(arrowX, h * 0.08), stroke);
     final arrowHead = Path()
@@ -321,7 +362,6 @@ class _ToIndividualPainter extends CustomPainter {
       ..lineTo(arrowX + w * 0.11, h * 0.19);
     canvas.drawPath(arrowHead, stroke);
 
-    // Right wallet clasp
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.67, h * 0.54, w * 0.92, h * 0.72),
       const Radius.circular(2.5),
@@ -330,13 +370,11 @@ class _ToIndividualPainter extends CustomPainter {
     canvas.drawRRect(clasp, stroke);
     canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
 
-    // Single person silhouette inside left-center of wallet
     final personX = w * 0.39;
     canvas.drawCircle(Offset(personX, h * 0.54), w * 0.085, fillGreen);
     final shoulders = Path()
       ..moveTo(personX - w * 0.145, h * 0.80)
-      ..quadraticBezierTo(
-          personX - w * 0.14, h * 0.65, personX, h * 0.65)
+      ..quadraticBezierTo(personX - w * 0.14, h * 0.65, personX, h * 0.65)
       ..quadraticBezierTo(
           personX + w * 0.14, h * 0.65, personX + w * 0.145, h * 0.80)
       ..close();
@@ -347,7 +385,7 @@ class _ToIndividualPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr "To Group" Icon (Green Wallet + Up Arrow + Group Figures)
+// Fallback Vector "To Group" Icon
 class _ToGroupVectorIcon extends StatelessWidget {
   const _ToGroupVectorIcon();
 
@@ -388,7 +426,6 @@ class _ToGroupPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    // Top wallet flap accent
     final topFlap = RRect.fromRectAndCorners(
       Rect.fromLTRB(w * 0.16, h * 0.25, w * 0.78, h * 0.36),
       topLeft: const Radius.circular(2.5),
@@ -397,7 +434,6 @@ class _ToGroupPainter extends CustomPainter {
     canvas.drawRRect(topFlap, softYellowFill);
     canvas.drawRRect(topFlap, stroke);
 
-    // Main wallet body
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.08, h * 0.34, w * 0.88, h * 0.90),
       const Radius.circular(3.0),
@@ -405,7 +441,6 @@ class _ToGroupPainter extends CustomPainter {
     canvas.drawRRect(body, fillWhite);
     canvas.drawRRect(body, stroke);
 
-    // Clear gap for upward arrow
     canvas.drawLine(
       Offset(w * 0.40, h * 0.25),
       Offset(w * 0.56, h * 0.25),
@@ -421,7 +456,6 @@ class _ToGroupPainter extends CustomPainter {
         ..strokeWidth = 2.2,
     );
 
-    // Upward arrow
     final arrowX = w * 0.48;
     canvas.drawLine(Offset(arrowX, h * 0.42), Offset(arrowX, h * 0.08), stroke);
     final arrowHead = Path()
@@ -430,7 +464,6 @@ class _ToGroupPainter extends CustomPainter {
       ..lineTo(arrowX + w * 0.11, h * 0.19);
     canvas.drawPath(arrowHead, stroke);
 
-    // Right wallet clasp
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.67, h * 0.54, w * 0.92, h * 0.72),
       const Radius.circular(2.5),
@@ -439,7 +472,6 @@ class _ToGroupPainter extends CustomPainter {
     canvas.drawRRect(clasp, stroke);
     canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
 
-    // Secondary person (slightly right/back)
     final p2X = w * 0.50;
     canvas.drawCircle(Offset(p2X, h * 0.57), w * 0.068, fillGreen);
     final p2Body = Path()
@@ -449,7 +481,6 @@ class _ToGroupPainter extends CustomPainter {
       ..close();
     canvas.drawPath(p2Body, fillGreen);
 
-    // Primary person (front-left)
     final p1X = w * 0.31;
     canvas.drawCircle(Offset(p1X, h * 0.54), w * 0.08, fillGreen);
     final p1Body = Path()
@@ -498,9 +529,11 @@ class GridLogoImage extends StatelessWidget {
   final String? secondaryAssetPath;
   final IconData fallbackIcon;
   final Color fallbackColor;
+  final Widget? fallbackWidget;
   final double width;
   final double height;
   final double scale;
+  final bool applyFilter;
 
   const GridLogoImage({
     super.key,
@@ -508,55 +541,64 @@ class GridLogoImage extends StatelessWidget {
     this.secondaryAssetPath,
     required this.fallbackIcon,
     required this.fallbackColor,
+    this.fallbackWidget,
     this.width = 42,
     this.height = 42,
     this.scale = 1.0,
+    this.applyFilter = true,
   });
+
+  Widget _buildFallback() {
+    if (fallbackWidget != null) return fallbackWidget!;
+    return Icon(
+      fallbackIcon,
+      color: fallbackColor,
+      size: 30,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    Widget img = Image.asset(
+      assetPath,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      isAntiAlias: true,
+      errorBuilder: (_, __, ___) {
+        if (secondaryAssetPath != null) {
+          return Image.asset(
+            secondaryAssetPath!,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            isAntiAlias: true,
+            errorBuilder: (_, __, ___) => _buildFallback(),
+          );
+        }
+        return _buildFallback();
+      },
+    );
+
+    if (applyFilter) {
+      img = ColorFiltered(
+        colorFilter: _crispLogoFilter,
+        child: img,
+      );
+    }
+
     return SizedBox(
       width: width,
       height: height,
       child: ClipRect(
         child: Transform.scale(
           scale: scale,
-          child: ColorFiltered(
-            colorFilter: _crispLogoFilter,
-            child: Image.asset(
-              assetPath,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              isAntiAlias: true,
-              errorBuilder: (_, __, ___) {
-                if (secondaryAssetPath != null) {
-                  return Image.asset(
-                    secondaryAssetPath!,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                    isAntiAlias: true,
-                    errorBuilder: (_, __, ___) => Icon(
-                      fallbackIcon,
-                      color: fallbackColor,
-                      size: 30,
-                    ),
-                  );
-                }
-                return Icon(
-                  fallbackIcon,
-                  color: fallbackColor,
-                  size: 30,
-                );
-              },
-            ),
-          ),
+          child: img,
         ),
       ),
     );
   }
 }
 
-// 1. Light Thin Vector: Send Money (Wallet + Up Arrow)
+// Fallback Vector: Send Money
 class _SendMoneyVectorIcon extends StatelessWidget {
   const _SendMoneyVectorIcon();
 
@@ -695,7 +737,7 @@ class _CashInOutPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 3. Light Thin Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
+// Fallback Vector: Airtime/Buy Package
 class _AirtimeGiftVectorIcon extends StatelessWidget {
   const _AirtimeGiftVectorIcon();
 
@@ -742,8 +784,10 @@ class _AirtimeGiftPainter extends CustomPainter {
       stroke,
     );
 
-    canvas.drawLine(Offset(w * 0.46, h * 0.48), Offset(w * 0.46, h * 0.88), stroke);
-    canvas.drawLine(Offset(w * 0.54, h * 0.48), Offset(w * 0.54, h * 0.88), stroke);
+    canvas.drawLine(
+        Offset(w * 0.46, h * 0.48), Offset(w * 0.46, h * 0.88), stroke);
+    canvas.drawLine(
+        Offset(w * 0.54, h * 0.48), Offset(w * 0.54, h * 0.88), stroke);
 
     final thinStroke = Paint()
       ..color = const Color(0xFF8CC63F)
@@ -751,11 +795,16 @@ class _AirtimeGiftPainter extends CustomPainter {
       ..strokeWidth = 1.15
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawLine(Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.25), thinStroke);
-    canvas.drawLine(Offset(w * 0.42, h * 0.42), Offset(w * 0.31, h * 0.27), thinStroke);
-    canvas.drawLine(Offset(w * 0.58, h * 0.42), Offset(w * 0.69, h * 0.27), thinStroke);
-    canvas.drawLine(Offset(w * 0.34, h * 0.44), Offset(w * 0.21, h * 0.36), thinStroke);
-    canvas.drawLine(Offset(w * 0.66, h * 0.44), Offset(w * 0.79, h * 0.36), thinStroke);
+    canvas.drawLine(
+        Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.25), thinStroke);
+    canvas.drawLine(
+        Offset(w * 0.42, h * 0.42), Offset(w * 0.31, h * 0.27), thinStroke);
+    canvas.drawLine(
+        Offset(w * 0.58, h * 0.42), Offset(w * 0.69, h * 0.27), thinStroke);
+    canvas.drawLine(
+        Offset(w * 0.34, h * 0.44), Offset(w * 0.21, h * 0.36), thinStroke);
+    canvas.drawLine(
+        Offset(w * 0.66, h * 0.44), Offset(w * 0.79, h * 0.36), thinStroke);
 
     canvas.drawCircle(Offset(w * 0.50, h * 0.15), 1.3, fillGreen);
     canvas.drawCircle(Offset(w * 0.25, h * 0.19), 1.2, fillGreen);
@@ -770,7 +819,7 @@ class _AirtimeGiftPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 4. Clean Vector: Transfer to Bank
+// Fallback Vector: Transfer to Bank
 class _TransferToBankVectorIcon extends StatelessWidget {
   const _TransferToBankVectorIcon();
 
@@ -811,7 +860,8 @@ class _TransferToBankPainter extends CustomPainter {
     );
 
     canvas.drawRect(Rect.fromLTRB(w * 0.23, h * 0.47, w * 0.32, h * 0.71), fill);
-    canvas.drawRect(Rect.fromLTRB(w * 0.455, h * 0.47, w * 0.545, h * 0.71), fill);
+    canvas.drawRect(
+        Rect.fromLTRB(w * 0.455, h * 0.47, w * 0.545, h * 0.71), fill);
     canvas.drawRect(Rect.fromLTRB(w * 0.68, h * 0.47, w * 0.77, h * 0.71), fill);
 
     canvas.drawRRect(
@@ -834,7 +884,7 @@ class _TransferToBankPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 5. Crisp Vector-Text: Siinqee Bank Logo (Lighter & Cleaner)
+// Fallback Vector: Siinqee Bank Logo
 class _SiinqeeVectorLogo extends StatelessWidget {
   const _SiinqeeVectorLogo();
 
@@ -1008,9 +1058,25 @@ class _MorePainter extends CustomPainter {
 }
 
 List<Widget> topGridIcon = const [
-  _SendMoneyVectorIcon(),
+  GridLogoImage(
+    assetPath: 'images/IS.png',
+    fallbackIcon: Icons.account_balance_wallet_outlined,
+    fallbackColor: Color(0xFF8CC63F),
+    fallbackWidget: _SendMoneyVectorIcon(),
+    width: 34,
+    height: 34,
+    applyFilter: false,
+  ),
   _CashInOutVectorIcon(),
-  _AirtimeGiftVectorIcon(),
+  GridLogoImage(
+    assetPath: 'images/IP.png',
+    fallbackIcon: Icons.card_giftcard,
+    fallbackColor: Color(0xFF8CC63F),
+    fallbackWidget: _AirtimeGiftVectorIcon(),
+    width: 38,
+    height: 38,
+    applyFilter: false,
+  ),
   GridLogoImage(
     assetPath: 'images/zemen.jpg',
     fallbackIcon: Icons.shopping_bag,
@@ -1019,21 +1085,41 @@ List<Widget> topGridIcon = const [
     height: 40,
   ),
   GridLogoImage(
-    assetPath: 'images/dashen.png',
+    assetPath: 'images/YE1.png',
+    secondaryAssetPath: 'images/dashen.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF1A3A7E),
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
+    applyFilter: false,
   ),
   GridLogoImage(
-    assetPath: 'images/cbe.png',
+    assetPath: 'images/EC.png',
+    secondaryAssetPath: 'images/cbe.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF7B3F00),
     width: 40,
     height: 40,
+    applyFilter: false,
   ),
-  _SiinqeeVectorLogo(),
-  _TransferToBankVectorIcon(),
+  GridLogoImage(
+    assetPath: 'images/3Q1.png',
+    fallbackIcon: Icons.account_balance,
+    fallbackColor: Color(0xFF7B8D5E),
+    fallbackWidget: _SiinqeeVectorLogo(),
+    width: 42,
+    height: 42,
+    applyFilter: false,
+  ),
+  GridLogoImage(
+    assetPath: 'images/55.png',
+    fallbackIcon: Icons.account_balance,
+    fallbackColor: Color(0xFF8CC63F),
+    fallbackWidget: _TransferToBankVectorIcon(),
+    width: 34,
+    height: 34,
+    applyFilter: false,
+  ),
 ];
 
 List<Widget> bottomGridIcon = const [
