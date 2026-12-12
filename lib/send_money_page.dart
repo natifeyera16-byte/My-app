@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 
-const Color _telebirrSoftGreen = Color(0xFF95BE56);
+const Color _telebirrGreen = Color(0xFF8BC53F);
 
 // Automatic Telebirr Service Fee Calculator (Telebirr to Telebirr tiers)
 double calculateTelebirrServiceFee(double amount) {
@@ -115,12 +115,11 @@ class _TelebirrDotsSpinnerPainter extends CustomPainter {
       final double fraction = i / dotCount;
       final double angle = (fraction + progress) * 2 * pi;
 
-      // Graduated dot sizes from tiny tail dot to bold head dot
       final double dotRadius = 1.6 + (fraction * 2.8);
       final double opacity = 0.45 + (fraction * 0.55);
 
       final paint = Paint()
-        ..color = _telebirrSoftGreen.withOpacity(opacity)
+        ..color = _telebirrGreen.withOpacity(opacity)
         ..style = PaintingStyle.fill;
 
       final dx = center.dx + ringRadius * cos(angle);
@@ -134,7 +133,6 @@ class _TelebirrDotsSpinnerPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-// Reusable Contact Avatar (Shows Real Photo if Available, Otherwise Yellow Telebirr Icon)
 class _TelebirrContactAvatar extends StatelessWidget {
   final String? assetPath;
   final double size;
@@ -180,7 +178,6 @@ class _TelebirrContactAvatar extends StatelessWidget {
   }
 }
 
-// Exact Real Telebirr Payment Method Wallet Icon (Green Wallet + Yellow Top Accent + White Dot)
 class _TelebirrBalanceWalletIcon extends StatelessWidget {
   const _TelebirrBalanceWalletIcon();
 
@@ -213,7 +210,7 @@ class _TelebirrBalanceWalletPainter extends CustomPainter {
     canvas.drawRRect(yellowTab, yellowPaint);
 
     final greenPaint = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.06, h * 0.24, w * 0.92, h * 0.92),
@@ -222,7 +219,7 @@ class _TelebirrBalanceWalletPainter extends CustomPainter {
     canvas.drawRRect(body, greenPaint);
 
     final claspPaint = Paint()
-      ..color = const Color(0xFF87AF49)
+      ..color = const Color(0xFF7CB732)
       ..style = PaintingStyle.fill;
     final clasp = RRect.fromRectAndCorners(
       Rect.fromLTRB(w * 0.62, h * 0.45, w * 0.94, h * 0.71),
@@ -243,16 +240,134 @@ class _TelebirrBalanceWalletPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Reusable 2-Banner Slider (Fayda + Zemen GEBEYA) with 2 Dots
+// Exact Real Telebirr Mobile Input Scan Icon (Top/Bottom Rounded Brackets + Center Line)
+class _TelebirrFieldScanIcon extends StatelessWidget {
+  const _TelebirrFieldScanIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 22,
+      height: 20,
+      child: CustomPaint(painter: _TelebirrFieldScanPainter()),
+    );
+  }
+}
+
+class _TelebirrFieldScanPainter extends CustomPainter {
+  const _TelebirrFieldScanPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final paint = Paint()
+      ..color = _telebirrGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
+
+    final r = w * 0.14;
+
+    // Top wide rounded bracket
+    final top = Path()
+      ..moveTo(w * 0.10, h * 0.36)
+      ..lineTo(w * 0.10, h * 0.16 + r)
+      ..quadraticBezierTo(w * 0.10, h * 0.16, w * 0.10 + r, h * 0.16)
+      ..lineTo(w * 0.90 - r, h * 0.16)
+      ..quadraticBezierTo(w * 0.90, h * 0.16, w * 0.90, h * 0.16 + r)
+      ..lineTo(w * 0.90, h * 0.36);
+    canvas.drawPath(top, paint);
+
+    // Bottom wide rounded bracket
+    final bottom = Path()
+      ..moveTo(w * 0.10, h * 0.64)
+      ..lineTo(w * 0.10, h * 0.84 - r)
+      ..quadraticBezierTo(w * 0.10, h * 0.84, w * 0.10 + r, h * 0.84)
+      ..lineTo(w * 0.90 - r, h * 0.84)
+      ..quadraticBezierTo(w * 0.90, h * 0.84, w * 0.90, h * 0.84 - r)
+      ..lineTo(w * 0.90, h * 0.64);
+    canvas.drawPath(bottom, paint);
+
+    // Center horizontal scan dash
+    canvas.drawLine(
+      Offset(w * 0.36, h * 0.50),
+      Offset(w * 0.64, h * 0.50),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Exact Real Telebirr Mobile Input Contacts Book Icon
+class _TelebirrFieldContactsIcon extends StatelessWidget {
+  const _TelebirrFieldContactsIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 21,
+      height: 20,
+      child: CustomPaint(painter: _TelebirrFieldContactsPainter()),
+    );
+  }
+}
+
+class _TelebirrFieldContactsPainter extends CustomPainter {
+  const _TelebirrFieldContactsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final paint = Paint()
+      ..color = _telebirrGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
+
+    // Contacts book rectangle
+    final book = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.20, h * 0.11, w * 0.92, h * 0.89),
+      const Radius.circular(2.4),
+    );
+    canvas.drawRRect(book, paint);
+
+    // Two left binder notches
+    canvas.drawLine(Offset(w * 0.08, h * 0.35), Offset(w * 0.20, h * 0.35), paint);
+    canvas.drawLine(Offset(w * 0.08, h * 0.65), Offset(w * 0.20, h * 0.65), paint);
+
+    // Person head inside book
+    canvas.drawCircle(Offset(w * 0.56, h * 0.39), w * 0.115, paint);
+
+    // Person shoulders inside book
+    final shoulders = Path()
+      ..moveTo(w * 0.35, h * 0.75)
+      ..quadraticBezierTo(w * 0.36, h * 0.56, w * 0.56, h * 0.56)
+      ..quadraticBezierTo(w * 0.76, h * 0.56, w * 0.77, h * 0.75);
+    canvas.drawPath(shoulders, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Crisp Large 2-Banner Slider Matching Real Telebirr
 class _TelebirrTwoBannerSlider extends StatefulWidget {
   final double height;
   final double borderRadius;
   final double dotSpacing;
 
   const _TelebirrTwoBannerSlider({
-    this.height = 118,
+    this.height = 156,
     this.borderRadius = 12,
-    this.dotSpacing = 10,
+    this.dotSpacing = 9,
   });
 
   @override
@@ -290,6 +405,8 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                 width: double.infinity,
                 height: widget.height,
                 fit: BoxFit.cover,
+                filterQuality: FilterQuality.high,
+                isAntiAlias: true,
                 errorBuilder: (_, __, ___) => Container(
                   width: double.infinity,
                   height: widget.height,
@@ -322,14 +439,14 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: _telebirrSoftGreen,
+                    color: _telebirrGreen,
                     width: 1.0,
                   ),
                 ),
                 child: Container(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _telebirrSoftGreen,
+                    color: _telebirrGreen,
                   ),
                 ),
               );
@@ -342,7 +459,7 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                 shape: BoxShape.circle,
                 color: Colors.transparent,
                 border: Border.all(
-                  color: _telebirrSoftGreen,
+                  color: _telebirrGreen,
                   width: 1.0,
                 ),
               ),
@@ -497,11 +614,11 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _TelebirrTwoBannerSlider(),
+            const _TelebirrTwoBannerSlider(height: 156),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
@@ -534,24 +651,22 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                           horizontal: 14, vertical: 13),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                            color: _telebirrSoftGreen, width: 1.5),
+                        borderSide:
+                            const BorderSide(color: _telebirrGreen, width: 1.5),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                            color: _telebirrSoftGreen, width: 1.8),
+                        borderSide:
+                            const BorderSide(color: _telebirrGreen, width: 1.8),
                       ),
                       suffixIcon: const Padding(
-                        padding: EdgeInsets.only(right: 8),
+                        padding: EdgeInsets.only(right: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.qr_code_scanner,
-                                color: _telebirrSoftGreen, size: 22),
-                            SizedBox(width: 12),
-                            Icon(Icons.contact_phone_outlined,
-                                color: _telebirrSoftGreen, size: 22),
+                            _TelebirrFieldScanIcon(),
+                            SizedBox(width: 16),
+                            _TelebirrFieldContactsIcon(),
                           ],
                         ),
                       ),
@@ -668,7 +783,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
   }
 }
 
-// Step 2: Bold Amount Screen + Loading + Pre-PIN Confirmation Sheet + Colorless-Slot PIN Overlay
+// Step 2: Bold Amount Screen + Loading + Pre-PIN Confirmation Sheet + Floating PIN Overlay
 class _SendMoneyAmountPage extends StatefulWidget {
   final String receiverPhone;
   final String initialName;
@@ -738,7 +853,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     }
   }
 
-  // Show Telebirr Loading Box right over Amount screen before Confirmation Sheet
   Future<void> _onOkPressed() async {
     if (_isProcessing) return;
     final parsed = double.tryParse(_amount);
@@ -753,7 +867,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     _showConfirmSheet();
   }
 
-  // Step 2A: Exact Telebirr Fee Confirmation Sheet BEFORE PIN
   void _showConfirmSheet() {
     final parsed = double.tryParse(_amount);
     if (parsed == null || parsed <= 0) return;
@@ -932,7 +1045,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           ),
                           const Icon(
                             Icons.check_circle,
-                            color: _telebirrSoftGreen,
+                            color: _telebirrGreen,
                             size: 22,
                           ),
                         ],
@@ -946,7 +1059,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _telebirrSoftGreen,
+                      backgroundColor: _telebirrGreen,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -979,7 +1092,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box (6 Colorless Rectangular Slots + Black Dots) + Loading Before Receipt
+  // Step 2B: Floating White PIN Box (6 Original Grey PIN Boxes + ZERO Tap Rectangle on Keypad)
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1031,29 +1144,28 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               }
             }
 
+            // Pure GestureDetector: ZERO grey highlight/rectangle/ripple when pressed
             Widget pinKey(String v) {
               return Expanded(
-                child: Material(
-                  color: Colors.white,
-                  child: InkWell(
-                    onTap: () => tapPin(v),
-                    child: Container(
-                      height: 62,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          top: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
-                          right:
-                              BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
-                        ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => tapPin(v),
+                  child: Container(
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        top: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
+                        right: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
                       ),
-                      child: Text(
-                        v,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF222222),
-                        ),
+                    ),
+                    child: Text(
+                      v,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF222222),
                       ),
                     ),
                   ),
@@ -1122,7 +1234,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           ],
                         ),
                         const SizedBox(height: 28),
-                        // 6 Rectangular Slots with NO background color (Transparent)
+                        // Restored 6 Original Grey PIN Boxes
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
@@ -1135,7 +1247,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                                       horizontal: 4.5),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: Colors.transparent,
+                                    color: const Color(0xFFEAECEF),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: filled
@@ -1185,25 +1297,24 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                               ),
                               pinKey('0'),
                               Expanded(
-                                child: Material(
-                                  color: const Color(0xFFE7E8EA),
-                                  child: InkWell(
-                                    onTap: backPin,
-                                    child: Container(
-                                      height: 62,
-                                      alignment: Alignment.center,
-                                      decoration: const BoxDecoration(
-                                        border: Border(
-                                          top: BorderSide(
-                                              color: Color(0xFFDDDDDD),
-                                              width: 0.7),
-                                        ),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: backPin,
+                                  child: Container(
+                                    height: 62,
+                                    alignment: Alignment.center,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFE7E8EA),
+                                      border: Border(
+                                        top: BorderSide(
+                                            color: Color(0xFFDDDDDD),
+                                            width: 0.7),
                                       ),
-                                      child: const Icon(
-                                        Icons.backspace_outlined,
-                                        color: Color(0xFF444444),
-                                        size: 23,
-                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.backspace_outlined,
+                                      color: Color(0xFF444444),
+                                      size: 23,
                                     ),
                                   ),
                                 ),
@@ -1225,7 +1336,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
   Widget _keypadButton(String text) {
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () => _onKeyTap(text),
         child: Container(
           height: 56,
@@ -1292,7 +1404,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                        cursorColor: _telebirrSoftGreen,
+                        cursorColor: _telebirrGreen,
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w400,
@@ -1357,7 +1469,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             width: 2,
                             height: 32,
                             margin: const EdgeInsets.only(left: 1),
-                            color: _telebirrSoftGreen,
+                            color: _telebirrGreen,
                           ),
                         const Spacer(),
                         Container(
@@ -1408,7 +1520,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       _keypadButton('2'),
                       _keypadButton('3'),
                       Expanded(
-                        child: InkWell(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: _onBackspace,
                           child: Container(
                             height: 56,
@@ -1445,7 +1558,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                             Row(children: [
                               Expanded(
                                 flex: 2,
-                                child: InkWell(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () => _onKeyTap('0'),
                                   child: Container(
                                     height: 56,
@@ -1473,15 +1587,16 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       ),
                       Expanded(
                         flex: 1,
-                        child: InkWell(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: canSubmit ? _onOkPressed : null,
                           child: Container(
                             height: 180,
                             margin: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               color: canSubmit
-                                  ? _telebirrSoftGreen
-                                  : const Color(0xFFD9E6C3),
+                                  ? _telebirrGreen
+                                  : const Color(0xFFD5E6C5),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             alignment: Alignment.center,
@@ -1507,7 +1622,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Updated Telebirr Receipt Page (Soft Green)
+// Step 3: Exact Updated Telebirr Receipt Page
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1525,8 +1640,8 @@ class ReceiptPage extends StatefulWidget {
 }
 
 class _ReceiptPageState extends State<ReceiptPage> {
-  static const Color _greenMain = _telebirrSoftGreen;
-  static const Color _greenText = Color(0xFF8CB44E);
+  static const Color _greenMain = _telebirrGreen;
+  static const Color _greenText = Color(0xFF86B846);
 
   late final String _timeStr;
   late final String _txNumber;
@@ -1609,7 +1724,6 @@ class _ReceiptPageState extends State<ReceiptPage> {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(
                   children: [
-                    // 1. Top Download & Share Row
                     const Padding(
                       padding: EdgeInsets.fromLTRB(12, 22, 12, 0),
                       child: Row(
@@ -1648,10 +1762,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ],
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
-                    // 2. Green Check Circle + Successful
                     Container(
                       width: 52,
                       height: 52,
@@ -1674,11 +1785,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-
-                    // 3. White Gap Before Amount
                     const SizedBox(height: 68),
-
-                    // 4. Transferred Amount (-Amount (ETB))
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1704,10 +1811,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 34),
-
-                    // 5. Indented Divider + 5 Detail Rows + QR Code
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 26),
                       child: Column(
@@ -1752,22 +1856,16 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ],
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
-                    // 6. FAYDA / Promo Banner Slider
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10),
                       child: _TelebirrTwoBannerSlider(
-                        height: 110,
+                        height: 126,
                         borderRadius: 12,
                         dotSpacing: 9,
                       ),
                     ),
-
-                    const SizedBox(height: 30),
-
-                    // 7. Centered Finished Button
+                    const SizedBox(height: 26),
                     SizedBox(
                       width: 176,
                       height: 42,
@@ -1794,7 +1892,6 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 22),
                   ],
                 ),
