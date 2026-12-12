@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../send_money_page.dart';
 
-const Color _telebirrSoftGreen = Color(0xFF95BE56);
+const Color _telebirrGreen = Color(0xFF8BC53F);
 
 class GridContent extends StatelessWidget {
   const GridContent({
@@ -242,7 +242,6 @@ class GridContent extends StatelessWidget {
   }
 }
 
-// Exact Real Telebirr "To Individual" Icon (Wallet + Up Arrow + Single Person)
 class _ToIndividualVectorIcon extends StatelessWidget {
   const _ToIndividualVectorIcon();
 
@@ -265,14 +264,14 @@ class _ToIndividualPainter extends CustomPainter {
     final h = size.height;
 
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
@@ -344,7 +343,6 @@ class _ToIndividualPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr "To Group" Icon (Wallet + Up Arrow + Group Figures)
 class _ToGroupVectorIcon extends StatelessWidget {
   const _ToGroupVectorIcon();
 
@@ -367,14 +365,14 @@ class _ToGroupPainter extends CustomPainter {
     final h = size.height;
 
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
@@ -469,7 +467,7 @@ class GridIcons extends StatelessWidget {
       padding: const EdgeInsets.all(2.0),
       child: Icon(
         icon,
-        color: color ?? _telebirrSoftGreen,
+        color: color ?? _telebirrGreen,
         size: 30,
       ),
     );
@@ -557,7 +555,6 @@ class GridLogoImage extends StatelessWidget {
   }
 }
 
-// Fallback Vector: Send Money (Wallet + Up Arrow)
 class _SendMoneyVectorIcon extends StatelessWidget {
   const _SendMoneyVectorIcon();
 
@@ -579,7 +576,7 @@ class _SendMoneyPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round
@@ -588,7 +585,7 @@ class _SendMoneyPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     final body = RRect.fromRectAndRadius(
@@ -626,7 +623,6 @@ class _SendMoneyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 2. Clean Vector: Cash In/Out (Wallet + Plus Coin)
 class _CashInOutVectorIcon extends StatelessWidget {
   const _CashInOutVectorIcon();
 
@@ -648,7 +644,7 @@ class _CashInOutPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round
@@ -657,7 +653,7 @@ class _CashInOutPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     final body = RRect.fromRectAndRadius(
@@ -696,7 +692,6 @@ class _CashInOutPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 3. Clean Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
 class _AirtimeGiftVectorIcon extends StatelessWidget {
   const _AirtimeGiftVectorIcon();
 
@@ -718,13 +713,13 @@ class _AirtimeGiftPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     canvas.drawRRect(
@@ -749,7 +744,7 @@ class _AirtimeGiftPainter extends CustomPainter {
         Offset(w * 0.54, h * 0.48), Offset(w * 0.54, h * 0.88), stroke);
 
     final thinStroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.15
       ..strokeCap = StrokeCap.round;
@@ -778,7 +773,6 @@ class _AirtimeGiftPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 4. Clean Vector: Transfer to Bank
 class _TransferToBankVectorIcon extends StatelessWidget {
   const _TransferToBankVectorIcon();
 
@@ -800,7 +794,7 @@ class _TransferToBankPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final fill = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
     final roof = Path()
@@ -843,7 +837,6 @@ class _TransferToBankPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 5. Crisp Vector-Text: Siinqee Bank Logo
 class _SiinqeeVectorLogo extends StatelessWidget {
   const _SiinqeeVectorLogo();
 
@@ -893,7 +886,6 @@ class _SiinqeeVectorLogo extends StatelessWidget {
   }
 }
 
-// 6. Clean Vector: Pay for Merchant
 class _PayMerchantVectorIcon extends StatelessWidget {
   const _PayMerchantVectorIcon();
 
@@ -915,7 +907,7 @@ class _PayMerchantPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final fillGreen = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
     final fillWhite = Paint()
       ..color = Colors.white
@@ -971,7 +963,6 @@ class _PayMerchantPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 7. Light Thin Vector: More (Clean Green Circle + Plus)
 class _MoreVectorIcon extends StatelessWidget {
   const _MoreVectorIcon();
 
@@ -992,7 +983,7 @@ class _MorePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final stroke = Paint()
-      ..color = _telebirrSoftGreen
+      ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round;
@@ -1017,11 +1008,10 @@ class _MorePainter extends CustomPainter {
 }
 
 List<Widget> topGridIcon = const [
-  // Only Send Money uses images/IS.png; everything else stays Dec 10 Vector/Assets
   GridLogoImage(
     assetPath: 'images/IS.png',
     fallbackIcon: Icons.account_balance_wallet_outlined,
-    fallbackColor: _telebirrSoftGreen,
+    fallbackColor: _telebirrGreen,
     fallbackWidget: _SendMoneyVectorIcon(),
     width: 35,
     height: 35,
@@ -1067,7 +1057,7 @@ List<Widget> bottomGridIcon = const [
   GridLogoImage(
     assetPath: 'images/teleev.jpg',
     fallbackIcon: Icons.ev_station_outlined,
-    fallbackColor: _telebirrSoftGreen,
+    fallbackColor: _telebirrGreen,
     width: 60,
     height: 40,
     scale: 1.50,
@@ -1100,7 +1090,7 @@ List<Widget> bottomGridIcon = const [
   GridLogoImage(
     assetPath: 'images/device.jpg',
     fallbackIcon: Icons.phone_android_outlined,
-    fallbackColor: _telebirrSoftGreen,
+    fallbackColor: _telebirrGreen,
     width: 60,
     height: 40,
     scale: 1.50,
