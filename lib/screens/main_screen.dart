@@ -43,8 +43,6 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ],
           ),
-
-          // Floating White Circle with Green Location Pin (Above Account)
           if (_currentIndex == 0)
             Positioned(
               right: 8,
@@ -83,7 +81,7 @@ class _TelebirrLocationButton extends StatelessWidget {
       child: const Center(
         child: Icon(
           Icons.location_on,
-          color: Color(0xFF8CC63F),
+          color: Color(0xFF95BE56),
           size: 28,
         ),
       ),
@@ -100,7 +98,7 @@ class _TelebirrBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
-  static const Color _barGreen = Color(0xFF8CC63F);
+  static const Color _barGreen = Color(0xFF95BE56);
   static const List<String> _labels = [
     'Home',
     'Payment',
@@ -152,8 +150,8 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                             SizedBox(
                               width: 23,
                               height: 23,
-                              child: Center(
-                                child: _buildNavIcon(
+                              child: CustomPaint(
+                                painter: _buildIconPainter(
                                   index: index,
                                   color: itemColor,
                                   barColor: _barGreen,
@@ -187,56 +185,22 @@ class _TelebirrBottomNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavIcon({
+  CustomPainter _buildIconPainter({
     required int index,
     required Color color,
     required Color barColor,
   }) {
     switch (index) {
       case 0:
-        return Image.asset(
-          'images/dJ.png',
-          width: 21,
-          height: 21,
-          color: color,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => SizedBox(
-            width: 23,
-            height: 23,
-            child: CustomPaint(painter: _HomeNavPainter(color)),
-          ),
-        );
+        return _HomeNavPainter(color);
       case 1:
-        return SizedBox(
-          width: 23,
-          height: 23,
-          child: CustomPaint(painter: _PaymentNavPainter(color, barColor)),
-        );
+        return _PaymentNavPainter(color, barColor);
       case 2:
-        return Image.asset(
-          'images/Wh.png',
-          width: 20,
-          height: 20,
-          color: color,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => SizedBox(
-            width: 23,
-            height: 23,
-            child: CustomPaint(painter: _AppsNavPainter(color)),
-          ),
-        );
+        return _AppsNavPainter(color);
       case 3:
-        return SizedBox(
-          width: 23,
-          height: 23,
-          child: CustomPaint(painter: _EngageNavPainter(color)),
-        );
+        return _EngageNavPainter(color);
       default:
-        return SizedBox(
-          width: 23,
-          height: 23,
-          child: CustomPaint(painter: _AccountNavPainter(color)),
-        );
+        return _AccountNavPainter(color);
     }
   }
 }
