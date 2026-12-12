@@ -227,10 +227,14 @@ class _LoginWaveTwistPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Thin White Spinning Arc Inside Login "Next" Button (Exact Real Telebirr Look)
+// Thin Faded Spinning Arc Inside Login "Next" Button (Exact Real Telebirr Look)
 class _TelebirrNextSpinner extends StatefulWidget {
   final double size;
-  const _TelebirrNextSpinner({this.size = 16});
+  final Color color;
+  const _TelebirrNextSpinner({
+    this.size = 15.5,
+    this.color = const Color(0x8CFFFFFF),
+  });
 
   @override
   State<_TelebirrNextSpinner> createState() => _TelebirrNextSpinnerState();
@@ -263,7 +267,7 @@ class _TelebirrNextSpinnerState extends State<_TelebirrNextSpinner>
         width: widget.size,
         height: widget.size,
         child: CustomPaint(
-          painter: _TelebirrArcSpinnerPainter(),
+          painter: _TelebirrArcSpinnerPainter(color: widget.color),
         ),
       ),
     );
@@ -271,26 +275,31 @@ class _TelebirrNextSpinnerState extends State<_TelebirrNextSpinner>
 }
 
 class _TelebirrArcSpinnerPainter extends CustomPainter {
+  final Color color;
+  const _TelebirrArcSpinnerPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.92)
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.75
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 1.45
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
 
     canvas.drawArc(
-      rect.deflate(1.2),
+      rect.deflate(1.1),
       0.2,
-      1.48 * math.pi,
+      1.52 * math.pi,
       false,
       paint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TelebirrArcSpinnerPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 // 2. Login Page
@@ -305,7 +314,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   final TextEditingController _phoneController =
       TextEditingController(text: '+251  968202653');
 
-  static const Color telebirrGreen = Color(0xFF88C440);
+  static const Color telebirrGreen = Color(0xFF8BC53F);
   static const Color telebirrBlue = Color(0xFF0084D6);
 
   bool _isLoadingNext = false;
@@ -320,7 +329,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
     if (_isLoadingNext) return;
     setState(() => _isLoadingNext = true);
 
-    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(const Duration(milliseconds: 850));
     if (!mounted) return;
 
     setState(() => _isLoadingNext = false);
@@ -513,37 +522,50 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                       child: ElevatedButton(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: telebirrBlue,
+                                          disabledBackgroundColor: telebirrBlue,
                                           foregroundColor: Colors.white,
+                                          disabledForegroundColor: Colors.white,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                           ),
                                         ),
-                                        onPressed: _goToPinPage,
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            if (_isLoadingNext) ...[
-                                              const _TelebirrNextSpinner(
-                                                  size: 16),
-                                              const SizedBox(width: 9),
-                                            ],
-                                            Text(
-                                              'Next',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w500,
-                                                color: _isLoadingNext
-                                                    ? Colors.white
-                                                        .withOpacity(0.88)
-                                                    : Colors.white,
+                                        onPressed: _isLoadingNext
+                                            ? null
+                                            : _goToPinPage,
+                                        child: _isLoadingNext
+                                            ? Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  _TelebirrNextSpinner(
+                                                    size: 15.5,
+                                                    color: Colors.white
+                                                        .withOpacity(0.55),
+                                                  ),
+                                                  const SizedBox(width: 9),
+                                                  Text(
+                                                    'Next',
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      color: Colors.white
+                                                          .withOpacity(0.55),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            : const Text(
+                                                'Next',
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.white,
+                                                ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 20),
@@ -638,7 +660,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   }
 }
 
-// 3. Full-Screen Login Enter PIN Page (Soft Circular Green Key Press)
+// 3. Full-Screen Login Enter PIN Page (Very Soft Faded Green Matching Real Telebirr)
 class TelebirrPinPage extends StatefulWidget {
   const TelebirrPinPage({super.key});
 
@@ -647,6 +669,9 @@ class TelebirrPinPage extends StatefulWidget {
 }
 
 class _TelebirrPinPageState extends State<TelebirrPinPage> {
+  static const Color _fadedDotGreen = Color(0xFFA2C66C);
+  static const Color _fadedTapGreen = Color(0xFF98C35A);
+
   String _pin = '';
 
   void _onKeyTap(String value) {
@@ -677,23 +702,23 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
         height: 76,
         child: Center(
           child: SizedBox(
-            width: 64,
-            height: 64,
+            width: 62,
+            height: 62,
             child: Material(
               color: Colors.transparent,
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 customBorder: const CircleBorder(),
-                splashColor: const Color(0xFF88C440).withOpacity(0.24),
-                highlightColor: const Color(0xFF88C440).withOpacity(0.18),
+                splashColor: _fadedTapGreen.withOpacity(0.14),
+                highlightColor: _fadedTapGreen.withOpacity(0.12),
                 onTap: () => _onKeyTap(value),
                 child: Center(
                   child: Text(
                     value,
                     style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w600,
                       color: Color(0xFF2B2B2B),
                     ),
                   ),
@@ -740,16 +765,16 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
                 final isFilled = index < _pin.length;
                 return Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8),
-                  width: 14,
-                  height: 14,
+                  width: 12.5,
+                  height: 12.5,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color:
-                        isFilled ? const Color(0xFF88C440) : Colors.transparent,
+                    color: isFilled ? _fadedDotGreen : Colors.transparent,
                     border: Border.all(
-                      color:
-                          isFilled ? const Color(0xFF88C440) : Colors.black26,
-                      width: 1.5,
+                      color: isFilled
+                          ? _fadedDotGreen
+                          : const Color(0xFFC8CCC5),
+                      width: 1.25,
                     ),
                   ),
                 );
@@ -761,7 +786,7 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
               style: TextStyle(
                 color: Color(0xFF333333),
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const Spacer(),
@@ -781,23 +806,22 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
                           height: 76,
                           child: Center(
                             child: SizedBox(
-                              width: 64,
-                              height: 64,
+                              width: 62,
+                              height: 62,
                               child: Material(
                                 color: Colors.transparent,
                                 shape: const CircleBorder(),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(
                                   customBorder: const CircleBorder(),
-                                  splashColor:
-                                      const Color(0xFF88C440).withOpacity(0.24),
+                                  splashColor: _fadedTapGreen.withOpacity(0.14),
                                   highlightColor:
-                                      const Color(0xFF88C440).withOpacity(0.18),
+                                      _fadedTapGreen.withOpacity(0.12),
                                   onTap: _onBackspace,
                                   child: const Center(
                                     child: Icon(
                                       Icons.arrow_back,
-                                      size: 26,
+                                      size: 25,
                                       color: Color(0xFF3A3A3A),
                                     ),
                                   ),
