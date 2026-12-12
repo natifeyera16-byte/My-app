@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF88C440),
+              backgroundColor: const Color(0xFF95BE56),
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -117,24 +117,11 @@ class _HomeScreenState extends State<HomeScreen> {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.only(left: 6, right: 4, top: 2, bottom: 2),
-        child: isVisible
-            ? Icon(
-                Icons.visibility_outlined,
-                color: Colors.white,
-                size: size,
-              )
-            : Image.asset(
-                'images/SB1.png',
-                width: size + 1,
-                height: size + 1,
-                color: Colors.white,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Icon(
-                  Icons.visibility_off_outlined,
-                  color: Colors.white,
-                  size: size,
-                ),
-              ),
+        child: Icon(
+          isVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          color: Colors.white,
+          size: size,
+        ),
       ),
     );
   }
@@ -147,35 +134,15 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF88C440),
+          statusBarColor: Color(0xFF95BE56),
           statusBarIconBrightness: Brightness.light,
         ),
         backgroundColor: Colors.white,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset(
-              'images/s1.png',
-              height: 28,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => Image.asset(
-                'images/ethio.png',
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
-            Image.asset(
-              'images/dZ.png',
-              height: 32,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => Image.asset(
-                'images/telebirr.png',
-                height: 32,
-                fit: BoxFit.contain,
-              ),
-            ),
+            Image.asset('images/ethio.png', height: 30, fit: BoxFit.contain),
+            Image.asset('images/telebirr.png', height: 32, fit: BoxFit.contain),
           ],
         ),
       ),
@@ -194,9 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFF8EC745),
-                            Color(0xFF80BC39),
-                            Color(0xFF74B230),
+                            Color(0xFF9EC463),
+                            Color(0xFF93BB55),
+                            Color(0xFF88B14A),
                           ],
                         ),
                       ),
@@ -385,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // Clean Curved Orange Strip (No Scrolling Notification Text)
+                  // Clean Curved Orange Strip
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -483,22 +450,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 onPressed: () {},
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset(
-                      'images/Wi.png',
-                      width: 21,
-                      height: 21,
-                      color: Colors.white,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.qr_code_scanner_rounded,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
+                    Icon(Icons.qr_code_scanner_rounded, size: 22),
+                    SizedBox(width: 8),
+                    Text(
                       'Scan QR',
                       style: TextStyle(
                         fontSize: 16,
@@ -516,35 +473,27 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// Clean Top-Right Header Actions (Search + Original Bell + Eng)
 class _CleanBalanceHeaderActions extends StatelessWidget {
   const _CleanBalanceHeaderActions();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
+        Icon(
           Icons.search,
           color: Colors.white,
           size: 23,
         ),
-        const SizedBox(width: 14),
-        Image.asset(
-          'images/9w.png',
-          width: 20,
-          height: 20,
+        SizedBox(width: 14),
+        Icon(
+          Icons.notifications_none_rounded,
           color: Colors.white,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => const Icon(
-            Icons.notifications_none_rounded,
-            color: Colors.white,
-            size: 22,
-          ),
+          size: 22,
         ),
-        const SizedBox(width: 12),
-        const Row(
+        SizedBox(width: 12),
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
@@ -568,7 +517,6 @@ class _CleanBalanceHeaderActions extends StatelessWidget {
   }
 }
 
-// Chunky Bold 6-Pointed Asterisks Matching Real Telebirr (******)
 class _BoldTelebirrAsterisks extends StatelessWidget {
   final int count;
   final double size;
@@ -634,7 +582,6 @@ class _BoldAsteriskPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth;
 }
 
-// Exact Real Telebirr Balance Card Flowing Concentric Green Waves
 class _RealTelebirrBalanceWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -647,7 +594,7 @@ class _RealTelebirrBalanceWavePainter extends CustomPainter {
       final t = i / (leftRings - 1);
       final fade = sin(t * pi);
       final paint = Paint()
-        ..color = Colors.white.withOpacity(0.035 + 0.085 * fade)
+        ..color = Colors.white.withOpacity(0.03 + 0.075 * fade)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.1;
 
@@ -667,7 +614,7 @@ class _RealTelebirrBalanceWavePainter extends CustomPainter {
       final t = i / (rightRings - 1);
       final fade = sin(t * pi);
       final paint = Paint()
-        ..color = Colors.white.withOpacity(0.03 + 0.08 * fade)
+        ..color = Colors.white.withOpacity(0.025 + 0.07 * fade)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.1;
 
@@ -704,11 +651,11 @@ class ImageSliderIndicator extends StatelessWidget {
         size: const Size.square(7.0),
         activeSize: const Size.square(7.0),
         color: Colors.white,
-        activeColor: const Color(0xFF88C440),
+        activeColor: const Color(0xFF95BE56),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15.0),
           side: const BorderSide(
-            color: Color(0xFF88C440),
+            color: Color(0xFF95BE56),
             width: 1.2,
           ),
         ),
