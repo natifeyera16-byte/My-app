@@ -9,6 +9,7 @@ import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
 
 const Color _telebirrGreen = Color(0xFF8BC53F);
+const Color _telebirrLabelTint = Color(0xFFE3F4CB);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -64,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     const List<double> centsOptions = [0.00, 0.00, 0.25, 0.50, 0.75];
     for (int i = 0; i < 25; i++) {
-      final int wholeBirr = 200 + _random.nextInt(368); // 200..567
+      final int wholeBirr = 200 + _random.nextInt(368);
       double nextVal =
           wholeBirr + centsOptions[_random.nextInt(centsOptions.length)];
       if (nextVal > 567.00) nextVal = 567.00;
@@ -194,15 +195,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildEyeIcon(bool isVisible, VoidCallback onTap, {double size = 15}) {
+  Widget _buildEyeIcon(
+    bool isVisible,
+    VoidCallback onTap, {
+    double width = 16.5,
+    double height = 10.5,
+  }) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(left: 6, right: 4, top: 2, bottom: 2),
+        padding: const EdgeInsets.only(left: 7, right: 4, top: 3, bottom: 2),
         child: _TelebirrEyeIcon(
           isVisible: isVisible,
-          size: size,
+          width: width,
+          height: height,
         ),
       ),
     );
@@ -243,9 +250,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFF90C942),
-                            Color(0xFF82BE39),
-                            Color(0xFF74B230),
+                            Color(0xFF93CE44),
+                            Color(0xFF8BC73E),
+                            Color(0xFF81BE37),
                           ],
                         ),
                       ),
@@ -272,16 +279,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                       const Text(
                                         'Balance (ETB)',
                                         style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16.5,
-                                          fontWeight: FontWeight.w600,
+                                          color: _telebirrLabelTint,
+                                          fontSize: 17.5,
+                                          fontWeight: FontWeight.w700,
                                           letterSpacing: 0.15,
                                         ),
                                       ),
                                       _buildEyeIcon(
                                         _showMainBalance,
                                         _toggleMainEye,
-                                        size: 15.0,
+                                        width: 16.5,
+                                        height: 10.5,
                                       ),
                                     ],
                                   ),
@@ -329,16 +337,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                               const Text(
                                                 'Endekise (ETB)',
                                                 style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 15.0,
-                                                  fontWeight: FontWeight.w500,
+                                                  color: _telebirrLabelTint,
+                                                  fontSize: 15.5,
+                                                  fontWeight: FontWeight.w700,
                                                   letterSpacing: 0.1,
                                                 ),
                                               ),
                                               _buildEyeIcon(
                                                 _showEndekise,
                                                 _toggleEndekiseEye,
-                                                size: 13.5,
+                                                width: 15.0,
+                                                height: 9.5,
                                               ),
                                             ],
                                           ),
@@ -386,16 +395,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 const Text(
                                                   'Reward (ETB)',
                                                   style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 15.0,
-                                                    fontWeight: FontWeight.w500,
+                                                    color: _telebirrLabelTint,
+                                                    fontSize: 15.5,
+                                                    fontWeight: FontWeight.w700,
                                                     letterSpacing: 0.1,
                                                   ),
                                                 ),
                                                 _buildEyeIcon(
                                                   _showReward,
                                                   _toggleRewardEye,
-                                                  size: 13.5,
+                                                  width: 15.0,
+                                                  height: 9.5,
                                                 ),
                                               ],
                                             ),
@@ -442,14 +452,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // Real Telebirr Curved Orange Strip with Scrolling "ONE APP FOR ALL YOUR NEEDS!"
+                  // Real Telebirr Curved Orange Strip: ONLY ONE single scrolling text at a time
                   Positioned(
                     bottom: 0,
                     left: 0,
                     right: 0,
                     child: Container(
                       height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: const BoxDecoration(
                         color: Color(0xFFF3AA3C),
                         borderRadius: BorderRadius.only(
@@ -458,7 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: const _TelebirrMarqueeText(
+                      child: const _SinglePassMarqueeText(
                         text: 'ONE APP FOR ALL YOUR NEEDS!',
                         style: TextStyle(
                           color: Colors.white,
@@ -466,8 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.25,
                         ),
-                        gap: 90,
-                        pixelsPerSecond: 42,
+                        duration: Duration(seconds: 10),
                       ),
                     ),
                   ),
@@ -576,40 +584,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// Smooth Crash-Proof Infinite Scrolling Text (for Orange Strip & "English")
-class _TelebirrMarqueeText extends StatefulWidget {
+// Single-Instance Scrolling Text (Only ONE copy crosses from right to left at a time)
+class _SinglePassMarqueeText extends StatefulWidget {
   final String text;
   final TextStyle style;
-  final double gap;
-  final double pixelsPerSecond;
+  final Duration duration;
 
-  const _TelebirrMarqueeText({
+  const _SinglePassMarqueeText({
     required this.text,
     required this.style,
-    this.gap = 60.0,
-    this.pixelsPerSecond = 38.0,
+    this.duration = const Duration(seconds: 10),
   });
 
   @override
-  State<_TelebirrMarqueeText> createState() => _TelebirrMarqueeTextState();
+  State<_SinglePassMarqueeText> createState() => _SinglePassMarqueeTextState();
 }
 
-class _TelebirrMarqueeTextState extends State<_TelebirrMarqueeText>
+class _SinglePassMarqueeTextState extends State<_SinglePassMarqueeText>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  double _cycleWidth = 100.0;
+  double _textWidth = 180.0;
   double _textHeight = 16.0;
 
   @override
   void initState() {
     super.initState();
     _measureText();
-    final ms = ((_cycleWidth / widget.pixelsPerSecond) * 1000)
-        .round()
-        .clamp(1400, 30000);
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: ms),
+      duration: widget.duration,
     )..repeat();
   }
 
@@ -619,7 +622,7 @@ class _TelebirrMarqueeTextState extends State<_TelebirrMarqueeText>
       maxLines: 1,
       textDirection: TextDirection.ltr,
     )..layout();
-    _cycleWidth = painter.width + widget.gap;
+    _textWidth = painter.width;
     _textHeight = painter.height;
   }
 
@@ -631,34 +634,129 @@ class _TelebirrMarqueeTextState extends State<_TelebirrMarqueeText>
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: SizedBox(
-        height: _textHeight + 2,
-        width: double.infinity,
-        child: OverflowBox(
-          alignment: Alignment.centerLeft,
-          maxWidth: double.infinity,
-          minWidth: 0,
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (_, child) {
-              final dx = -_controller.value * _cycleWidth;
-              return Transform.translate(
-                offset: Offset(dx, 0),
-                child: child,
-              );
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(widget.text, style: widget.style, maxLines: 1),
-                SizedBox(width: widget.gap),
-                Text(widget.text, style: widget.style, maxLines: 1),
-                SizedBox(width: widget.gap),
-                Text(widget.text, style: widget.style, maxLines: 1),
-                SizedBox(width: widget.gap),
-                Text(widget.text, style: widget.style, maxLines: 1),
-              ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final boxWidth = constraints.maxWidth;
+        final totalDistance = boxWidth + _textWidth;
+
+        return ClipRect(
+          child: SizedBox(
+            width: boxWidth,
+            height: _textHeight + 2,
+            child: OverflowBox(
+              alignment: Alignment.centerLeft,
+              minWidth: 0,
+              maxWidth: double.infinity,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (_, child) {
+                  final dx = boxWidth - (_controller.value * totalDistance);
+                  return Transform.translate(
+                    offset: Offset(dx, 0),
+                    child: child,
+                  );
+                },
+                child: Text(
+                  widget.text,
+                  style: widget.style,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Smooth Looping Marquee for compact "English" language label
+class _TelebirrLangMarquee extends StatefulWidget {
+  final String text;
+  final TextStyle style;
+
+  const _TelebirrLangMarquee({
+    required this.text,
+    required this.style,
+  });
+
+  @override
+  State<_TelebirrLangMarquee> createState() => _TelebirrLangMarqueeState();
+}
+
+class _TelebirrLangMarqueeState extends State<_TelebirrLangMarquee>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  double _cycleWidth = 70.0;
+  double _textHeight = 16.0;
+  static const double _gap = 26.0;
+
+  @override
+  void initState() {
+    super.initState();
+    final painter = TextPainter(
+      text: TextSpan(text: widget.text, style: widget.style),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    _cycleWidth = painter.width + _gap;
+    _textHeight = painter.height;
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3400),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      shaderCallback: (rect) {
+        return const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.transparent,
+            Colors.white,
+            Colors.white,
+            Colors.transparent,
+          ],
+          stops: [0.0, 0.16, 0.90, 1.0],
+        ).createShader(rect);
+      },
+      blendMode: BlendMode.dstIn,
+      child: ClipRect(
+        child: SizedBox(
+          height: _textHeight + 2,
+          width: double.infinity,
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            maxWidth: double.infinity,
+            minWidth: 0,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (_, child) {
+                final dx = -_controller.value * _cycleWidth;
+                return Transform.translate(
+                  offset: Offset(dx, 0),
+                  child: child,
+                );
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(widget.text, style: widget.style, maxLines: 1),
+                  const SizedBox(width: _gap),
+                  Text(widget.text, style: widget.style, maxLines: 1),
+                ],
+              ),
             ),
           ),
         ),
@@ -688,16 +786,14 @@ class _CleanBalanceHeaderActions extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 34,
-              child: _TelebirrMarqueeText(
+              width: 36,
+              child: _TelebirrLangMarquee(
                 text: 'English',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14.0,
                   fontWeight: FontWeight.w400,
                 ),
-                gap: 22,
-                pixelsPerSecond: 20,
               ),
             ),
             SizedBox(width: 1),
@@ -755,21 +851,23 @@ class _TelebirrSearchPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Small Eye Icon (Slash from Bottom-Left to Top-Right "/")
+// Exact Real Telebirr Filled White Eye Icon (Clean Cutout Iris + Contained Slash)
 class _TelebirrEyeIcon extends StatelessWidget {
   final bool isVisible;
-  final double size;
+  final double width;
+  final double height;
 
   const _TelebirrEyeIcon({
     required this.isVisible,
-    required this.size,
+    required this.width,
+    required this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: size + 2.5,
-      height: size,
+      width: width,
+      height: height,
       child: CustomPaint(
         painter: _TelebirrEyePainter(isVisible: isVisible),
       ),
@@ -786,38 +884,55 @@ class _TelebirrEyePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    final stroke = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.45
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..isAntiAlias = true;
-
-    final fill = Paint()
-      ..color = Colors.white
+    final fillPaint = Paint()
+      ..color = const Color(0xFFF2FAEA)
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    // Compact almond eye outline
+    final clearPaint = Paint()
+      ..blendMode = BlendMode.clear
+      ..isAntiAlias = true;
+
+    canvas.saveLayer(Rect.fromLTWH(0, 0, w, h), Paint());
+
+    // Smooth compact almond silhouette matching real Telebirr
     final eyePath = Path()
-      ..moveTo(w * 0.08, h * 0.50)
-      ..quadraticBezierTo(w * 0.50, h * 0.04, w * 0.92, h * 0.50)
-      ..quadraticBezierTo(w * 0.50, h * 0.96, w * 0.08, h * 0.50)
+      ..moveTo(w * 0.03, h * 0.50)
+      ..cubicTo(w * 0.22, h * 0.04, w * 0.78, h * 0.04, w * 0.97, h * 0.50)
+      ..cubicTo(w * 0.78, h * 0.96, w * 0.22, h * 0.96, w * 0.03, h * 0.50)
       ..close();
-    canvas.drawPath(eyePath, stroke);
+    canvas.drawPath(eyePath, fillPaint);
 
-    // Center pupil dot
-    canvas.drawCircle(Offset(w * 0.50, h * 0.50), h * 0.17, fill);
+    // Cut out circular iris ring
+    final center = Offset(w * 0.50, h * 0.50);
+    canvas.drawCircle(center, h * 0.34, clearPaint);
 
-    // Bottom-left to top-right diagonal slash ("/") when hidden
+    // Solid white pupil dot inside center
+    canvas.drawCircle(center, h * 0.175, fillPaint);
+
+    // When hidden: clean contained diagonal slash (bottom-left to top-right)
     if (!isVisible) {
-      canvas.drawLine(
-        Offset(w * 0.22, h * 0.88),
-        Offset(w * 0.78, h * 0.12),
-        stroke,
-      );
+      final clearSlash = Paint()
+        ..blendMode = BlendMode.clear
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.1
+        ..strokeCap = StrokeCap.round
+        ..isAntiAlias = true;
+
+      final whiteSlash = Paint()
+        ..color = const Color(0xFFF2FAEA)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.25
+        ..strokeCap = StrokeCap.round
+        ..isAntiAlias = true;
+
+      final p1 = Offset(w * 0.22, h * 0.90);
+      final p2 = Offset(w * 0.78, h * 0.10);
+      canvas.drawLine(p1, p2, clearSlash);
+      canvas.drawLine(p1, p2, whiteSlash);
     }
+
+    canvas.restore();
   }
 
   @override
@@ -857,7 +972,6 @@ class _TelebirrScanQrPainter extends CustomPainter {
     final r = w * 0.14;
     final arm = w * 0.24;
 
-    // Top-left corner
     final tl = Path()
       ..moveTo(w * 0.08, h * 0.08 + arm)
       ..lineTo(w * 0.08, h * 0.08 + r)
@@ -865,7 +979,6 @@ class _TelebirrScanQrPainter extends CustomPainter {
       ..lineTo(w * 0.08 + arm, h * 0.08);
     canvas.drawPath(tl, paint);
 
-    // Top-right corner
     final tr = Path()
       ..moveTo(w * 0.92 - arm, h * 0.08)
       ..lineTo(w * 0.92 - r, h * 0.08)
@@ -873,7 +986,6 @@ class _TelebirrScanQrPainter extends CustomPainter {
       ..lineTo(w * 0.92, h * 0.08 + arm);
     canvas.drawPath(tr, paint);
 
-    // Bottom-left corner
     final bl = Path()
       ..moveTo(w * 0.08, h * 0.92 - arm)
       ..lineTo(w * 0.08, h * 0.92 - r)
@@ -881,7 +993,6 @@ class _TelebirrScanQrPainter extends CustomPainter {
       ..lineTo(w * 0.08 + arm, h * 0.92);
     canvas.drawPath(bl, paint);
 
-    // Bottom-right corner
     final br = Path()
       ..moveTo(w * 0.92 - arm, h * 0.92)
       ..lineTo(w * 0.92 - r, h * 0.92)
@@ -889,7 +1000,6 @@ class _TelebirrScanQrPainter extends CustomPainter {
       ..lineTo(w * 0.92, h * 0.92 - arm);
     canvas.drawPath(br, paint);
 
-    // Inner small scan rectangle / top & bottom bars + center horizontal line
     canvas.drawLine(
       Offset(w * 0.14, h * 0.50),
       Offset(w * 0.86, h * 0.50),
