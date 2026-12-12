@@ -198,14 +198,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildEyeIcon(
     bool isVisible,
     VoidCallback onTap, {
-    double width = 16.5,
+    double width = 16.0,
     double height = 10.5,
   }) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(left: 7, right: 4, top: 3, bottom: 2),
+        padding: const EdgeInsets.only(left: 7, right: 4, top: 2, bottom: 2),
         child: _TelebirrEyeIcon(
           isVisible: isVisible,
           width: width,
@@ -243,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   ClipRect(
                     child: Container(
-                      height: 204,
+                      height: 222,
                       width: double.infinity,
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
@@ -252,14 +252,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           colors: [
                             Color(0xFF93CE44),
                             Color(0xFF8BC73E),
-                            Color(0xFF81BE37),
+                            Color(0xFF80BC36),
                           ],
                         ),
                       ),
                       child: CustomPaint(
                         painter: _RealTelebirrBalanceWavePainter(),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 28),
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 32),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -288,12 +288,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                       _buildEyeIcon(
                                         _showMainBalance,
                                         _toggleMainEye,
-                                        width: 16.5,
+                                        width: 16.0,
                                         height: 10.5,
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 14),
                                   GestureDetector(
                                     onTap: _switchFlexibleBalance,
                                     onLongPress: _openManualBalanceDialog,
@@ -324,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               Padding(
                                 padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
+                                    const EdgeInsets.symmetric(horizontal: 2),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -346,12 +346,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                               _buildEyeIcon(
                                                 _showEndekise,
                                                 _toggleEndekiseEye,
-                                                width: 15.0,
+                                                width: 14.5,
                                                 height: 9.5,
                                               ),
                                             ],
                                           ),
-                                          const SizedBox(height: 4),
+                                          const SizedBox(height: 8),
                                           GestureDetector(
                                             onTap: _switchEndekiseBalance,
                                             behavior: HitTestBehavior.opaque,
@@ -404,12 +404,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 _buildEyeIcon(
                                                   _showReward,
                                                   _toggleRewardEye,
-                                                  width: 15.0,
+                                                  width: 14.5,
                                                   height: 9.5,
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 4),
+                                            const SizedBox(height: 8),
                                             GestureDetector(
                                               onTap: _switchRewardBalance,
                                               behavior: HitTestBehavior.opaque,
@@ -500,8 +500,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         CarouselSlider(
                           options: CarouselOptions(
                             autoPlay: true,
-                            viewportFraction: 0.93,
-                            height: 146,
+                            viewportFraction: 0.91,
+                            padEnds: false,
+                            height: 116,
                             onPageChanged: (index, reason) {
                               setState(() {
                                 _currentIndex = index;
@@ -510,13 +511,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           items: carouselImages.map<Widget>((image) {
                             return Container(
-                              width: MediaQuery.of(context).size.width,
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 5.0),
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(right: 10.0),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
                                 child: FittedBox(
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.fill,
                                   clipBehavior: Clip.hardEdge,
                                   child: image,
                                 ),
@@ -851,7 +851,7 @@ class _TelebirrSearchPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Filled White Eye Icon (Clean Cutout Iris + Contained Slash)
+// Exact Real Telebirr Compact Eye Icon (Intact Smooth Shape + Subtle Thin Slash)
 class _TelebirrEyeIcon extends StatelessWidget {
   final bool isVisible;
   final double width;
@@ -884,52 +884,52 @@ class _TelebirrEyePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
+    final outlinePaint = Paint()
+      ..color = const Color(0xFFF3FAEC)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
+
     final fillPaint = Paint()
-      ..color = const Color(0xFFF2FAEA)
+      ..color = const Color(0xFFF3FAEC)
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final clearPaint = Paint()
-      ..blendMode = BlendMode.clear
-      ..isAntiAlias = true;
+    canvas.saveLayer(Rect.fromLTWH(-2, -2, w + 4, h + 4), Paint());
 
-    canvas.saveLayer(Rect.fromLTWH(0, 0, w, h), Paint());
-
-    // Smooth compact almond silhouette matching real Telebirr
+    // Rounded, continuous almond eye contour (stays intact like real Telebirr)
     final eyePath = Path()
-      ..moveTo(w * 0.03, h * 0.50)
-      ..cubicTo(w * 0.22, h * 0.04, w * 0.78, h * 0.04, w * 0.97, h * 0.50)
-      ..cubicTo(w * 0.78, h * 0.96, w * 0.22, h * 0.96, w * 0.03, h * 0.50)
+      ..moveTo(w * 0.06, h * 0.50)
+      ..cubicTo(w * 0.24, h * 0.06, w * 0.76, h * 0.06, w * 0.94, h * 0.50)
+      ..cubicTo(w * 0.76, h * 0.94, w * 0.24, h * 0.94, w * 0.06, h * 0.50)
       ..close();
-    canvas.drawPath(eyePath, fillPaint);
+    canvas.drawPath(eyePath, outlinePaint);
 
-    // Cut out circular iris ring
-    final center = Offset(w * 0.50, h * 0.50);
-    canvas.drawCircle(center, h * 0.34, clearPaint);
+    // Center white pupil dot
+    canvas.drawCircle(Offset(w * 0.50, h * 0.50), h * 0.22, fillPaint);
 
-    // Solid white pupil dot inside center
-    canvas.drawCircle(center, h * 0.175, fillPaint);
-
-    // When hidden: clean contained diagonal slash (bottom-left to top-right)
+    // Subtle thin diagonal slash (bottom-left to top-right) without breaking the eye apart
     if (!isVisible) {
-      final clearSlash = Paint()
+      final subtleClear = Paint()
         ..blendMode = BlendMode.clear
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.1
+        ..strokeWidth = 1.55
         ..strokeCap = StrokeCap.round
         ..isAntiAlias = true;
 
-      final whiteSlash = Paint()
-        ..color = const Color(0xFFF2FAEA)
+      final thinSlash = Paint()
+        ..color = const Color(0xFFF3FAEC)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.25
+        ..strokeWidth = 1.05
         ..strokeCap = StrokeCap.round
         ..isAntiAlias = true;
 
-      final p1 = Offset(w * 0.22, h * 0.90);
-      final p2 = Offset(w * 0.78, h * 0.10);
-      canvas.drawLine(p1, p2, clearSlash);
-      canvas.drawLine(p1, p2, whiteSlash);
+      final p1 = Offset(w * 0.20, h * 0.92);
+      final p2 = Offset(w * 0.80, h * 0.08);
+      canvas.drawLine(p1, p2, subtleClear);
+      canvas.drawLine(p1, p2, thinSlash);
     }
 
     canvas.restore();
@@ -1087,50 +1087,70 @@ class _BoldAsteriskPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth;
 }
 
+// Exact Real Telebirr Dense Opposing Concentric Waves + Soft Smooth Top-Center Blend
 class _RealTelebirrBalanceWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    const int leftRings = 24;
-    final leftCenter = Offset(w * 0.17, h * 1.16);
+    // 1. Dense Left Concentric Ribbon (arching from bottom-left smoothly toward mid-left/center)
+    const int leftRings = 38;
+    final leftCenter = Offset(w * 0.08, h * 1.24);
     for (int i = 0; i < leftRings; i++) {
       final t = i / (leftRings - 1);
-      final fade = sin(t * pi);
+      final fade = pow(sin(t * pi), 0.85).toDouble();
       final paint = Paint()
-        ..color = Colors.white.withOpacity(0.035 + 0.085 * fade)
+        ..color = Colors.white.withOpacity(0.015 + 0.082 * fade)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1;
+        ..strokeWidth = 0.95
+        ..isAntiAlias = true;
 
-      final rx = w * (0.14 + t * 0.72);
-      final ry = h * (0.28 + t * 1.18);
+      final rx = w * (0.12 + t * 0.56);
+      final ry = h * (0.28 + t * 0.96);
       canvas.drawOval(
         Rect.fromCenter(center: leftCenter, width: rx * 2, height: ry * 2),
         paint,
       );
     }
 
+    // 2. Dense Right Concentric Ribbon (facing the left waves from right side around Reward)
     canvas.save();
-    canvas.translate(w * 0.96, h * 0.34);
-    canvas.rotate(-0.20);
-    const int rightRings = 24;
+    canvas.translate(w * 1.06, h * 0.42);
+    canvas.rotate(-0.14);
+    const int rightRings = 38;
     for (int i = 0; i < rightRings; i++) {
       final t = i / (rightRings - 1);
-      final fade = sin(t * pi);
+      final fade = pow(sin(t * pi), 0.85).toDouble();
       final paint = Paint()
-        ..color = Colors.white.withOpacity(0.03 + 0.08 * fade)
+        ..color = Colors.white.withOpacity(0.015 + 0.082 * fade)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1;
+        ..strokeWidth = 0.95
+        ..isAntiAlias = true;
 
-      final rx = w * (0.12 + t * 0.64);
-      final ry = h * (0.22 + t * 1.05);
+      final rx = w * (0.14 + t * 0.54);
+      final ry = h * (0.26 + t * 0.94);
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
         paint,
       );
     }
     canvas.restore();
+
+    // 3. Subtle Smooth Top-Center Veil (keeps upper-middle soft & uncluttered like real Telebirr)
+    final topVeilRect = Rect.fromLTWH(w * 0.22, -h * 0.15, w * 0.56, h * 0.65);
+    final topVeil = Paint()
+      ..shader = RadialGradient(
+        center: Alignment.topCenter,
+        radius: 0.95,
+        colors: [
+          const Color(0xFF93CE44).withOpacity(0.55),
+          const Color(0xFF8BC73E).withOpacity(0.22),
+          const Color(0xFF8BC73E).withOpacity(0.0),
+        ],
+        stops: const [0.0, 0.55, 1.0],
+      ).createShader(topVeilRect);
+    canvas.drawRect(topVeilRect, topVeil);
   }
 
   @override
