@@ -242,7 +242,7 @@ class GridContent extends StatelessWidget {
   }
 }
 
-// "To Individual" Icon
+// Exact Real Telebirr "To Individual" Icon (Wallet + Up Arrow + Single Person)
 class _ToIndividualVectorIcon extends StatelessWidget {
   const _ToIndividualVectorIcon();
 
@@ -344,7 +344,7 @@ class _ToIndividualPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// "To Group" Icon
+// Exact Real Telebirr "To Group" Icon (Wallet + Up Arrow + Group Figures)
 class _ToGroupVectorIcon extends StatelessWidget {
   const _ToGroupVectorIcon();
 
@@ -626,15 +626,15 @@ class _SendMoneyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 2. Exact Real Telebirr Cash In/Out Icon (Wallet + Top Plus Coin)
+// 2. Clean Vector: Cash In/Out (Wallet + Plus Coin)
 class _CashInOutVectorIcon extends StatelessWidget {
   const _CashInOutVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 35,
-      height: 35,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _CashInOutPainter()),
     );
   }
@@ -650,7 +650,7 @@ class _CashInOutPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrSoftGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 1.35
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -660,29 +660,26 @@ class _CashInOutPainter extends CustomPainter {
       ..color = _telebirrSoftGreen
       ..style = PaintingStyle.fill;
 
-    // Main wallet body
     final body = RRect.fromRectAndRadius(
-      Rect.fromLTRB(w * 0.16, h * 0.38, w * 0.82, h * 0.87),
-      const Radius.circular(4.2),
+      Rect.fromLTRB(w * 0.15, h * 0.40, w * 0.83, h * 0.88),
+      const Radius.circular(4.0),
     );
     canvas.drawRRect(body, stroke);
 
-    // Right wallet clasp
     final clasp = RRect.fromRectAndRadius(
-      Rect.fromLTRB(w * 0.62, h * 0.55, w * 0.85, h * 0.71),
+      Rect.fromLTRB(w * 0.63, h * 0.56, w * 0.86, h * 0.72),
       const Radius.circular(2.8),
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.71, h * 0.63), 1.35, fillGreen);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.3, fillGreen);
 
-    // Top coin circle with plus sign
-    final coinCenter = Offset(w * 0.49, h * 0.28);
-    final coinRadius = w * 0.19;
+    final coinCenter = Offset(w * 0.49, h * 0.30);
+    final coinRadius = w * 0.185;
     canvas.drawCircle(coinCenter, coinRadius, fillWhite);
     canvas.drawCircle(coinCenter, coinRadius, stroke);
 
-    final plusLen = w * 0.085;
+    final plusLen = w * 0.08;
     canvas.drawLine(
       Offset(coinCenter.dx - plusLen, coinCenter.dy),
       Offset(coinCenter.dx + plusLen, coinCenter.dy),
@@ -699,7 +696,7 @@ class _CashInOutPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// 3. Light Thin Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
+// 3. Clean Vector: Airtime/Buy Package (Open Gift Box + Sparkles)
 class _AirtimeGiftVectorIcon extends StatelessWidget {
   const _AirtimeGiftVectorIcon();
 
@@ -1020,7 +1017,7 @@ class _MorePainter extends CustomPainter {
 }
 
 List<Widget> topGridIcon = const [
-  // 1. Original Telebirr Send Money Icon (images/IS.png) with Soft Green Tint & Clean Vector Fallback
+  // Only Send Money uses images/IS.png; everything else stays Dec 10 Vector/Assets
   GridLogoImage(
     assetPath: 'images/IS.png',
     fallbackIcon: Icons.account_balance_wallet_outlined,
@@ -1030,7 +1027,6 @@ List<Widget> topGridIcon = const [
     height: 35,
     applyFilter: false,
   ),
-  // 2. Exact Real Telebirr Cash In/Out Icon
   _CashInOutVectorIcon(),
   _AirtimeGiftVectorIcon(),
   GridLogoImage(
