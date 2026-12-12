@@ -81,7 +81,7 @@ class _TelebirrLocationButton extends StatelessWidget {
       child: const Center(
         child: Icon(
           Icons.location_on,
-          color: Color(0xFF95BE56),
+          color: Color(0xFF8BC53F),
           size: 28,
         ),
       ),
@@ -98,7 +98,7 @@ class _TelebirrBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
-  static const Color _barGreen = Color(0xFF95BE56);
+  static const Color _barGreen = Color(0xFF8BC53F);
   static const List<String> _labels = [
     'Home',
     'Payment',
@@ -138,7 +138,7 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                     final isSelected = index == currentIndex;
                     final itemColor = isSelected
                         ? Colors.white
-                        : Colors.white.withOpacity(0.76);
+                        : Colors.white.withOpacity(0.78);
 
                     return Expanded(
                       child: GestureDetector(
