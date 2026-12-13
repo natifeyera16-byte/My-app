@@ -7,31 +7,25 @@ const Color _telebirrGreen = Color(0xFF8BC53F);
 const MethodChannel _telebirrNotifyChannel =
     MethodChannel('telebirr_127_notification');
 
-// Separate flexible balance for 127 SMS notification ONLY (starts at 2300.76, flexible down to 500.00)
-bool _smsFirstTransfer = true;
-double _lastSmsBalance = 2300.76;
+// Separate flexible balance for 127 SMS notification ONLY (random 500.00 - 2300.76 from the very first transfer)
+final Random _smsBalanceRandom = Random();
+double? _lastSmsBalance;
 
 double _nextSmsAccountBalance() {
-  if (_smsFirstTransfer) {
-    _smsFirstTransfer = false;
-    _lastSmsBalance = 2300.76;
-    return 2300.76;
-  }
-
-  final rand = Random();
-  const List<double> centsOptions = [0.76, 0.97, 0.45, 0.25, 0.50, 0.18, 0.84];
   for (int i = 0; i < 20; i++) {
-    final int wholeBirr = 500 + rand.nextInt(1801); // 500..2300
-    double val = wholeBirr + centsOptions[rand.nextInt(centsOptions.length)];
-    if (val > 2300.76) val = 2300.76;
-    if (val < 500.00) val = 500.00;
-    if ((val - _lastSmsBalance).abs() >= 1.0) {
+    final int wholeBirr = 500 + _smsBalanceRandom.nextInt(1801); // 500..2300
+    final int cents = wholeBirr == 2300
+        ? _smsBalanceRandom.nextInt(77) // 0..76 so it stays <= 2300.76
+        : _smsBalanceRandom.nextInt(100); // 0..99
+    final double val = wholeBirr + (cents / 100.0);
+
+    if (_lastSmsBalance == null || (val - _lastSmsBalance!).abs() >= 1.0) {
       _lastSmsBalance = val;
       return val;
     }
   }
   _lastSmsBalance = 1485.76;
-  return _lastSmsBalance;
+  return _lastSmsBalance!;
 }
 
 String _maskTelebirrPhone(String rawPhone) {
