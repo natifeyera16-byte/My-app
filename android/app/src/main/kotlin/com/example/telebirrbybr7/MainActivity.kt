@@ -3,8 +3,16 @@ package com.example.telebirrbybr7
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.Person
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.drawable.Icon
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -42,6 +50,40 @@ class MainActivity: FlutterActivity() {
             }
     }
 
+    // Draws the exact 127 Messages dark-grey circular contact avatar with light-grey person icon
+    private fun create127AvatarBitmap(): Bitmap {
+        val size = 128
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#35383A")
+            style = Paint.Style.FILL
+        }
+
+        val personPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#9AA0A6")
+            style = Paint.Style.FILL
+        }
+
+        // Outer circular dark background
+        canvas.drawCircle(64f, 64f, 64f, bgPaint)
+
+        // Person head
+        canvas.drawCircle(64f, 47f, 17.5f, personPaint)
+
+        // Person shoulders neatly clipped to an inner circle matching Google Messages 127 icon
+        canvas.save()
+        val innerClip = Path().apply {
+            addCircle(64f, 64f, 46f, Path.Direction.CW)
+        }
+        canvas.clipPath(innerClip)
+        canvas.drawOval(RectF(28f, 72f, 100f, 124f), personPaint)
+        canvas.restore()
+
+        return bitmap
+    }
+
     private fun show127Notification(title: String, body: String) {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -58,6 +100,8 @@ class MainActivity: FlutterActivity() {
             manager.createNotificationChannel(channel)
         }
 
+        val avatarBitmap = create127AvatarBitmap()
+
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, notifChannelId)
         } else {
@@ -67,14 +111,26 @@ class MainActivity: FlutterActivity() {
                 .setDefaults(Notification.DEFAULT_ALL)
         }
 
-        val notification = builder
+        builder
             .setSmallIcon(android.R.drawable.sym_action_chat)
+            .setLargeIcon(avatarBitmap)
             .setContentTitle(title)
             .setContentText(body)
-            .setStyle(Notification.BigTextStyle().bigText(body))
             .setAutoCancel(true)
-            .build()
 
-        manager.notify((System.currentTimeMillis() and 0x7fffffff).toInt(), notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val me = Person.Builder().setName("Me").build()
+            val sender127 = Person.Builder()
+                .setName(title)
+                .setIcon(Icon.createWithBitmap(avatarBitmap))
+                .build()
+            val style = Notification.MessagingStyle(me)
+                .addMessage(body, System.currentTimeMillis(), sender127)
+            builder.setStyle(style)
+        } else {
+            builder.setStyle(Notification.BigTextStyle().bigText(body))
+        }
+
+        manager.notify((System.currentTimeMillis() and 0x7fffffff).toInt(), builder.build())
     }
 }
