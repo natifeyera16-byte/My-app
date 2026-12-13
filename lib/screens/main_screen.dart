@@ -46,7 +46,7 @@ class _MainScreenState extends State<MainScreen> {
           if (_currentIndex == 0)
             Positioned(
               right: 8,
-              bottom: 47 + bottomPadding,
+              bottom: 49 + bottomPadding,
               child: const _TelebirrLocationButton(),
             ),
         ],
@@ -110,7 +110,7 @@ class _TelebirrBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final totalHeight = 68.0 + bottomPadding;
+    final totalHeight = 70.0 + bottomPadding;
 
     return Container(
       height: totalHeight,
@@ -132,13 +132,13 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.only(top: 17, bottom: bottomPadding + 5),
+                padding: EdgeInsets.only(top: 16, bottom: bottomPadding + 5),
                 child: Row(
                   children: List.generate(_labels.length, (index) {
                     final isSelected = index == currentIndex;
                     final itemColor = isSelected
                         ? Colors.white
-                        : Colors.white.withOpacity(0.78);
+                        : Colors.white.withOpacity(0.76);
 
                     return Expanded(
                       child: GestureDetector(
@@ -158,17 +158,19 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 3.5),
                             Text(
                               _labels[index],
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
+                                fontFamily: 'sans-serif-medium',
                                 color: itemColor,
-                                fontSize: 11.5,
+                                fontSize: 13.0,
+                                letterSpacing: 0.2,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
-                                    : FontWeight.w400,
+                                    : FontWeight.w500,
                               ),
                             ),
                           ],
