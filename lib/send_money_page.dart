@@ -7,6 +7,41 @@ const Color _telebirrGreen = Color(0xFF8BC53F);
 const MethodChannel _telebirrNotifyChannel =
     MethodChannel('telebirr_127_notification');
 
+// Separate flexible balance for 127 SMS notification ONLY (starts at 2300.76, flexible down to 500.00)
+bool _smsFirstTransfer = true;
+double _lastSmsBalance = 2300.76;
+
+double _nextSmsAccountBalance() {
+  if (_smsFirstTransfer) {
+    _smsFirstTransfer = false;
+    _lastSmsBalance = 2300.76;
+    return 2300.76;
+  }
+
+  final rand = Random();
+  const List<double> centsOptions = [0.76, 0.97, 0.45, 0.25, 0.50, 0.18, 0.84];
+  for (int i = 0; i < 20; i++) {
+    final int wholeBirr = 500 + rand.nextInt(1801); // 500..2300
+    double val = wholeBirr + centsOptions[rand.nextInt(centsOptions.length)];
+    if (val > 2300.76) val = 2300.76;
+    if (val < 500.00) val = 500.00;
+    if ((val - _lastSmsBalance).abs() >= 1.0) {
+      _lastSmsBalance = val;
+      return val;
+    }
+  }
+  _lastSmsBalance = 1485.76;
+  return _lastSmsBalance;
+}
+
+String _maskTelebirrPhone(String rawPhone) {
+  final digits = rawPhone.replaceAll(RegExp(r'\D'), '');
+  if (digits.length >= 8) {
+    return '${digits.substring(0, 4)}****${digits.substring(digits.length - 4)}';
+  }
+  return rawPhone;
+}
+
 // Automatic Telebirr Service Fee Calculator (Telebirr to Telebirr tiers)
 double calculateTelebirrServiceFee(double amount) {
   if (amount <= 0) return 0.0;
@@ -51,31 +86,33 @@ Future<void> _requestTelebirrNotificationPermission() async {
   } catch (_) {}
 }
 
+// Exact Telebirr-to-Telebirr 127 Notification Format
 Future<void> _trigger127TransferNotification({
   required String receiverName,
   required String receiverPhone,
   required double originalAmount,
   required double serviceFee,
-  required double remainingBalance,
   required String txNumber,
   required DateTime timestamp,
 }) async {
   final feeExclVat = double.parse((serviceFee / 1.15).toStringAsFixed(2));
   final vatAmount = double.parse((serviceFee - feeExclVat).toStringAsFixed(2));
+  final smsBalance = _nextSmsAccountBalance();
+  final maskedPhone = _maskTelebirrPhone(receiverPhone);
+
   final smsDate =
       '${timestamp.day.toString().padLeft(2, '0')}/${timestamp.month.toString().padLeft(2, '0')}/${timestamp.year} '
       '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}:${timestamp.second.toString().padLeft(2, '0')}';
 
   final body = 'Dear Natnael\n'
-      'You have transferred ETB ${formatEtbAmount(originalAmount)} '
-      'successfully from your telebirr account 251968202653 '
-      'to $receiverName ($receiverPhone) on $smsDate. '
-      'Your telebirr transaction number is $txNumber. '
-      'The service fee is ETB ${formatEtbAmount(feeExclVat)} '
-      'and 15% VAT on the service fee is ETB ${formatEtbAmount(vatAmount)}. '
-      'Your current balance is ETB ${formatEtbAmount(remainingBalance)}. '
+      'You have transferred ETB ${originalAmount.toStringAsFixed(2)} '
+      'to $receiverName ($maskedPhone) on $smsDate. '
+      'Your transaction number is $txNumber. '
+      'The service fee is  ETB ${feeExclVat.toStringAsFixed(2)} '
+      'and  15% VAT on the service fee is ETB ${vatAmount.toStringAsFixed(2)}. '
+      'Your current E-Money Account balance is ETB ${smsBalance.toStringAsFixed(2)}. '
       'To download your payment information please click this link:\n'
-      'https://transactioninfo.ethiotelecom.et/receipt/$txNumber\n'
+      'https://transactioninfo.ethiotelecom.et/receipt/$txNumber.\n\n'
       'Thank you for using telebirr\n'
       'Ethio telecom';
 
@@ -1177,9 +1214,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
                   final txNow = DateTime.now();
                   final txNumber = _generateTelebirrTxNumber();
-                  final remaining = (_availableBalance - totalDeducted) < 0
-                      ? 0.0
-                      : (_availableBalance - totalDeducted);
 
                   Future.delayed(const Duration(milliseconds: 450), () {
                     _trigger127TransferNotification(
@@ -1187,7 +1221,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                       receiverPhone: widget.receiverPhone,
                       originalAmount: originalAmount,
                       serviceFee: serviceFee,
-                      remainingBalance: remaining,
                       txNumber: txNumber,
                       timestamp: txNow,
                     );
