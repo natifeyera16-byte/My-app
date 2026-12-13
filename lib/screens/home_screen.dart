@@ -9,7 +9,7 @@ import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
 
 const Color _telebirrGreen = Color(0xFF8BC53F);
-const Color _telebirrLabelTint = Color(0xFFE3F4CB);
+const Color _telebirrLabelTint = Color(0xFFECF8DD);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -243,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   ClipRect(
                     child: Container(
-                      height: 222,
+                      height: 236,
                       width: double.infinity,
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
@@ -259,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: CustomPaint(
                         painter: _RealTelebirrBalanceWavePainter(),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 32),
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 46),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -279,10 +279,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       const Text(
                                         'Balance (ETB)',
                                         style: TextStyle(
+                                          fontFamily: 'sans-serif-medium',
                                           color: _telebirrLabelTint,
-                                          fontSize: 17.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.15,
+                                          fontSize: 18.0,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.25,
                                         ),
                                       ),
                                       _buildEyeIcon(
@@ -305,6 +306,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ? Text(
                                                 _formatAmount(_mainBalance),
                                                 style: const TextStyle(
+                                                  fontFamily:
+                                                      'sans-serif-medium',
                                                   color: Colors.white,
                                                   fontSize: 25,
                                                   fontWeight: FontWeight.w700,
@@ -313,9 +316,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                               )
                                             : const _BoldTelebirrAsterisks(
                                                 count: 6,
-                                                size: 15.5,
-                                                strokeWidth: 3.3,
-                                                spacing: 5.0,
+                                                size: 16.5,
+                                                strokeWidth: 3.9,
+                                                spacing: 4.5,
                                               ),
                                       ),
                                     ),
@@ -337,10 +340,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                               const Text(
                                                 'Endekise (ETB)',
                                                 style: TextStyle(
+                                                  fontFamily:
+                                                      'sans-serif-medium',
                                                   color: _telebirrLabelTint,
-                                                  fontSize: 15.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.1,
+                                                  fontSize: 16.0,
+                                                  fontWeight: FontWeight.w600,
+                                                  letterSpacing: 0.2,
                                                 ),
                                               ),
                                               _buildEyeIcon(
@@ -364,6 +369,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                         _formatAmount(
                                                             _endekiseBalance),
                                                         style: const TextStyle(
+                                                          fontFamily:
+                                                              'sans-serif-medium',
                                                           color: Colors.white,
                                                           fontSize: 17.5,
                                                           fontWeight:
@@ -372,9 +379,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       )
                                                     : const _BoldTelebirrAsterisks(
                                                         count: 6,
-                                                        size: 9.0,
-                                                        strokeWidth: 2.1,
-                                                        spacing: 3.0,
+                                                        size: 10.5,
+                                                        strokeWidth: 2.85,
+                                                        spacing: 2.6,
                                                       ),
                                               ),
                                             ),
@@ -395,10 +402,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 const Text(
                                                   'Reward (ETB)',
                                                   style: TextStyle(
+                                                    fontFamily:
+                                                        'sans-serif-medium',
                                                     color: _telebirrLabelTint,
-                                                    fontSize: 15.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    letterSpacing: 0.1,
+                                                    fontSize: 16.0,
+                                                    fontWeight: FontWeight.w600,
+                                                    letterSpacing: 0.2,
                                                   ),
                                                 ),
                                                 _buildEyeIcon(
@@ -424,6 +433,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                               _rewardBalance),
                                                           style:
                                                               const TextStyle(
+                                                            fontFamily:
+                                                                'sans-serif-medium',
                                                             color: Colors.white,
                                                             fontSize: 17.5,
                                                             fontWeight:
@@ -432,9 +443,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                         )
                                                       : const _BoldTelebirrAsterisks(
                                                           count: 6,
-                                                          size: 9.0,
-                                                          strokeWidth: 2.1,
-                                                          spacing: 3.0,
+                                                          size: 10.5,
+                                                          strokeWidth: 2.85,
+                                                          spacing: 2.6,
                                                         ),
                                                 ),
                                               ),
@@ -891,7 +902,6 @@ class _TelebirrEyePainter extends CustomPainter {
 
     canvas.saveLayer(Rect.fromLTWH(-1, -1, w + 2, h + 2), Paint());
 
-    // Compact solid-filled almond silhouette matching real Telebirr
     final eyePath = Path()
       ..moveTo(w * 0.02, h * 0.50)
       ..cubicTo(w * 0.22, h * 0.02, w * 0.78, h * 0.02, w * 0.98, h * 0.50)
@@ -899,14 +909,11 @@ class _TelebirrEyePainter extends CustomPainter {
       ..close();
     canvas.drawPath(eyePath, fillPaint);
 
-    // Compact circular iris ring cutout
     final center = Offset(w * 0.50, h * 0.50);
     canvas.drawCircle(center, h * 0.31, clearPaint);
 
-    // Solid center pupil dot
     canvas.drawCircle(center, h * 0.145, fillPaint);
 
-    // Tight diagonal slash when balance is hidden (stays neat inside the eye)
     if (!isVisible) {
       final clearSlash = Paint()
         ..blendMode = BlendMode.clear
