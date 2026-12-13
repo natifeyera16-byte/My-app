@@ -1,8 +1,11 @@
 import 'dart:math';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 const Color _telebirrGreen = Color(0xFF8BC53F);
+const MethodChannel _telebirrNotifyChannel =
+    MethodChannel('telebirr_127_notification');
 
 // Automatic Telebirr Service Fee Calculator (Telebirr to Telebirr tiers)
 double calculateTelebirrServiceFee(double amount) {
@@ -30,6 +33,58 @@ String formatEtbAmount(double amount) {
     }
   }
   return '$buffer.$decPart';
+}
+
+String _generateTelebirrTxNumber() {
+  const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU'];
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  final rand = Random();
+  final prefix = prefixes[rand.nextInt(prefixes.length)];
+  final rest =
+      List.generate(7, (_) => chars[rand.nextInt(chars.length)]).join();
+  return '$prefix$rest';
+}
+
+Future<void> _requestTelebirrNotificationPermission() async {
+  try {
+    await _telebirrNotifyChannel.invokeMethod('requestPermission');
+  } catch (_) {}
+}
+
+Future<void> _trigger127TransferNotification({
+  required String receiverName,
+  required String receiverPhone,
+  required double originalAmount,
+  required double serviceFee,
+  required double remainingBalance,
+  required String txNumber,
+  required DateTime timestamp,
+}) async {
+  final feeExclVat = double.parse((serviceFee / 1.15).toStringAsFixed(2));
+  final vatAmount = double.parse((serviceFee - feeExclVat).toStringAsFixed(2));
+  final smsDate =
+      '${timestamp.day.toString().padLeft(2, '0')}/${timestamp.month.toString().padLeft(2, '0')}/${timestamp.year} '
+      '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}:${timestamp.second.toString().padLeft(2, '0')}';
+
+  final body = 'Dear Natnael\n'
+      'You have transferred ETB ${formatEtbAmount(originalAmount)} '
+      'successfully from your telebirr account 251968202653 '
+      'to $receiverName ($receiverPhone) on $smsDate. '
+      'Your telebirr transaction number is $txNumber. '
+      'The service fee is ETB ${formatEtbAmount(feeExclVat)} '
+      'and 15% VAT on the service fee is ETB ${formatEtbAmount(vatAmount)}. '
+      'Your current balance is ETB ${formatEtbAmount(remainingBalance)}. '
+      'To download your payment information please click this link:\n'
+      'https://transactioninfo.ethiotelecom.et/receipt/$txNumber\n'
+      'Thank you for using telebirr\n'
+      'Ethio telecom';
+
+  try {
+    await _telebirrNotifyChannel.invokeMethod('show127Notification', {
+      'title': '127',
+      'body': body,
+    });
+  } catch (_) {}
 }
 
 // Exact Real Telebirr White Rounded Loading Box with Spinning Green Dots
@@ -240,7 +295,6 @@ class _TelebirrBalanceWalletPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Mobile Input Scan Icon (Top/Bottom Rounded Brackets + Center Line)
 class _TelebirrFieldScanIcon extends StatelessWidget {
   const _TelebirrFieldScanIcon();
 
@@ -271,7 +325,6 @@ class _TelebirrFieldScanPainter extends CustomPainter {
 
     final r = w * 0.14;
 
-    // Top wide rounded bracket
     final top = Path()
       ..moveTo(w * 0.10, h * 0.36)
       ..lineTo(w * 0.10, h * 0.16 + r)
@@ -281,7 +334,6 @@ class _TelebirrFieldScanPainter extends CustomPainter {
       ..lineTo(w * 0.90, h * 0.36);
     canvas.drawPath(top, paint);
 
-    // Bottom wide rounded bracket
     final bottom = Path()
       ..moveTo(w * 0.10, h * 0.64)
       ..lineTo(w * 0.10, h * 0.84 - r)
@@ -291,7 +343,6 @@ class _TelebirrFieldScanPainter extends CustomPainter {
       ..lineTo(w * 0.90, h * 0.64);
     canvas.drawPath(bottom, paint);
 
-    // Center horizontal scan dash
     canvas.drawLine(
       Offset(w * 0.36, h * 0.50),
       Offset(w * 0.64, h * 0.50),
@@ -303,7 +354,6 @@ class _TelebirrFieldScanPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Mobile Input Contacts Book Icon
 class _TelebirrFieldContactsIcon extends StatelessWidget {
   const _TelebirrFieldContactsIcon();
 
@@ -332,21 +382,17 @@ class _TelebirrFieldContactsPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..isAntiAlias = true;
 
-    // Contacts book rectangle
     final book = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.20, h * 0.11, w * 0.92, h * 0.89),
       const Radius.circular(2.4),
     );
     canvas.drawRRect(book, paint);
 
-    // Two left binder notches
     canvas.drawLine(Offset(w * 0.08, h * 0.35), Offset(w * 0.20, h * 0.35), paint);
     canvas.drawLine(Offset(w * 0.08, h * 0.65), Offset(w * 0.20, h * 0.65), paint);
 
-    // Person head inside book
     canvas.drawCircle(Offset(w * 0.56, h * 0.39), w * 0.115, paint);
 
-    // Person shoulders inside book
     final shoulders = Path()
       ..moveTo(w * 0.35, h * 0.75)
       ..quadraticBezierTo(w * 0.36, h * 0.56, w * 0.56, h * 0.56)
@@ -358,7 +404,6 @@ class _TelebirrFieldContactsPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Crisp Large 2-Banner Slider Matching Real Telebirr
 class _TelebirrTwoBannerSlider extends StatefulWidget {
   final double height;
   final double borderRadius;
@@ -511,6 +556,12 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     const _RecentContact(name: 'DANEAL', phone: '251913456789'),
     const _RecentContact(name: 'Melikamu', phone: '251914567890'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _requestTelebirrNotificationPermission();
+  }
 
   @override
   void dispose() {
@@ -1092,7 +1143,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box (6 Original Grey PIN Boxes + ZERO Tap Rectangle on Keypad)
+  // Step 2B: Floating White PIN Box + Automatic 127 Notification on Success
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1123,6 +1174,25 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   Navigator.pop(ctx);
                   await _showTelebirrLoading(this.context, milliseconds: 850);
                   if (!mounted) return;
+
+                  final txNow = DateTime.now();
+                  final txNumber = _generateTelebirrTxNumber();
+                  final remaining = (_availableBalance - totalDeducted) < 0
+                      ? 0.0
+                      : (_availableBalance - totalDeducted);
+
+                  Future.delayed(const Duration(milliseconds: 450), () {
+                    _trigger127TransferNotification(
+                      receiverName: receiverDisplay,
+                      receiverPhone: widget.receiverPhone,
+                      originalAmount: originalAmount,
+                      serviceFee: serviceFee,
+                      remainingBalance: remaining,
+                      txNumber: txNumber,
+                      timestamp: txNow,
+                    );
+                  });
+
                   Navigator.pushReplacement(
                     this.context,
                     MaterialPageRoute(
@@ -1130,6 +1200,8 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                         receiverName: receiverDisplay,
                         amount: formattedOriginal,
                         serviceFee: formattedFee,
+                        txNumber: txNumber,
+                        timestamp: txNow,
                       ),
                     ),
                   );
@@ -1144,7 +1216,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
               }
             }
 
-            // Pure GestureDetector: ZERO grey highlight/rectangle/ripple when pressed
             Widget pinKey(String v) {
               return Expanded(
                 child: GestureDetector(
@@ -1234,7 +1305,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                           ],
                         ),
                         const SizedBox(height: 28),
-                        // Restored 6 Original Grey PIN Boxes
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
@@ -1627,12 +1697,16 @@ class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
   final String? serviceFee;
+  final String? txNumber;
+  final DateTime? timestamp;
 
   const ReceiptPage({
     super.key,
     required this.receiverName,
     required this.amount,
     this.serviceFee,
+    this.txNumber,
+    this.timestamp,
   });
 
   @override
@@ -1650,11 +1724,11 @@ class _ReceiptPageState extends State<ReceiptPage> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = widget.timestamp ?? DateTime.now();
     _timeStr =
         '${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')} '
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
-    _txNumber = _generateTransactionNumber();
+    _txNumber = widget.txNumber ?? _generateTelebirrTxNumber();
 
     String feeFormatted;
     if (widget.serviceFee != null && widget.serviceFee!.trim().isNotEmpty) {
@@ -1666,16 +1740,6 @@ class _ReceiptPageState extends State<ReceiptPage> {
     }
     final feeNum = double.tryParse(feeFormatted.replaceAll(',', '')) ?? 0.0;
     _serviceFeeDisplay = feeNum <= 0 ? '0.00 ETB' : '-$feeFormatted ETB';
-  }
-
-  String _generateTransactionNumber() {
-    const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU'];
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    final rand = Random();
-    final prefix = prefixes[rand.nextInt(prefixes.length)];
-    final rest =
-        List.generate(7, (_) => chars[rand.nextInt(chars.length)]).join();
-    return '$prefix$rest';
   }
 
   void _showQrDialog(BuildContext context) {
