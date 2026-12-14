@@ -5,7 +5,8 @@
     <application
         android:label="Messages"
         android:name="${applicationName}"
-        android:icon="@mipmap/launcher_icon">
+        android:icon="@mipmap/ic_telebirr"
+        android:roundIcon="@mipmap/ic_telebirr">
         <activity
             android:name=".MainActivity"
             android:label="telebirr"
