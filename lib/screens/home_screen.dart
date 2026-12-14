@@ -236,338 +236,328 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      body: Stack(
+      body: Column(
         children: [
-          Column(
+          Stack(
             children: [
-              Stack(
-                children: [
-                  ClipRect(
-                    child: Container(
-                      height: 210,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0xFF93CE44),
-                            Color(0xFF8BC73E),
-                            Color(0xFF80BC36),
-                          ],
-                        ),
-                      ),
-                      child: CustomPaint(
-                        painter: _RealTelebirrBalanceWavePainter(),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 36),
-                          child: Column(
+              ClipRect(
+                child: Container(
+                  height: 212,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFF93CE44),
+                        Color(0xFF8BC73E),
+                        Color(0xFF80BC36),
+                      ],
+                    ),
+                  ),
+                  child: CustomPaint(
+                    painter: _RealTelebirrBalanceWavePainter(),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 36),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              UserIntroduction(),
+                              _CleanBalanceHeaderActions(),
+                            ],
+                          ),
+                          Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  UserIntroduction(),
-                                  _CleanBalanceHeaderActions(),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Text(
-                                        'Balance (ETB)',
-                                        style: TextStyle(
-                                          fontFamily: 'sans-serif-medium',
-                                          color: _telebirrLabelTint,
-                                          fontSize: 17.5,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.25,
-                                        ),
-                                      ),
-                                      _buildEyeIcon(
-                                        _showMainBalance,
-                                        _toggleMainEye,
-                                        width: 15.0,
-                                        height: 10.0,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 11),
-                                  GestureDetector(
-                                    onTap: _switchFlexibleBalance,
-                                    onLongPress: _openManualBalanceDialog,
-                                    behavior: HitTestBehavior.opaque,
-                                    child: SizedBox(
-                                      height: 28,
-                                      child: Center(
-                                        child: _showMainBalance
-                                            ? Text(
-                                                _formatAmount(_mainBalance),
-                                                style: const TextStyle(
-                                                  fontFamily:
-                                                      'sans-serif-medium',
-                                                  color: Colors.white,
-                                                  fontSize: 24,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.3,
-                                                ),
-                                              )
-                                            : const _BoldTelebirrAsterisks(
-                                                count: 6,
-                                                size: 16.0,
-                                                strokeWidth: 3.8,
-                                                spacing: 4.5,
-                                              ),
-                                      ),
+                                  const Text(
+                                    'Balance (ETB)',
+                                    style: TextStyle(
+                                      fontFamily: 'sans-serif-medium',
+                                      color: _telebirrLabelTint,
+                                      fontSize: 17.5,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.25,
                                     ),
+                                  ),
+                                  _buildEyeIcon(
+                                    _showMainBalance,
+                                    _toggleMainEye,
+                                    width: 15.0,
+                                    height: 10.0,
                                   ),
                                 ],
                               ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 2),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              const Text(
-                                                'Endekise (ETB)',
-                                                style: TextStyle(
-                                                  fontFamily:
-                                                      'sans-serif-medium',
-                                                  color: _telebirrLabelTint,
-                                                  fontSize: 15.5,
-                                                  fontWeight: FontWeight.w600,
-                                                  letterSpacing: 0.2,
-                                                ),
-                                              ),
-                                              _buildEyeIcon(
-                                                _showEndekise,
-                                                _toggleEndekiseEye,
-                                                width: 13.5,
-                                                height: 9.0,
-                                              ),
-                                            ],
+                              const SizedBox(height: 11),
+                              GestureDetector(
+                                onTap: _switchFlexibleBalance,
+                                onLongPress: _openManualBalanceDialog,
+                                behavior: HitTestBehavior.opaque,
+                                child: SizedBox(
+                                  height: 28,
+                                  child: Center(
+                                    child: _showMainBalance
+                                        ? Text(
+                                            _formatAmount(_mainBalance),
+                                            style: const TextStyle(
+                                              fontFamily: 'sans-serif-medium',
+                                              color: Colors.white,
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.3,
+                                            ),
+                                          )
+                                        : const _BoldTelebirrAsterisks(
+                                            count: 6,
+                                            size: 16.0,
+                                            strokeWidth: 3.8,
+                                            spacing: 4.5,
                                           ),
-                                          const SizedBox(height: 6),
-                                          GestureDetector(
-                                            onTap: _switchEndekiseBalance,
-                                            behavior: HitTestBehavior.opaque,
-                                            child: SizedBox(
-                                              height: 20,
-                                              child: Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: _showEndekise
-                                                    ? Text(
-                                                        _formatAmount(
-                                                            _endekiseBalance),
-                                                        style: const TextStyle(
-                                                          fontFamily:
-                                                              'sans-serif-medium',
-                                                          color: Colors.white,
-                                                          fontSize: 17.0,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                      )
-                                                    : const _BoldTelebirrAsterisks(
-                                                        count: 6,
-                                                        size: 10.2,
-                                                        strokeWidth: 2.8,
-                                                        spacing: 2.6,
-                                                      ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsets.only(left: 10),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                const Text(
-                                                  'Reward (ETB)',
-                                                  style: TextStyle(
-                                                    fontFamily:
-                                                        'sans-serif-medium',
-                                                    color: _telebirrLabelTint,
-                                                    fontSize: 15.5,
-                                                    fontWeight: FontWeight.w600,
-                                                    letterSpacing: 0.2,
-                                                  ),
-                                                ),
-                                                _buildEyeIcon(
-                                                  _showReward,
-                                                  _toggleRewardEye,
-                                                  width: 13.5,
-                                                  height: 9.0,
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 6),
-                                            GestureDetector(
-                                              onTap: _switchRewardBalance,
-                                              behavior: HitTestBehavior.opaque,
-                                              child: SizedBox(
-                                                height: 20,
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: _showReward
-                                                      ? Text(
-                                                          _formatAmount(
-                                                              _rewardBalance),
-                                                          style:
-                                                              const TextStyle(
-                                                            fontFamily:
-                                                                'sans-serif-medium',
-                                                            color: Colors.white,
-                                                            fontSize: 17.0,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                          ),
-                                                        )
-                                                      : const _BoldTelebirrAsterisks(
-                                                          count: 6,
-                                                          size: 10.2,
-                                                          strokeWidth: 2.8,
-                                                          spacing: 2.6,
-                                                        ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Real Telebirr Curved Orange Strip: ONLY ONE single scrolling text at a time
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      height: 21,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF3AA3C),
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(18),
-                          topRight: Radius.circular(18),
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const _SinglePassMarqueeText(
-                        text: 'ONE APP FOR ALL YOUR NEEDS!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.25,
-                        ),
-                        duration: Duration(seconds: 10),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 10.0,
-                      right: 10.0,
-                      top: 4,
-                      bottom: 84,
-                    ),
-                    child: Column(
-                      children: [
-                        GridContent(
-                          gridIcon: topGridIcon,
-                          gridLabel: topGridLabel,
-                        ),
-                        const SizedBox(height: 11),
-                        CarouselSlider(
-                          options: CarouselOptions(
-                            autoPlay: true,
-                            viewportFraction: 0.90,
-                            padEnds: false,
-                            height: 108,
-                            onPageChanged: (index, reason) {
-                              setState(() {
-                                _currentIndex = index;
-                              });
-                            },
-                          ),
-                          items: carouselImages.map<Widget>((image) {
-                            return Container(
-                              width: double.infinity,
-                              margin: const EdgeInsets.only(right: 10.0),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: FittedBox(
-                                  fit: BoxFit.fill,
-                                  clipBehavior: Clip.hardEdge,
-                                  child: image,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Text(
+                                            'Endekise (ETB)',
+                                            style: TextStyle(
+                                              fontFamily: 'sans-serif-medium',
+                                              color: _telebirrLabelTint,
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.2,
+                                            ),
+                                          ),
+                                          _buildEyeIcon(
+                                            _showEndekise,
+                                            _toggleEndekiseEye,
+                                            width: 13.5,
+                                            height: 9.0,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      GestureDetector(
+                                        onTap: _switchEndekiseBalance,
+                                        behavior: HitTestBehavior.opaque,
+                                        child: SizedBox(
+                                          height: 20,
+                                          child: Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: _showEndekise
+                                                ? Text(
+                                                    _formatAmount(
+                                                        _endekiseBalance),
+                                                    style: const TextStyle(
+                                                      fontFamily:
+                                                          'sans-serif-medium',
+                                                      color: Colors.white,
+                                                      fontSize: 17.0,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  )
+                                                : const _BoldTelebirrAsterisks(
+                                                    count: 6,
+                                                    size: 10.2,
+                                                    strokeWidth: 2.8,
+                                                    spacing: 2.6,
+                                                  ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 8),
-                        ImageSliderIndicator(
-                          carouselImages: carouselImages,
-                          currentIndex: _currentIndex,
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
-                          child: TransactionDetails(),
-                        ),
-                        GridContent(
-                          gridIcon: bottomGridIcon,
-                          gridLabel: bottomGridLabel,
-                        ),
-                      ],
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 10),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Text(
+                                              'Reward (ETB)',
+                                              style: TextStyle(
+                                                fontFamily: 'sans-serif-medium',
+                                                color: _telebirrLabelTint,
+                                                fontSize: 15.5,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: 0.2,
+                                              ),
+                                            ),
+                                            _buildEyeIcon(
+                                              _showReward,
+                                              _toggleRewardEye,
+                                              width: 13.5,
+                                              height: 9.0,
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        GestureDetector(
+                                          onTap: _switchRewardBalance,
+                                          behavior: HitTestBehavior.opaque,
+                                          child: SizedBox(
+                                            height: 20,
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: _showReward
+                                                  ? Text(
+                                                      _formatAmount(
+                                                          _rewardBalance),
+                                                      style: const TextStyle(
+                                                        fontFamily:
+                                                            'sans-serif-medium',
+                                                        color: Colors.white,
+                                                        fontSize: 17.0,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    )
+                                                  : const _BoldTelebirrAsterisks(
+                                                      count: 6,
+                                                      size: 10.2,
+                                                      strokeWidth: 2.8,
+                                                      spacing: 2.6,
+                                                    ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  height: 21,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF3AA3C),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(18),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const _SinglePassMarqueeText(
+                    text: 'ONE APP FOR ALL YOUR NEEDS!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.25,
+                    ),
+                    duration: Duration(seconds: 10),
                   ),
                 ),
               ),
             ],
           ),
-          Positioned(
-            left: 34,
-            right: 34,
-            bottom: 12,
+          // Scrollable content area (Transaction Details & bottom grid appear only when scrolling down)
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 4, bottom: 18),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: GridContent(
+                      gridIcon: topGridIcon,
+                      gridLabel: topGridLabel,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: CarouselSlider(
+                      options: CarouselOptions(
+                        autoPlay: true,
+                        viewportFraction: 0.92,
+                        padEnds: false,
+                        height: 128,
+                        onPageChanged: (index, reason) {
+                          setState(() {
+                            _currentIndex = index;
+                          });
+                        },
+                      ),
+                      items: carouselImages.map<Widget>((image) {
+                        return Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(right: 10.0),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: FittedBox(
+                              fit: BoxFit.fill,
+                              clipBehavior: Clip.hardEdge,
+                              child: image,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ImageSliderIndicator(
+                    carouselImages: carouselImages,
+                    currentIndex: _currentIndex,
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(10.0, 26.0, 10.0, 10.0),
+                    child: TransactionDetails(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: GridContent(
+                      gridIcon: bottomGridIcon,
+                      gridLabel: bottomGridLabel,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Dedicated Fixed White Section for Scan QR (exact real Telebirr layout)
+          Container(
+            width: double.infinity,
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(34, 10, 34, 12),
             child: SizedBox(
-              height: 44,
+              height: 46,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0086D4),
                   foregroundColor: Colors.white,
-                  elevation: 3,
-                  shadowColor: Colors.black26,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.0),
                   ),
