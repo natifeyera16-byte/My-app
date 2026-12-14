@@ -110,7 +110,7 @@ class _TelebirrBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final totalHeight = 70.0 + bottomPadding;
+    final totalHeight = 68.0 + bottomPadding;
 
     return Container(
       height: totalHeight,
@@ -132,13 +132,13 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.only(top: 16, bottom: bottomPadding + 5),
+                padding: EdgeInsets.only(top: 15, bottom: bottomPadding + 5),
                 child: Row(
                   children: List.generate(_labels.length, (index) {
                     final isSelected = index == currentIndex;
                     final itemColor = isSelected
                         ? Colors.white
-                        : Colors.white.withOpacity(0.76);
+                        : Colors.white.withOpacity(0.84);
 
                     return Expanded(
                       child: GestureDetector(
@@ -166,11 +166,11 @@ class _TelebirrBottomNavBar extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'sans-serif-medium',
                                 color: itemColor,
-                                fontSize: 13.0,
-                                letterSpacing: 0.2,
+                                fontSize: 12.5,
+                                letterSpacing: 0.15,
                                 fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
                               ),
                             ),
                           ],
