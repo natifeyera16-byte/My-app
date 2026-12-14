@@ -65,7 +65,7 @@ String formatEtbAmount(double amount) {
 }
 
 String _generateTelebirrTxNumber() {
-  const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU'];
+  const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU', 'DLE'];
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   final rand = Random();
   final prefix = prefixes[rand.nextInt(prefixes.length)];
@@ -80,7 +80,7 @@ Future<void> _requestTelebirrNotificationPermission() async {
   } catch (_) {}
 }
 
-// Exact Telebirr-to-Telebirr 127 Notification Format
+// Exact Real Telebirr-to-Telebirr 127 SMS Format (inline link + exact spacing)
 Future<void> _trigger127TransferNotification({
   required String receiverName,
   required String receiverPhone,
@@ -104,8 +104,8 @@ Future<void> _trigger127TransferNotification({
       'Your transaction number is $txNumber. '
       'The service fee is  ETB ${feeExclVat.toStringAsFixed(2)} '
       'and  15% VAT on the service fee is ETB ${vatAmount.toStringAsFixed(2)}. '
-      'Your current E-Money Account balance is ETB ${smsBalance.toStringAsFixed(2)}. '
-      'To download your payment information please click this link:\n'
+      'Your current E-Money Account  balance is ETB ${smsBalance.toStringAsFixed(2)}. '
+      'To download your payment information please click this link: '
       'https://transactioninfo.ethiotelecom.et/receipt/$txNumber.\n\n'
       'Thank you for using telebirr\n'
       'Ethio telecom';
@@ -1184,7 +1184,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     String pin = '';
     bool submitted = false;
     final formattedTotal = formatEtbAmount(totalDeducted);
-    final formattedOriginal = formatEtbAmount(originalAmount);
     final formattedFee = formatEtbAmount(serviceFee);
 
     showModalBottomSheet(
@@ -1225,7 +1224,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     MaterialPageRoute(
                       builder: (_) => ReceiptPage(
                         receiverName: receiverDisplay,
-                        amount: formattedOriginal,
+                        amount: formattedTotal,
                         serviceFee: formattedFee,
                         txNumber: txNumber,
                         timestamp: txNow,
@@ -1719,7 +1718,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Updated Telebirr Receipt Page
+// Step 3: Exact Real Telebirr Receipt Page (Exact Row Spacing & Proportions)
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1742,7 +1741,7 @@ class ReceiptPage extends StatefulWidget {
 
 class _ReceiptPageState extends State<ReceiptPage> {
   static const Color _greenMain = _telebirrGreen;
-  static const Color _greenText = Color(0xFF86B846);
+  static const Color _greenText = Color(0xFF91C255);
 
   late final String _timeStr;
   late final String _txNumber;
@@ -1816,19 +1815,19 @@ class _ReceiptPageState extends State<ReceiptPage> {
                 child: Column(
                   children: [
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(12, 22, 12, 0),
+                      padding: EdgeInsets.fromLTRB(14, 20, 14, 0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
                               Icon(Icons.save_alt_rounded,
-                                  color: _greenText, size: 18),
-                              SizedBox(width: 6),
+                                  color: _greenText, size: 20),
+                              SizedBox(width: 7),
                               Text(
                                 'Download',
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 15.5,
                                   color: _greenText,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -1838,12 +1837,12 @@ class _ReceiptPageState extends State<ReceiptPage> {
                           Row(
                             children: [
                               Icon(Icons.share_outlined,
-                                  color: _greenText, size: 17),
-                              SizedBox(width: 6),
+                                  color: _greenText, size: 19),
+                              SizedBox(width: 7),
                               Text(
                                 'Share',
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 15.5,
                                   color: _greenText,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -1853,10 +1852,10 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Container(
-                      width: 52,
-                      height: 52,
+                      width: 56,
+                      height: 56,
                       decoration: const BoxDecoration(
                         color: _greenMain,
                         shape: BoxShape.circle,
@@ -1864,19 +1863,19 @@ class _ReceiptPageState extends State<ReceiptPage> {
                       child: const Icon(
                         Icons.check_rounded,
                         color: Colors.white,
-                        size: 31,
+                        size: 33,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     const Text(
                       'Successful',
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 16.5,
                         color: _greenText,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const SizedBox(height: 68),
+                    const SizedBox(height: 62),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1885,40 +1884,40 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         Text(
                           '-${widget.amount}',
                           style: const TextStyle(
-                            fontSize: 33,
+                            fontSize: 38,
                             fontWeight: FontWeight.w400,
                             color: Color(0xFF1A1A1A),
-                            letterSpacing: -0.4,
+                            letterSpacing: -0.5,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 6),
                         const Text(
                           '(ETB)',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w400,
                             color: Color(0xFF333333),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 34),
+                    const SizedBox(height: 44),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 26),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Column(
                         children: [
                           const Divider(
-                            color: Color(0xFFEAEAEA),
+                            color: Color(0xFFE5E5E5),
                             height: 1,
                             thickness: 0.9,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           _row('Transaction Time:', _timeStr),
                           _row('Transaction Type:', 'Transfer Money'),
                           _row('Transaction To:', widget.receiverName),
                           _row('Transaction Number:', _txNumber),
                           _row('Service Fee:', _serviceFeeDisplay),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerRight,
                             child: InkWell(
@@ -1929,12 +1928,12 @@ class _ReceiptPageState extends State<ReceiptPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(Icons.qr_code_2,
-                                        color: _greenMain, size: 20),
-                                    SizedBox(width: 4),
+                                        color: _greenMain, size: 24),
+                                    SizedBox(width: 5),
                                     Text(
                                       'QR Code',
                                       style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 16,
                                         color: _greenText,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -1947,19 +1946,19 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      padding: EdgeInsets.symmetric(horizontal: 12),
                       child: _TelebirrTwoBannerSlider(
-                        height: 126,
+                        height: 136,
                         borderRadius: 12,
-                        dotSpacing: 9,
+                        dotSpacing: 12,
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 28),
                     SizedBox(
-                      width: 176,
-                      height: 42,
+                      width: 210,
+                      height: 46,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _greenMain,
@@ -1967,7 +1966,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                           elevation: 2,
                           shadowColor: const Color(0x3D000000),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         onPressed: () {
@@ -1977,13 +1976,13 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         child: const Text(
                           'Finished',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -1996,22 +1995,22 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7.5),
+      padding: const EdgeInsets.symmetric(vertical: 11.5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF8E8E8E),
+              fontSize: 14.5,
+              color: Color(0xFF888888),
               fontWeight: FontWeight.w400,
             ),
           ),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14.5,
               color: Color(0xFF1F1F1F),
               fontWeight: FontWeight.w400,
             ),
