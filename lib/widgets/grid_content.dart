@@ -145,15 +145,15 @@ class GridContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 8),
       child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4,
-          mainAxisSpacing: 8,
+          mainAxisSpacing: 10,
           crossAxisSpacing: 8,
-          mainAxisExtent: 98,
+          mainAxisExtent: 102,
         ),
         itemCount: gridLabel.length,
         itemBuilder: (context, index) {
