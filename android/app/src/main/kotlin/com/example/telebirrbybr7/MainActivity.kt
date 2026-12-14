@@ -3,8 +3,12 @@ package com.example.telebirrbybr7
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Person
+import android.app.RemoteInput
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -50,7 +54,7 @@ class MainActivity: FlutterActivity() {
             }
     }
 
-    // Draws the exact 127 Messages dark-grey circular contact avatar with light-grey person icon
+    // Exact 127 Messages dark-grey circular contact avatar with light-grey person icon
     private fun create127AvatarBitmap(): Bitmap {
         val size = 128
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -66,13 +70,9 @@ class MainActivity: FlutterActivity() {
             style = Paint.Style.FILL
         }
 
-        // Outer circular dark background
         canvas.drawCircle(64f, 64f, 64f, bgPaint)
-
-        // Person head
         canvas.drawCircle(64f, 47f, 17.5f, personPaint)
 
-        // Person shoulders neatly clipped to an inner circle matching Google Messages 127 icon
         canvas.save()
         val innerClip = Path().apply {
             addCircle(64f, 64f, 46f, Path.Direction.CW)
@@ -90,17 +90,58 @@ class MainActivity: FlutterActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 notifChannelId,
-                "127 Messages",
+                "Messages",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Telebirr transfer messages"
+                description = "Incoming SMS messages"
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 220, 100, 220)
             }
             manager.createNotificationChannel(channel)
         }
 
+        val notifId = (System.currentTimeMillis() and 0x3fffffff).toInt()
         val avatarBitmap = create127AvatarBitmap()
+        val messagesBlue = Color.parseColor("#8AB4F8")
+
+        val flagImmutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) 0x04000000 else 0
+        val flagMutable = if (Build.VERSION.SDK_INT >= 31) 0x02000000 else 0
+
+        val markReadIntent = Intent(this, TelebirrNotifReceiver::class.java).apply {
+            action = "ACTION_MARK_READ"
+            putExtra("notif_id", notifId)
+        }
+        val markReadPending = PendingIntent.getBroadcast(
+            this,
+            notifId + 1,
+            markReadIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or flagImmutable
+        )
+
+        val replyIntent = Intent(this, TelebirrNotifReceiver::class.java).apply {
+            action = "ACTION_REPLY"
+            putExtra("notif_id", notifId)
+        }
+        val replyPending = PendingIntent.getBroadcast(
+            this,
+            notifId + 2,
+            replyIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or flagMutable
+        )
+        val remoteInput = RemoteInput.Builder("key_text_reply")
+            .setLabel("Reply")
+            .build()
+
+        val remindIntent = Intent(this, TelebirrNotifReceiver::class.java).apply {
+            action = "ACTION_REMIND"
+            putExtra("notif_id", notifId)
+        }
+        val remindPending = PendingIntent.getBroadcast(
+            this,
+            notifId + 3,
+            remindIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or flagImmutable
+        )
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, notifChannelId)
@@ -113,10 +154,39 @@ class MainActivity: FlutterActivity() {
 
         builder
             .setSmallIcon(android.R.drawable.sym_action_chat)
+            .setColor(messagesBlue)
             .setLargeIcon(avatarBitmap)
             .setContentTitle(title)
             .setContentText(body)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .setCategory(Notification.CATEGORY_MESSAGE)
             .setAutoCancel(true)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            builder.addAction(
+                Notification.Action.Builder(null, "Mark as read", markReadPending).build()
+            )
+            builder.addAction(
+                Notification.Action.Builder(null, "Reply", replyPending)
+                    .addRemoteInput(remoteInput)
+                    .build()
+            )
+            builder.addAction(
+                Notification.Action.Builder(null, "Remind 1 hr", remindPending).build()
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            builder.addAction(0, "Mark as read", markReadPending)
+            @Suppress("DEPRECATION")
+            builder.addAction(
+                Notification.Action.Builder(0, "Reply", replyPending)
+                    .addRemoteInput(remoteInput)
+                    .build()
+            )
+            @Suppress("DEPRECATION")
+            builder.addAction(0, "Remind 1 hr", remindPending)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val me = Person.Builder().setName("Me").build()
@@ -131,6 +201,16 @@ class MainActivity: FlutterActivity() {
             builder.setStyle(Notification.BigTextStyle().bigText(body))
         }
 
-        manager.notify((System.currentTimeMillis() and 0x7fffffff).toInt(), builder.build())
+        manager.notify(notifId, builder.build())
+    }
+}
+
+class TelebirrNotifReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val notifId = intent.getIntExtra("notif_id", -1)
+        if (notifId != -1) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.cancel(notifId)
+        }
     }
 }
