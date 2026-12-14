@@ -220,6 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(245, 246, 248, 1),
       appBar: AppBar(
+        toolbarHeight: 50,
         elevation: 0,
         scrolledUnderElevation: 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -230,8 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset('images/ethio.png', height: 30, fit: BoxFit.contain),
-            Image.asset('images/telebirr.png', height: 32, fit: BoxFit.contain),
+            Image.asset('images/ethio.png', height: 29, fit: BoxFit.contain),
+            Image.asset('images/telebirr.png', height: 31, fit: BoxFit.contain),
           ],
         ),
       ),
@@ -243,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   ClipRect(
                     child: Container(
-                      height: 236,
+                      height: 210,
                       width: double.infinity,
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
@@ -259,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: CustomPaint(
                         painter: _RealTelebirrBalanceWavePainter(),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 46),
+                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 36),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -281,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         style: TextStyle(
                                           fontFamily: 'sans-serif-medium',
                                           color: _telebirrLabelTint,
-                                          fontSize: 18.0,
+                                          fontSize: 17.5,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.25,
                                         ),
@@ -294,13 +295,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: 11),
                                   GestureDetector(
                                     onTap: _switchFlexibleBalance,
                                     onLongPress: _openManualBalanceDialog,
                                     behavior: HitTestBehavior.opaque,
                                     child: SizedBox(
-                                      height: 30,
+                                      height: 28,
                                       child: Center(
                                         child: _showMainBalance
                                             ? Text(
@@ -309,15 +310,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   fontFamily:
                                                       'sans-serif-medium',
                                                   color: Colors.white,
-                                                  fontSize: 25,
+                                                  fontSize: 24,
                                                   fontWeight: FontWeight.w700,
                                                   letterSpacing: 0.3,
                                                 ),
                                               )
                                             : const _BoldTelebirrAsterisks(
                                                 count: 6,
-                                                size: 16.5,
-                                                strokeWidth: 3.9,
+                                                size: 16.0,
+                                                strokeWidth: 3.8,
                                                 spacing: 4.5,
                                               ),
                                       ),
@@ -343,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   fontFamily:
                                                       'sans-serif-medium',
                                                   color: _telebirrLabelTint,
-                                                  fontSize: 16.0,
+                                                  fontSize: 15.5,
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: 0.2,
                                                 ),
@@ -356,12 +357,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                               ),
                                             ],
                                           ),
-                                          const SizedBox(height: 8),
+                                          const SizedBox(height: 6),
                                           GestureDetector(
                                             onTap: _switchEndekiseBalance,
                                             behavior: HitTestBehavior.opaque,
                                             child: SizedBox(
-                                              height: 22,
+                                              height: 20,
                                               child: Align(
                                                 alignment: Alignment.centerLeft,
                                                 child: _showEndekise
@@ -372,15 +373,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                                           fontFamily:
                                                               'sans-serif-medium',
                                                           color: Colors.white,
-                                                          fontSize: 17.5,
+                                                          fontSize: 17.0,
                                                           fontWeight:
                                                               FontWeight.w700,
                                                         ),
                                                       )
                                                     : const _BoldTelebirrAsterisks(
                                                         count: 6,
-                                                        size: 10.5,
-                                                        strokeWidth: 2.85,
+                                                        size: 10.2,
+                                                        strokeWidth: 2.8,
                                                         spacing: 2.6,
                                                       ),
                                               ),
@@ -405,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     fontFamily:
                                                         'sans-serif-medium',
                                                     color: _telebirrLabelTint,
-                                                    fontSize: 16.0,
+                                                    fontSize: 15.5,
                                                     fontWeight: FontWeight.w600,
                                                     letterSpacing: 0.2,
                                                   ),
@@ -418,12 +419,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 8),
+                                            const SizedBox(height: 6),
                                             GestureDetector(
                                               onTap: _switchRewardBalance,
                                               behavior: HitTestBehavior.opaque,
                                               child: SizedBox(
-                                                height: 22,
+                                                height: 20,
                                                 child: Align(
                                                   alignment:
                                                       Alignment.centerLeft,
@@ -436,15 +437,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                                             fontFamily:
                                                                 'sans-serif-medium',
                                                             color: Colors.white,
-                                                            fontSize: 17.5,
+                                                            fontSize: 17.0,
                                                             fontWeight:
                                                                 FontWeight.w700,
                                                           ),
                                                         )
                                                       : const _BoldTelebirrAsterisks(
                                                           count: 6,
-                                                          size: 10.5,
-                                                          strokeWidth: 2.85,
+                                                          size: 10.2,
+                                                          strokeWidth: 2.8,
                                                           spacing: 2.6,
                                                         ),
                                                 ),
@@ -469,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     left: 0,
                     right: 0,
                     child: Container(
-                      height: 22,
+                      height: 21,
                       decoration: const BoxDecoration(
                         color: Color(0xFFF3AA3C),
                         borderRadius: BorderRadius.only(
@@ -498,8 +499,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.only(
                       left: 10.0,
                       right: 10.0,
-                      top: 6,
-                      bottom: 85,
+                      top: 4,
+                      bottom: 84,
                     ),
                     child: Column(
                       children: [
@@ -507,13 +508,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           gridIcon: topGridIcon,
                           gridLabel: topGridLabel,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 11),
                         CarouselSlider(
                           options: CarouselOptions(
                             autoPlay: true,
-                            viewportFraction: 0.91,
+                            viewportFraction: 0.90,
                             padEnds: false,
-                            height: 116,
+                            height: 108,
                             onPageChanged: (index, reason) {
                               setState(() {
                                 _currentIndex = index;
@@ -535,13 +536,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                           }).toList(),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         ImageSliderIndicator(
                           carouselImages: carouselImages,
                           currentIndex: _currentIndex,
                         ),
                         const Padding(
-                          padding: EdgeInsets.only(top: 4.0, bottom: 10.0),
+                          padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
                           child: TransactionDetails(),
                         ),
                         GridContent(
@@ -558,9 +559,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Positioned(
             left: 34,
             right: 34,
-            bottom: 14,
+            bottom: 12,
             child: SizedBox(
-              height: 46,
+              height: 44,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0086D4),
@@ -858,7 +859,6 @@ class _TelebirrSearchPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Solid Filled Compact White Eye Icon
 class _TelebirrEyeIcon extends StatelessWidget {
   final bool isVisible;
   final double width;
