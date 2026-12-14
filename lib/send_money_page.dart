@@ -441,9 +441,9 @@ class _TelebirrTwoBannerSlider extends StatefulWidget {
   final double dotSpacing;
 
   const _TelebirrTwoBannerSlider({
-    this.height = 156,
+    this.height = 112,
     this.borderRadius = 12,
-    this.dotSpacing = 9,
+    this.dotSpacing = 7,
   });
 
   @override
@@ -463,24 +463,24 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        CarouselSlider(
-          options: CarouselOptions(
-            autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 4),
-            viewportFraction: 1.0,
-            height: widget.height,
-            onPageChanged: (index, reason) {
-              setState(() => _bannerIndex = index);
-            },
-          ),
-          items: _bannerPaths.map((path) {
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-              child: Image.asset(
+        ClipRRect(
+          borderRadius: BorderRadius.circular(widget.borderRadius),
+          child: CarouselSlider(
+            options: CarouselOptions(
+              autoPlay: true,
+              autoPlayInterval: const Duration(seconds: 4),
+              viewportFraction: 1.0,
+              height: widget.height,
+              onPageChanged: (index, reason) {
+                setState(() => _bannerIndex = index);
+              },
+            ),
+            items: _bannerPaths.map((path) {
+              return Image.asset(
                 path,
                 width: double.infinity,
                 height: widget.height,
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
                 filterQuality: FilterQuality.high,
                 isAntiAlias: true,
                 errorBuilder: (_, __, ___) => Container(
@@ -497,9 +497,9 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                     ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
         SizedBox(height: widget.dotSpacing),
         Row(
@@ -696,12 +696,16 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _TelebirrTwoBannerSlider(height: 156),
-            const SizedBox(height: 12),
+            const _TelebirrTwoBannerSlider(
+              height: 112,
+              borderRadius: 12,
+              dotSpacing: 7,
+            ),
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
               decoration: BoxDecoration(
@@ -784,7 +788,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
