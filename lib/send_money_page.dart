@@ -455,8 +455,8 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
   int _bannerIndex = 0;
 
   static const List<String> _bannerPaths = [
-    'images/banner-1.jpg',
     'images/banner-2.jpg',
+    'images/banner-1.jpg',
   ];
 
   @override
@@ -1178,7 +1178,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box + Automatic 127 Notification on Success
+  // Step 2B: Floating White PIN Box (Bold Keypad Numbers) + Automatic 127 Notification on Success
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1264,9 +1264,9 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     child: Text(
                       v,
                       style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF222222),
+                        fontSize: 27,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                   ),
