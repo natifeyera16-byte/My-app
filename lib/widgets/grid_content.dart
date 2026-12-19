@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/other_tabs.dart';
 import '../send_money_page.dart';
 
 const Color _telebirrGreen = Color(0xFF8BC53F);
@@ -158,14 +159,22 @@ class GridContent extends StatelessWidget {
         itemCount: gridLabel.length,
         itemBuilder: (context, index) {
           final label = gridLabel[index];
-          final isAirtime = label.toLowerCase().contains('airtime');
+          final lower = label.toLowerCase();
+          final isAirtime = lower.contains('airtime');
 
           return Builder(
             builder: (tileContext) {
               return GestureDetector(
                 onTap: () {
-                  if (label.toLowerCase().contains('send money')) {
+                  if (lower.contains('send money')) {
                     _showSendMoneyMenu(context, tileContext);
+                  } else if (lower.contains('zemen')) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ZemenGebeyaScreen(),
+                      ),
+                    );
                   }
                 },
                 child: Stack(
@@ -886,6 +895,72 @@ class _SiinqeeVectorLogo extends StatelessWidget {
   }
 }
 
+class _MastercardVectorLogo extends StatelessWidget {
+  const _MastercardVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 26,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 3,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEB001B),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            right: 3,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF79E1B).withOpacity(0.92),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZemenExpoBadge extends StatelessWidget {
+  const _ZemenExpoBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 22,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E3E2D),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'Zemen\nEXPO',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: Color(0xFFBCE664),
+          fontSize: 6.5,
+          fontWeight: FontWeight.w900,
+          height: 1.05,
+        ),
+      ),
+    );
+  }
+}
+
 class _PayMerchantVectorIcon extends StatelessWidget {
   const _PayMerchantVectorIcon();
 
@@ -1007,6 +1082,7 @@ class _MorePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// Top Grid Icons: Airtime #2, Cash In/Out #3 (matching real telebirr)
 List<Widget> topGridIcon = const [
   GridLogoImage(
     assetPath: 'images/IS.png',
@@ -1017,8 +1093,8 @@ List<Widget> topGridIcon = const [
     height: 34,
     applyFilter: false,
   ),
-  _CashInOutVectorIcon(),
   _AirtimeGiftVectorIcon(),
+  _CashInOutVectorIcon(),
   GridLogoImage(
     assetPath: 'images/zemen.jpg',
     fallbackIcon: Icons.shopping_bag,
@@ -1044,6 +1120,7 @@ List<Widget> topGridIcon = const [
   _TransferToBankVectorIcon(),
 ];
 
+// Bottom Grid Icons: Mastercard #4, ZemenGEBEYA Gena Expo #5 (matching real telebirr)
 List<Widget> bottomGridIcon = const [
   GridLogoImage(
     assetPath: 'images/awash.jpg',
@@ -1062,14 +1139,8 @@ List<Widget> bottomGridIcon = const [
     height: 38,
     scale: 1.50,
   ),
-  GridLogoImage(
-    assetPath: 'images/tolo.jpg',
-    fallbackIcon: Icons.payment_outlined,
-    fallbackColor: Color(0xFF0055A4),
-    width: 54,
-    height: 38,
-    scale: 1.40,
-  ),
+  _MastercardVectorLogo(),
+  _ZemenExpoBadge(),
   GridLogoImage(
     assetPath: 'images/traffic.jpg',
     fallbackIcon: Icons.directions_car,
@@ -1086,14 +1157,6 @@ List<Widget> bottomGridIcon = const [
     width: 40,
     height: 40,
     scale: 1.22,
-  ),
-  GridLogoImage(
-    assetPath: 'images/device.jpg',
-    fallbackIcon: Icons.phone_android_outlined,
-    fallbackColor: _telebirrGreen,
-    width: 58,
-    height: 38,
-    scale: 1.50,
   ),
   _MoreVectorIcon(),
 ];
