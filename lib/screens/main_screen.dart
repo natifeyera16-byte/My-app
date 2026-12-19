@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:telebirrbybr7/screens/home_screen.dart';
+import 'package:telebirrbybr7/screens/other_tabs.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -14,10 +15,10 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _tabs = const [
     HomeScreen(),
-    Center(child: Text('Payment')),
-    Center(child: Text('Apps')),
-    Center(child: Text('Engage')),
-    Center(child: Text('Account')),
+    PaymentTab(),
+    AppsTab(),
+    EngageTab(),
+    AccountTab(),
   ];
 
   @override
@@ -34,7 +35,10 @@ class _MainScreenState extends State<MainScreen> {
                 child: MediaQuery.removePadding(
                   context: context,
                   removeBottom: true,
-                  child: _tabs[_currentIndex],
+                  child: IndexedStack(
+                    index: _currentIndex,
+                    children: _tabs,
+                  ),
                 ),
               ),
               _TelebirrBottomNavBar(
