@@ -4,6 +4,7 @@ import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:telebirrbybr7/constants.dart';
+import 'package:telebirrbybr7/screens/other_tabs.dart';
 import 'package:telebirrbybr7/widgets/grid_content.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
@@ -31,6 +32,16 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showEndekise = false;
   bool _showReward = false;
   bool _endekiseFirstOpen = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        showFaydaHomePopup(context);
+      }
+    });
+  }
 
   String _formatAmount(double amount) {
     final fixed = amount.toStringAsFixed(2);
@@ -510,16 +521,30 @@ class _HomeScreenState extends State<HomeScreen> {
                           });
                         },
                       ),
-                      items: carouselImages.map<Widget>((image) {
-                        return Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(right: 10.0),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: FittedBox(
-                              fit: BoxFit.fill,
-                              clipBehavior: Clip.hardEdge,
-                              child: image,
+                      items: carouselImages.asMap().entries.map<Widget>((entry) {
+                        final idx = entry.key;
+                        final image = entry.value;
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => idx == 0
+                                    ? const ZemenGebeyaScreen()
+                                    : const UpgradeLevelScreen(),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(right: 10.0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: FittedBox(
+                                fit: BoxFit.fill,
+                                clipBehavior: Clip.hardEdge,
+                                child: image,
+                              ),
                             ),
                           ),
                         );
