@@ -660,7 +660,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
   }
 }
 
-// 3. Full-Screen Login Enter PIN Page (Very Soft Faded Green Matching Real Telebirr)
+// 3. Full-Screen Login Enter PIN Page (Bold Keypad Numbers)
 class TelebirrPinPage extends StatefulWidget {
   const TelebirrPinPage({super.key});
 
@@ -717,9 +717,9 @@ class _TelebirrPinPageState extends State<TelebirrPinPage> {
                   child: Text(
                     value,
                     style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2B2B2B),
+                      fontSize: 27,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                 ),
