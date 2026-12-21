@@ -573,6 +573,15 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 
   static final List<_RecentContact> _recentContacts = [
     const _RecentContact(
+      name: 'Metshet',
+      phone: '251957617162',
+      avatarAsset: 'images/Metshet.jpg',
+    ),
+    const _RecentContact(
+      name: 'adiss',
+      phone: '251941760022',
+    ),
+    const _RecentContact(
       name: 'Chirstian',
       phone: '251948817071',
       avatarAsset: 'images/Chirstian.jpg',
@@ -677,6 +686,9 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final double screenW = MediaQuery.of(context).size.width;
+    final double bannerHeight = ((screenW - 24) / 2.95).clamp(110.0, 200.0);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F5),
       appBar: AppBar(
@@ -700,8 +712,8 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _TelebirrTwoBannerSlider(
-              height: 112,
+            _TelebirrTwoBannerSlider(
+              height: bannerHeight,
               borderRadius: 12,
               dotSpacing: 7,
             ),
@@ -922,6 +934,17 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
 
   bool get _isSystemKeyboardActive =>
       _nameFocusNode.hasFocus || _noteFocusNode.hasFocus;
+
+  String? get _resolvedAvatarAsset {
+    final typed = _nameController.text.trim().toLowerCase();
+    if (typed == 'metshet' || typed == 'መጽሔት') {
+      return 'images/Metshet.jpg';
+    }
+    if (typed == 'chirstian' || typed == 'christian') {
+      return 'images/Chirstian.jpg';
+    }
+    return widget.avatarAsset;
+  }
 
   void _onKeyTap(String val) {
     setState(() {
@@ -1178,7 +1201,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box (Bold Keypad Numbers) + Automatic 127 Notification on Success
+  // Step 2B: Floating White PIN Box + Automatic 127 Notification on Success
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1264,9 +1287,9 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                     child: Text(
                       v,
                       style: const TextStyle(
-                        fontSize: 27,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A1A1A),
+                        fontSize: 26,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF222222),
                       ),
                     ),
                   ),
@@ -1489,7 +1512,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
             child: Row(
               children: [
                 _TelebirrContactAvatar(
-                  assetPath: widget.avatarAsset,
+                  assetPath: _resolvedAvatarAsset,
                   size: 46,
                   iconSize: 32,
                 ),
@@ -1503,6 +1526,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                         focusNode: _nameFocusNode,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
+                        onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => FocusScope.of(context).unfocus(),
                         cursorColor: _telebirrGreen,
                         style: const TextStyle(
@@ -1722,7 +1746,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Real Telebirr Receipt Page (Matched to Samsung A10 Proportions)
+// Step 3: Exact Real Telebirr Receipt Page (Responsive for Phone & Tablet)
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1814,11 +1838,12 @@ class _ReceiptPageState extends State<ReceiptPage> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final double h = constraints.maxHeight;
+            final double w = constraints.maxWidth;
             final double topPad = (h * 0.028).clamp(16.0, 24.0);
             final double gapAfterSuccessful = (h * 0.115).clamp(64.0, 90.0);
             final double gapBeforeDivider = (h * 0.055).clamp(30.0, 44.0);
             final double rowVerticalPad = (h * 0.010).clamp(6.0, 8.0);
-            final double bannerHeight = (h * 0.148).clamp(102.0, 114.0);
+            final double bannerHeight = ((w - 20) / 3.0).clamp(102.0, 190.0);
             final double bottomPad = (h * 0.036).clamp(20.0, 28.0);
 
             return SingleChildScrollView(
@@ -1830,7 +1855,6 @@ class _ReceiptPageState extends State<ReceiptPage> {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Download & Share aligned evenly on the exact same horizontal line
                         Padding(
                           padding: EdgeInsets.fromLTRB(12, topPad, 12, 0),
                           child: const Row(
@@ -1988,7 +2012,6 @@ class _ReceiptPageState extends State<ReceiptPage> {
                         ),
                       ],
                     ),
-                    // Compact Finished button anchored neatly at the bottom like real Telebirr
                     Padding(
                       padding: EdgeInsets.only(top: 22, bottom: bottomPad),
                       child: SizedBox(
