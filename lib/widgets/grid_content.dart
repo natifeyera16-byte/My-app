@@ -590,8 +590,8 @@ class _SendMoneyVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 35,
-      height: 35,
+      width: 34,
+      height: 34,
       child: CustomPaint(painter: _SendMoneyPainter()),
     );
   }
@@ -607,7 +607,7 @@ class _SendMoneyPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.55
+      ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -652,14 +652,15 @@ class _SendMoneyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// Refined Compact Cash In/Out Vector Matching Real Telebirr Icon
 class _CashInOutVectorIcon extends StatelessWidget {
   const _CashInOutVectorIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 35,
-      height: 35,
+      width: 31,
+      height: 31,
       child: CustomPaint(painter: _CashInOutPainter()),
     );
   }
@@ -675,36 +676,54 @@ class _CashInOutPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.55
+      ..strokeWidth = 1.38
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
     final fillWhite = Paint()
       ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    final softTint = Paint()
+      ..color = const Color(0xFFF3FAE6)
       ..style = PaintingStyle.fill;
     final fillGreen = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
-    final body = RRect.fromRectAndRadius(
-      Rect.fromLTRB(w * 0.15, h * 0.40, w * 0.83, h * 0.88),
-      const Radius.circular(4.0),
+    // Subtle back wallet pocket top edge
+    final backFlap = RRect.fromRectAndCorners(
+      Rect.fromLTRB(w * 0.21, h * 0.34, w * 0.79, h * 0.44),
+      topLeft: const Radius.circular(2.6),
+      topRight: const Radius.circular(2.6),
     );
+    canvas.drawRRect(backFlap, softTint);
+    canvas.drawRRect(backFlap, stroke);
+
+    // Main compact wallet body
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.15, h * 0.41, w * 0.84, h * 0.88),
+      const Radius.circular(3.6),
+    );
+    canvas.drawRRect(body, fillWhite);
     canvas.drawRRect(body, stroke);
 
+    // Right-side clasp with green dot
     final clasp = RRect.fromRectAndRadius(
-      Rect.fromLTRB(w * 0.63, h * 0.56, w * 0.86, h * 0.72),
-      const Radius.circular(2.8),
+      Rect.fromLTRB(w * 0.65, h * 0.57, w * 0.88, h * 0.73),
+      const Radius.circular(2.4),
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.4, fillGreen);
+    canvas.drawCircle(Offset(w * 0.74, h * 0.65), 1.35, fillGreen);
 
-    final coinCenter = Offset(w * 0.49, h * 0.30);
+    // Compact coin with crisp '+' tucked cleanly at top center
+    final coinCenter = Offset(w * 0.50, h * 0.29);
     final coinRadius = w * 0.185;
-    canvas.drawCircle(coinCenter, coinRadius, fillWhite);
+    canvas.drawCircle(coinCenter, coinRadius + 0.8, fillWhite);
+    canvas.drawCircle(coinCenter, coinRadius, softTint);
     canvas.drawCircle(coinCenter, coinRadius, stroke);
 
-    final plusLen = w * 0.08;
+    final plusLen = w * 0.082;
     canvas.drawLine(
       Offset(coinCenter.dx - plusLen, coinCenter.dy),
       Offset(coinCenter.dx + plusLen, coinCenter.dy),
@@ -727,8 +746,8 @@ class _AirtimeGiftVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 37,
-      height: 37,
+      width: 36,
+      height: 36,
       child: CustomPaint(painter: _AirtimeGiftPainter()),
     );
   }
@@ -1130,8 +1149,8 @@ List<Widget> topGridIcon = const [
     fallbackIcon: Icons.account_balance_wallet_outlined,
     fallbackColor: _telebirrGreen,
     fallbackWidget: _SendMoneyVectorIcon(),
-    width: 35,
-    height: 35,
+    width: 34,
+    height: 34,
     applyFilter: false,
   ),
   _AirtimeGiftVectorIcon(),
