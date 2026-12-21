@@ -1,11 +1,14 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:telebirrbybr7/main.dart';
 
-const Color _tbGreen = Color(0xFF8BC53F);
-const Color _tbBlue = Color(0xFF0086D4);
-const Color _tbBg = Color(0xFFF5F6F8);
-const Color _tbDark = Color(0xFF222222);
-const Color _tbMuted = Color(0xFF7A7E85);
+const Color _tbGreen = Color(0xFF8CC63F);
+const Color _tbGreenDeep = Color(0xFF7BB632);
+const Color _tbBlue = Color(0xFF0084D6);
+const Color _tbBg = Color(0xFFF3F5F7);
+const Color _tbDark = Color(0xFF1A1D21);
+const Color _tbMuted = Color(0xFF6B7280);
 const Color _zemenDark = Color(0xFF0B3B2B);
 
 class _SessionFlags {
@@ -14,6 +17,856 @@ class _SessionFlags {
   static bool zemenTermsAgreed = false;
   static String language = 'English';
   static bool accessOnWifi = true;
+}
+
+PreferredSizeWidget _buildGreenAppBar({
+  required String title,
+  Widget? leading,
+  VoidCallback? onSearch,
+}) {
+  return AppBar(
+    backgroundColor: _tbGreen,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: true,
+    systemOverlayStyle: const SystemUiOverlayStyle(
+      statusBarColor: _tbGreen,
+      statusBarIconBrightness: Brightness.light,
+    ),
+    leading: leading,
+    title: Text(
+      title,
+      style: const TextStyle(
+        fontFamily: 'sans-serif-medium',
+        color: Colors.white,
+        fontSize: 19.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.25,
+      ),
+    ),
+    actions: [
+      IconButton(
+        onPressed: onSearch ?? () {},
+        icon: const _ThinWhiteSearchIcon(),
+      ),
+    ],
+  );
+}
+
+class _ThinWhiteSearchIcon extends StatelessWidget {
+  const _ThinWhiteSearchIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 21,
+      height: 21,
+      child: CustomPaint(painter: _ThinSearchPainter()),
+    );
+  }
+}
+
+class _ThinSearchPainter extends CustomPainter {
+  const _ThinSearchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    final c = Offset(size.width * 0.43, size.height * 0.43);
+    final r = size.width * 0.34;
+    canvas.drawCircle(c, r, paint);
+    canvas.drawLine(
+      Offset(c.dx + r * 0.72, c.dy + r * 0.72),
+      Offset(size.width * 0.90, size.height * 0.90),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ============================================================================
+// CUSTOM VECTOR LOGOS (Crisp, Vibrant, Exact Real telebirr Visuals)
+// ============================================================================
+class _EthioSwooshLogo extends StatelessWidget {
+  final double size;
+  const _EthioSwooshLogo({this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size * 0.78,
+      child: const CustomPaint(painter: _EthioSwooshPainter()),
+    );
+  }
+}
+
+class _EthioSwooshPainter extends CustomPainter {
+  const _EthioSwooshPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final green = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF9AD43A), Color(0xFF68B62D)],
+      ).createShader(Offset.zero & size)
+      ..style = PaintingStyle.fill;
+    final blue = Paint()
+      ..color = const Color(0xFF007BC4)
+      ..style = PaintingStyle.fill;
+
+    final topArc = Path()
+      ..moveTo(w * 0.14, h * 0.62)
+      ..cubicTo(w * 0.04, h * 0.16, w * 0.56, h * -0.06, w * 0.90, h * 0.20)
+      ..cubicTo(w * 0.98, h * 0.28, w * 0.94, h * 0.52, w * 0.72, h * 0.56)
+      ..cubicTo(w * 0.54, h * 0.58, w * 0.44, h * 0.46, w * 0.56, h * 0.34)
+      ..cubicTo(w * 0.38, h * 0.28, w * 0.22, h * 0.46, w * 0.14, h * 0.62)
+      ..close();
+    canvas.drawPath(topArc, green);
+
+    final bottomArc = Path()
+      ..moveTo(w * 0.12, h * 0.56)
+      ..cubicTo(w * 0.18, h * 0.96, w * 0.66, h * 1.04, w * 0.86, h * 0.74)
+      ..cubicTo(w * 0.62, h * 0.84, w * 0.34, h * 0.76, w * 0.24, h * 0.52)
+      ..close();
+    canvas.drawPath(bottomArc, blue);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ElectricUtilityVector extends StatelessWidget {
+  final double size;
+  const _ElectricUtilityVector({this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: const CustomPaint(painter: _ElectricUtilityPainter()),
+    );
+  }
+}
+
+class _ElectricUtilityPainter extends CustomPainter {
+  const _ElectricUtilityPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width * 0.46;
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height * 0.48),
+      Paint()..color = const Color(0xFFF59E2D),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.48, size.width, size.height * 0.52),
+      Paint()..color = const Color(0xFF4CA847),
+    );
+    final white = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(
+        Offset(c.dx, size.height * 0.18), Offset(c.dx, size.height * 0.92), white);
+    canvas.drawLine(Offset(size.width * 0.24, size.height * 0.44),
+        Offset(size.width * 0.76, size.height * 0.44), white);
+    canvas.drawLine(Offset(size.width * 0.30, size.height * 0.62),
+        Offset(size.width * 0.70, size.height * 0.62), white);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _AawsaVectorLogo extends StatelessWidget {
+  const _AawsaVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _AawsaPainter()),
+    );
+  }
+}
+
+class _AawsaPainter extends CustomPainter {
+  const _AawsaPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width * 0.46;
+    final blue = Paint()
+      ..color = const Color(0xFF0B68A8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    canvas.drawCircle(c, r, Paint()..color = const Color(0xFFEBF6FD));
+    canvas.drawCircle(c, r, blue);
+    canvas.drawCircle(c, r * 0.74, blue..strokeWidth = 1.0);
+    final wave = Path()
+      ..moveTo(size.width * 0.24, size.height * 0.60)
+      ..quadraticBezierTo(size.width * 0.38, size.height * 0.48,
+          size.width * 0.50, size.height * 0.58)
+      ..quadraticBezierTo(size.width * 0.64, size.height * 0.68,
+          size.width * 0.76, size.height * 0.54);
+    canvas.drawPath(wave, blue..strokeWidth = 1.8);
+    final drop = Path()
+      ..moveTo(c.dx, size.height * 0.25)
+      ..quadraticBezierTo(size.width * 0.62, size.height * 0.42, c.dx,
+          size.height * 0.48)
+      ..quadraticBezierTo(size.width * 0.38, size.height * 0.42, c.dx,
+          size.height * 0.25);
+    canvas.drawPath(drop, Paint()..color = const Color(0xFF1584CE));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DerashVectorLogo extends StatelessWidget {
+  const _DerashVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 19,
+          height: 19,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE11D48),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          alignment: Alignment.center,
+          child: const Text(
+            'D',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        const Text(
+          'Derash',
+          style: TextStyle(
+            color: Color(0xFFE11D48),
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WeBirrVectorLogo extends StatelessWidget {
+  const _WeBirrVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 28,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 2,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(
+                color: Color(0xFF111111),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                'We',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 2,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(
+                color: Color(0xFF8CC63F),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                'ብር',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WmTradingVectorLogo extends StatelessWidget {
+  const _WmTradingVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE7F3D8),
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: const Color(0xFF538E31), width: 1.5),
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: Color(0xFF538E31),
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: const Text(
+          'WM',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 8.5,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UniCashVectorLogo extends StatelessWidget {
+  const _UniCashVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _UniCashPainter()),
+    );
+  }
+}
+
+class _UniCashPainter extends CustomPainter {
+  const _UniCashPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(
+      center: Offset(size.width / 2, size.height / 2),
+      radius: size.width * 0.36,
+    );
+    canvas.drawArc(
+      rect,
+      0.55,
+      math.pi * 1.65,
+      false,
+      Paint()
+        ..color = const Color(0xFF66A82E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6.5
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height / 2),
+      size.width * 0.14,
+      Paint()..color = const Color(0xFFF0D47A),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _WebSprixVectorLogo extends StatelessWidget {
+  final double size;
+  const _WebSprixVectorLogo({this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size + 8,
+      height: size - 4,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A0A0A),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'WS',
+            style: TextStyle(
+              color: const Color(0xFFF7C91E),
+              fontSize: size * 0.42,
+              fontWeight: FontWeight.w900,
+              height: 0.95,
+              letterSpacing: -0.5,
+            ),
+          ),
+          Text(
+            'WebSprix',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: size * 0.14,
+              fontWeight: FontWeight.w600,
+              height: 1.0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PalabaVectorLogo extends StatelessWidget {
+  const _PalabaVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RichText(
+          text: const TextSpan(
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              height: 0.95,
+              letterSpacing: -0.5,
+            ),
+            children: [
+              TextSpan(text: 'P', style: TextStyle(color: Color(0xFF1D4ED8))),
+              TextSpan(text: 'a', style: TextStyle(color: Color(0xFF0EA5E9))),
+            ],
+          ),
+        ),
+        const Text(
+          'Palaba',
+          style: TextStyle(
+            color: Color(0xFF1E3A8A),
+            fontSize: 8.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FaydaEmblemVector extends StatelessWidget {
+  final bool withCard;
+  const _FaydaEmblemVector({this.withCard = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 36,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(
+              color: Color(0xFF154E69),
+              shape: BoxShape.circle,
+            ),
+            child: const CustomPaint(painter: _FaydaSwirlPainter()),
+          ),
+          Positioned(
+            right: 2,
+            bottom: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
+              decoration: BoxDecoration(
+                color: withCard
+                    ? const Color(0xFFE2E8F0)
+                    : const Color(0xFFEA7A2E),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.white, width: 1),
+              ),
+              child: Text(
+                withCard ? 'ID' : 'e',
+                style: TextStyle(
+                  color: withCard ? const Color(0xFF154E69) : Colors.white,
+                  fontSize: 7.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FaydaSwirlPainter extends CustomPainter {
+  const _FaydaSwirlPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    final c = Offset(size.width / 2, size.height / 2);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: 5), -1.2, 4.2, false, p);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: 9), 0.4, 4.4, false, p);
+    canvas.drawCircle(c, 1.8, Paint()..color = const Color(0xFF8CC63F));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _EthiopianAirlinesLogo extends StatelessWidget {
+  const _EthiopianAirlinesLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const Text(
+              'Ethiopian',
+              style: TextStyle(
+                color: Color(0xFFB45348),
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(width: 2),
+            SizedBox(
+              width: 12,
+              height: 12,
+              child: CustomPaint(painter: _EtTailPainter()),
+            ),
+          ],
+        ),
+        const Text(
+          'የኢትዮጵያ',
+          style: TextStyle(
+            color: Color(0xFF888888),
+            fontSize: 6.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EtTailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+      Offset(0, size.height * 0.8),
+      Offset(size.width, size.height * 0.1),
+      Paint()
+        ..color = const Color(0xFF2E8B57)
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.15, size.height * 0.95),
+      Offset(size.width, size.height * 0.45),
+      Paint()
+        ..color = const Color(0xFFF5C518)
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.35, size.height),
+      Offset(size.width, size.height * 0.78),
+      Paint()
+        ..color = const Color(0xFFD92B2B)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _EslWheelLogo extends StatelessWidget {
+  const _EslWheelLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _EslWheelPainter()),
+    );
+  }
+}
+
+class _EslWheelPainter extends CustomPainter {
+  const _EslWheelPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.45);
+    final p = Paint()
+      ..color = const Color(0xFF0A5C43)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    canvas.drawCircle(c, 8.5, p);
+    for (int i = 0; i < 8; i++) {
+      final a = i * math.pi / 4;
+      canvas.drawLine(
+        Offset(c.dx + 4 * math.cos(a), c.dy + 4 * math.sin(a)),
+        Offset(c.dx + 12.5 * math.cos(a), c.dy + 12.5 * math.sin(a)),
+        p,
+      );
+    }
+    canvas.drawCircle(c, 3.5, Paint()..color = const Color(0xFF8CC63F));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _EServicesStarLogo extends StatelessWidget {
+  const _EServicesStarLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 36,
+      height: 36,
+      child: CustomPaint(painter: _EServicesStarPainter()),
+    );
+  }
+}
+
+class _EServicesStarPainter extends CustomPainter {
+  const _EServicesStarPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width * 0.46;
+    canvas.drawCircle(c, r, Paint()..color = const Color(0xFF0F4C97));
+    final starPaint = Paint()
+      ..color = const Color(0xFFFACC15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final pts = List.generate(5, (i) {
+      final a = -math.pi / 2 + i * 2 * math.pi / 5;
+      return Offset(c.dx + r * 0.68 * math.cos(a), c.dy + r * 0.68 * math.sin(a));
+    });
+    final path = Path()
+      ..moveTo(pts[0].dx, pts[0].dy)
+      ..lineTo(pts[2].dx, pts[2].dy)
+      ..lineTo(pts[4].dx, pts[4].dy)
+      ..lineTo(pts[1].dx, pts[1].dy)
+      ..lineTo(pts[3].dx, pts[3].dy)
+      ..close();
+    canvas.drawPath(path, starPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SitotaVectorLogo extends StatelessWidget {
+  const _SitotaVectorLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 34,
+      height: 34,
+      child: CustomPaint(painter: _SitotaPainter()),
+    );
+  }
+}
+
+class _SitotaPainter extends CustomPainter {
+  const _SitotaPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xFF00B865)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromLTWH(size.width * 0.24, size.height * 0.40, size.width * 0.52,
+          size.height * 0.56),
+      math.pi,
+      math.pi,
+      false,
+      p,
+    );
+    canvas.drawLine(Offset(size.width * 0.24, size.height * 0.68),
+        Offset(size.width * 0.24, size.height * 0.88), p);
+    canvas.drawLine(Offset(size.width * 0.76, size.height * 0.68),
+        Offset(size.width * 0.76, size.height * 0.88), p);
+    canvas.drawArc(
+      Rect.fromLTWH(size.width * 0.14, size.height * 0.14, size.width * 0.36,
+          size.height * 0.30),
+      0.3,
+      math.pi * 1.2,
+      false,
+      p..strokeWidth = 3.0,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _EngageDualBubbleLogo extends StatelessWidget {
+  const _EngageDualBubbleLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 146,
+          height: 112,
+          child: CustomPaint(painter: _EngageDualBubblePainter()),
+        ),
+        SizedBox(height: 2),
+        Text(
+          'Engage',
+          style: TextStyle(
+            fontFamily: 'sans-serif-medium',
+            color: Color(0xFFF5C223),
+            fontSize: 33,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+            height: 1.0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EngageDualBubblePainter extends CustomPainter {
+  const _EngageDualBubblePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final blueStroke = Paint()
+      ..color = const Color(0xFF0D71B3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+
+    // Outer broken circular blue arcs (top and bottom)
+    final ringRect =
+        Rect.fromCircle(center: Offset(w * 0.50, h * 0.52), radius: h * 0.45);
+    canvas.drawArc(ringRect, -math.pi * 0.82, math.pi * 0.64, false, blueStroke);
+    canvas.drawArc(ringRect, math.pi * 0.18, math.pi * 0.64, false, blueStroke);
+
+    // Left yellow speech bubble
+    final yellowRect =
+        Rect.fromCenter(center: Offset(w * 0.33, h * 0.50), width: w * 0.52, height: h * 0.48);
+    final yellowBubble = Path()
+      ..addOval(yellowRect)
+      ..moveTo(w * 0.22, h * 0.68)
+      ..lineTo(w * 0.14, h * 0.82)
+      ..lineTo(w * 0.33, h * 0.72)
+      ..close();
+    canvas.drawPath(yellowBubble, Paint()..color = const Color(0xFFF9C526));
+
+    // Yellow bubble 3 blue-ring dots
+    final blueDot = Paint()
+      ..color = const Color(0xFF0A66A6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    for (final dx in [0.19, 0.31, 0.43]) {
+      canvas.drawCircle(Offset(w * dx, h * 0.50), 3.3, blueDot);
+    }
+
+    // Right blue speech bubble (slightly overlapping)
+    final blueRect =
+        Rect.fromCenter(center: Offset(w * 0.68, h * 0.50), width: w * 0.52, height: h * 0.48);
+    final blueBubble = Path()
+      ..addOval(blueRect)
+      ..moveTo(w * 0.78, h * 0.68)
+      ..lineTo(w * 0.86, h * 0.82)
+      ..lineTo(w * 0.67, h * 0.72)
+      ..close();
+    canvas.drawPath(blueBubble, Paint()..color = const Color(0xFF0077BE));
+    canvas.drawPath(
+      blueBubble,
+      Paint()
+        ..color = const Color(0xFF06568A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+
+    // Blue bubble 3 white-ring dots
+    final whiteDot = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    for (final dx in [0.57, 0.69, 0.81]) {
+      canvas.drawCircle(Offset(w * dx, h * 0.50), 3.3, whiteDot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ============================================================================
@@ -31,7 +884,7 @@ void showFaydaHomePopup(BuildContext context) {
   showDialog(
     context: context,
     barrierDismissible: true,
-    barrierColor: Colors.black.withOpacity(0.55),
+    barrierColor: Colors.black.withOpacity(0.58),
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setModalState) {
@@ -39,219 +892,207 @@ void showFaydaHomePopup(BuildContext context) {
             backgroundColor: Colors.transparent,
             elevation: 0,
             insetPadding: const EdgeInsets.symmetric(horizontal: 26),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const UpgradeLevelScreen(),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xFF0D4C6A),
-                          Color(0xFF1A6B82),
-                          Color(0xFF8BC53F),
-                        ],
-                        stops: [0.0, 0.56, 1.0],
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Image.asset(
-                              'images/ethio.png',
-                              height: 18,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text(
-                                'ethio telecom',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            Image.asset(
-                              'images/telebirr.png',
-                              height: 18,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text(
-                                'telebirr',
-                                style: TextStyle(
-                                  color: Color(0xFFB5EC67),
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const Text(
-                              'National ID',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const UpgradeLevelScreen(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xFF0C4C6A),
+                            Color(0xFF196E84),
+                            Color(0xFF8CC63F),
                           ],
+                          stops: [0.0, 0.56, 1.0],
                         ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          "If you haven't linked your telebirr\naccount with your Fayda ID,",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            height: 1.28,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF194B5F),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.42),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
+                      ),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Icon(
-                                Icons.touch_app_rounded,
-                                color: Color(0xFFD6F487),
-                                size: 17,
+                              Image.asset(
+                                'images/ethio.png',
+                                height: 18,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text(
+                                  'ethio telecom',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
-                              SizedBox(width: 6),
-                              Text(
-                                'click here to link it now!',
+                              Image.asset(
+                                'images/telebirr.png',
+                                height: 18,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text(
+                                  'telebirr',
+                                  style: TextStyle(
+                                    color: Color(0xFFB5EC67),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                'National ID',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12.5,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'images/banner-1.jpg',
-                            height: 126,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              height: 120,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0A3248),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.verified_user_outlined,
-                                    color: Color(0xFFB5EC67),
-                                    size: 38,
-                                  ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'Link your telebirr with FAYDA',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                ],
+                          const SizedBox(height: 14),
+                          const Text(
+                            "If you haven't linked your telebirr\naccount with your Fayda ID,",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.28,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF194B5F),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.45),
                               ),
                             ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.touch_app_rounded,
+                                  color: Color(0xFFD6F487),
+                                  size: 17,
+                                ),
+                                SizedBox(width: 6),
+                                Text(
+                                  'click here to link it now!',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(
+                              'images/banner-1.jpg',
+                              height: 128,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                height: 120,
+                                width: double.infinity,
+                                color: const Color(0xFF0A3248),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'Link your telebirr with FAYDA',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  GestureDetector(
+                    onTap: () {
+                      _SessionFlags.faydaPopupDismissedForever = doNotShowAgain;
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.black.withOpacity(0.32),
+                        border: Border.all(color: Colors.white, width: 1.6),
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 21,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  GestureDetector(
+                    onTap: () =>
+                        setModalState(() => doNotShowAgain = !doNotShowAgain),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: doNotShowAgain
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: _tbGreen,
+                                )
+                              : null,
+                        ),
+                        const SizedBox(width: 9),
+                        const Text(
+                          'do not popup again',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                GestureDetector(
-                  onTap: () {
-                    _SessionFlags.faydaPopupDismissedForever = doNotShowAgain;
-                    Navigator.pop(ctx);
-                  },
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withOpacity(0.32),
-                      border: Border.all(color: Colors.white, width: 1.6),
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 21,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                GestureDetector(
-                  onTap: () =>
-                      setModalState(() => doNotShowAgain = !doNotShowAgain),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: doNotShowAgain
-                            ? const Icon(
-                                Icons.check,
-                                size: 16,
-                                color: _tbGreen,
-                              )
-                            : null,
-                      ),
-                      const SizedBox(width: 9),
-                      const Text(
-                        'do not popup again',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -261,7 +1102,7 @@ void showFaydaHomePopup(BuildContext context) {
 }
 
 // ============================================================================
-// 2. PAYMENT TAB (Exact Real telebirr Utility Accordion + 6 Categories)
+// 2. PAYMENT TAB (Crisp Multi-Color Vectors + Vibrant Blue Header)
 // ============================================================================
 class PaymentTab extends StatefulWidget {
   const PaymentTab({super.key});
@@ -273,140 +1114,23 @@ class PaymentTab extends StatefulWidget {
 class _PaymentTabState extends State<PaymentTab> {
   int _expandedIndex = 0;
 
-  Widget _roundBadge(String text, Color bg, Color fg, {double fontSize = 9.5}) {
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: bg,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: fg,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w800,
-          height: 1.0,
-        ),
-      ),
-    );
-  }
-
-  Widget _squareBadge(String text, Color bg, Color fg, {double fontSize = 10}) {
-    return Container(
-      width: 36,
-      height: 28,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(5),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: fg,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final bool isTablet = MediaQuery.of(context).size.width >= 500;
     final List<(String, List<(String, Widget)>)> categories = [
       (
         'Utility',
         [
-          (
-            'Pay Ethio telecom\nBill',
-            Image.asset(
-              'images/ethio.png',
-              width: 34,
-              height: 26,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) =>
-                  _roundBadge('ET', _tbGreen, Colors.white),
-            ),
-          ),
-          (
-            'Electric Utility',
-            _roundBadge('⚡', const Color(0xFFE9F5DA), const Color(0xFFDD7A19),
-                fontSize: 17),
-          ),
-          (
-            'Addis Ababa\nWater utility',
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: _tbBlue, width: 1.6),
-                color: const Color(0xFFEAF5FD),
-              ),
-              child: const Icon(Icons.water_drop_outlined,
-                  color: _tbBlue, size: 19),
-            ),
-          ),
-          (
-            'Water Utility by\nDerash',
-            _squareBadge('Derash', const Color(0xFFDC2626), Colors.white,
-                fontSize: 8),
-          ),
-          (
-            'Water Utility by\nWeBirr',
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _roundBadge('We', const Color(0xFF1F2937), Colors.white,
-                    fontSize: 8.5),
-              ],
-            ),
-          ),
-          (
-            'W M GENERAL\nTRADING PLC',
-            _squareBadge('WM', const Color(0xFF4D8B31), Colors.white,
-                fontSize: 10),
-          ),
-          (
-            'Water utility by\nUniCash',
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF6BA637), width: 4),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'U',
-                style: TextStyle(
-                  color: Color(0xFF6BA637),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ),
-          (
-            'Ethiopian Electric\nUtility',
-            _roundBadge('EEU', const Color(0xFFF39C38), Colors.white,
-                fontSize: 9.5),
-          ),
-          (
-            'WebSprix',
-            _squareBadge('WS', const Color(0xFF111111), const Color(0xFFF5B700),
-                fontSize: 12),
-          ),
-          (
-            'Water utility by\npalaba',
-            _squareBadge('Pa', const Color(0xFF1E40AF), Colors.white,
-                fontSize: 11),
-          ),
+          ('Pay Ethio telecom\nBill', const _EthioSwooshLogo(size: 36)),
+          ('Electric Utility', const _ElectricUtilityVector(size: 34)),
+          ('Addis Ababa\nWater utility', const _AawsaVectorLogo()),
+          ('Water Utility by\nDerash', const _DerashVectorLogo()),
+          ('Water Utility by\nWeBirr', const _WeBirrVectorLogo()),
+          ('W M GENERAL\nTRADING PLC', const _WmTradingVectorLogo()),
+          ('Water utility by\nUniCash', const _UniCashVectorLogo()),
+          ('Ethiopian Electric\nUtility', const _ElectricUtilityVector(size: 36)),
+          ('WebSprix', const _WebSprixVectorLogo(size: 36)),
+          ('Water utility by\npalaba', const _PalabaVectorLogo()),
         ],
       ),
       (
@@ -414,29 +1138,37 @@ class _PaymentTabState extends State<PaymentTab> {
         [
           (
             'Ministry of\nRevenue',
-            _roundBadge('TAX', _tbBlue, Colors.white, fontSize: 9),
+            const CircleAvatar(
+              radius: 17,
+              backgroundColor: _tbBlue,
+              child: Icon(Icons.account_balance, color: Colors.white, size: 19),
+            ),
           ),
           (
             'AA Traffic\nPenalty',
-            Image.asset(
-              'images/traffic.jpg',
-              width: 34,
-              height: 34,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) =>
-                  _roundBadge('TP', _tbBlue, Colors.white),
-            ),
+            Image.asset('images/traffic.jpg',
+                width: 34,
+                height: 34,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const CircleAvatar(
+                      radius: 17,
+                      backgroundColor: _tbBlue,
+                      child: Text('TP',
+                          style: TextStyle(color: Colors.white, fontSize: 10)),
+                    )),
           ),
           (
             'AATMA Parking',
-            Image.asset(
-              'images/parking.jpg',
-              width: 34,
-              height: 34,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) =>
-                  _roundBadge('PK', _tbBlue, Colors.white),
-            ),
+            Image.asset('images/parking.jpg',
+                width: 34,
+                height: 34,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const CircleAvatar(
+                      radius: 17,
+                      backgroundColor: _tbBlue,
+                      child: Text('PK',
+                          style: TextStyle(color: Colors.white, fontSize: 10)),
+                    )),
           ),
         ],
       ),
@@ -445,43 +1177,43 @@ class _PaymentTabState extends State<PaymentTab> {
         [
           (
             'MESOB Services',
-            _roundBadge('MSB', _tbGreen, Colors.white, fontSize: 8.5),
+            const CircleAvatar(
+              radius: 17,
+              backgroundColor: _tbGreen,
+              child: Icon(Icons.apartment, color: Colors.white, size: 19),
+            ),
           ),
-          (
-            'Fayda NID',
-            _roundBadge('ID', const Color(0xFF0E4761), Colors.white),
-          ),
+          ('Fayda NID', const _FaydaEmblemVector()),
         ],
       ),
       (
         'Transport Service',
         [
-          (
-            'Ethiopian\nAirlines',
-            _roundBadge('ET', const Color(0xFF147A4B), const Color(0xFFF2C94C)),
-          ),
-          (
-            'RIDE',
-            _squareBadge('RIDE', const Color(0xFFF7C91E), Colors.black,
-                fontSize: 9.5),
-          ),
-          (
-            'Public\nTransport',
-            _roundBadge('BUS', _tbBlue, Colors.white, fontSize: 9),
-          ),
+          ('Ethiopian\nAirlines', const _EthiopianAirlinesLogo()),
+          ('RIDE', const _RideAppLogo()),
+          ('Public\nTransport', const _PublicTransportLogo()),
         ],
       ),
       (
         'Entertainment Service',
         [
-          (
-            'MyDStv',
-            _squareBadge('DStv', const Color(0xFF0066B3), Colors.white,
-                fontSize: 9),
-          ),
+          ('MyDStv', const _MyDstvAppLogo()),
           (
             'Canal+',
-            _squareBadge('C+', Colors.black, Colors.white, fontSize: 11),
+            Container(
+              width: 36,
+              height: 26,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              alignment: Alignment.center,
+              child: const Text('C+',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12)),
+            ),
           ),
         ],
       ),
@@ -490,24 +1222,18 @@ class _PaymentTabState extends State<PaymentTab> {
         [
           (
             'Zemen GEBEYA',
-            Image.asset(
-              'images/zemen.jpg',
-              width: 34,
-              height: 34,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) =>
-                  _roundBadge('ዘመን', _zemenDark, const Color(0xFFD6EE8A)),
-            ),
+            Image.asset('images/zemen.jpg',
+                width: 34,
+                height: 34,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const CircleAvatar(
+                    radius: 17,
+                    backgroundColor: _zemenDark,
+                    child: Text('ዘመን',
+                        style: TextStyle(color: Colors.white, fontSize: 8)))),
           ),
-          (
-            'Zmall',
-            _squareBadge('Z', const Color(0xFFD91E36), Colors.white,
-                fontSize: 14),
-          ),
-          (
-            'Ashewa',
-            _roundBadge('AS', const Color(0xFF1B8A5A), Colors.white),
-          ),
+          ('Zmall', const _ZmallAppLogo()),
+          ('Ashewa', const _AshewaAppLogo()),
         ],
       ),
       (
@@ -515,12 +1241,20 @@ class _PaymentTabState extends State<PaymentTab> {
         [
           (
             'Cinema Tickets',
-            _roundBadge('MOV', const Color(0xFF6D28D9), Colors.white,
-                fontSize: 8.5),
+            const CircleAvatar(
+              radius: 17,
+              backgroundColor: Color(0xFF6D28D9),
+              child: Icon(Icons.movie_outlined, color: Colors.white, size: 19),
+            ),
           ),
           (
             'Events',
-            _roundBadge('EVT', _tbBlue, Colors.white, fontSize: 9),
+            const CircleAvatar(
+              radius: 17,
+              backgroundColor: _tbBlue,
+              child: Icon(Icons.confirmation_number_outlined,
+                  color: Colors.white, size: 19),
+            ),
           ),
         ],
       ),
@@ -528,28 +1262,10 @@ class _PaymentTabState extends State<PaymentTab> {
 
     return Scaffold(
       backgroundColor: _tbBg,
-      appBar: AppBar(
-        backgroundColor: _tbGreen,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Payment',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search, color: Colors.white, size: 25),
-          ),
-        ],
-      ),
+      appBar: _buildGreenAppBar(title: 'Payment'),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+        padding: EdgeInsets.fromLTRB(
+            isTablet ? 14 : 12, 12, isTablet ? 14 : 12, 16),
         itemCount: categories.length,
         separatorBuilder: (_, __) => const SizedBox(height: 11),
         itemBuilder: (context, index) {
@@ -562,7 +1278,7 @@ class _PaymentTabState extends State<PaymentTab> {
               borderRadius: BorderRadius.circular(11),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withOpacity(0.035),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -575,10 +1291,17 @@ class _PaymentTabState extends State<PaymentTab> {
                     () => _expandedIndex = isExpanded ? -1 : index,
                   ),
                   child: Container(
-                    color: isExpanded ? _tbBlue : Colors.white,
-                    padding: const EdgeInsets.symmetric(
+                    decoration: BoxDecoration(
+                      gradient: isExpanded
+                          ? const LinearGradient(
+                              colors: [Color(0xFF0088DA), Color(0xFF007BC7)],
+                            )
+                          : null,
+                      color: isExpanded ? null : Colors.white,
+                    ),
+                    padding: EdgeInsets.symmetric(
                       horizontal: 18,
-                      vertical: 15,
+                      vertical: isTablet ? 16 : 14.5,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -587,11 +1310,12 @@ class _PaymentTabState extends State<PaymentTab> {
                           child: Text(
                             cat.$1,
                             style: TextStyle(
-                              color: isExpanded ? Colors.white : _tbDark,
-                              fontSize: 15,
-                              fontWeight: isExpanded
-                                  ? FontWeight.w500
-                                  : FontWeight.w500,
+                              fontFamily: 'sans-serif-medium',
+                              color: isExpanded
+                                  ? Colors.white
+                                  : const Color(0xFF14171A),
+                              fontSize: isTablet ? 16.0 : 15.0,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -601,7 +1325,7 @@ class _PaymentTabState extends State<PaymentTab> {
                               : Icons.keyboard_arrow_down_rounded,
                           color: isExpanded
                               ? Colors.white
-                              : const Color(0xFFB0B4BA),
+                              : const Color(0xFFA0A5AD),
                           size: 22,
                         ),
                       ],
@@ -610,17 +1334,17 @@ class _PaymentTabState extends State<PaymentTab> {
                 ),
                 if (isExpanded)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+                    padding: EdgeInsets.fromLTRB(
+                        10, 14, 10, isTablet ? 16 : 12),
                     child: GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: cat.$2.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 4,
                         crossAxisSpacing: 8,
                         mainAxisSpacing: 14,
-                        mainAxisExtent: 86,
+                        mainAxisExtent: isTablet ? 94 : 86,
                       ),
                       itemBuilder: (context, i) {
                         final item = cat.$2[i];
@@ -647,7 +1371,7 @@ class _PaymentTabState extends State<PaymentTab> {
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               SizedBox(
-                                height: 36,
+                                height: 38,
                                 child: Center(child: item.$2),
                               ),
                               const SizedBox(height: 6),
@@ -656,9 +1380,10 @@ class _PaymentTabState extends State<PaymentTab> {
                                 textAlign: TextAlign.center,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10.6,
-                                  color: Color(0xFF4A4E54),
+                                style: TextStyle(
+                                  fontSize: isTablet ? 11.8 : 10.8,
+                                  color: const Color(0xFF2B2F36),
+                                  fontWeight: FontWeight.w400,
                                   height: 1.18,
                                 ),
                               ),
@@ -678,190 +1403,335 @@ class _PaymentTabState extends State<PaymentTab> {
 }
 
 // ============================================================================
-// 3. APPS TAB (Exact Real telebirr 21 Mini-Apps 3-Column Grid)
+// 3. APPS TAB (Exact 21 Mini-Apps with Crisp Multi-Color Vector Logos)
 // ============================================================================
+class _MyDstvAppLogo extends StatelessWidget {
+  const _MyDstvAppLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 36,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF002B5C), Color(0xFF0084D4)],
+        ),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'MyDStv',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 8.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _RideAppLogo extends StatelessWidget {
+  const _RideAppLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 24,
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFD000),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(18),
+          topRight: Radius.circular(18),
+          bottomLeft: Radius.circular(3),
+          bottomRight: Radius.circular(3),
+        ),
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'RIDE',
+        style: TextStyle(
+          color: Color(0xFF111111),
+          fontSize: 12,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
+class _PublicTransportLogo extends StatelessWidget {
+  const _PublicTransportLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFF4CAF50), width: 1.5),
+        color: const Color(0xFFF6FBF6),
+      ),
+      child: const Icon(Icons.directions_bus_filled_outlined,
+          color: Color(0xFF0072BC), size: 20),
+    );
+  }
+}
+
+class _ZmallAppLogo extends StatelessWidget {
+  const _ZmallAppLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: const BoxDecoration(
+        color: Color(0xFFD91432),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'Z',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class _AshewaAppLogo extends StatelessWidget {
+  const _AshewaAppLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: const BoxDecoration(
+                  color: Color(0xFF009B55), shape: BoxShape.circle),
+            ),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: const BoxDecoration(
+                  color: Color(0xFFEF4444), shape: BoxShape.circle),
+            ),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: const BoxDecoration(
+                  color: Color(0xFF009B55), shape: BoxShape.circle),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'ASHEWA',
+          style: TextStyle(
+            color: Color(0xFF009B55),
+            fontSize: 8.5,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class AppsTab extends StatelessWidget {
   const AppsTab({super.key});
 
   Widget _placeholderImg() {
     return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE7EAEF),
-        borderRadius: BorderRadius.circular(6),
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(
+        color: Color(0xFFE9ECF0),
+        shape: BoxShape.circle,
       ),
       child: const Icon(
         Icons.image_outlined,
-        color: Color(0xFFC5CBD4),
+        color: Color(0xFFC2C8D1),
         size: 20,
-      ),
-    );
-  }
-
-  Widget _chipLogo(String text, Color bg, Color fg,
-      {double fontSize = 10, bool circle = false}) {
-    return Container(
-      width: circle ? 34 : 42,
-      height: 34,
-      decoration: BoxDecoration(
-        color: bg,
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circle ? null : BorderRadius.circular(7),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: fg,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w900,
-          height: 1.0,
-        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isTablet = MediaQuery.of(context).size.width >= 500;
     final List<(String, Widget)> apps = [
-      (
-        'My Ethiotel',
-        Image.asset(
-          'images/ethio.png',
-          width: 38,
-          height: 28,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) =>
-              _chipLogo('ET', _tbGreen, Colors.white, circle: true),
-        ),
-      ),
+      ('My Ethiotel', const _EthioSwooshLogo(size: 38)),
       ('telebirrRemit', _placeholderImg()),
       ('tele-Online Fixed Service', _placeholderImg()),
-      (
-        'Ethiopian Airlines',
-        _chipLogo('Ethiopian', const Color(0xFF127C49), const Color(0xFFF6D04D),
-            fontSize: 7.5),
-      ),
-      (
-        'NID (Fayda) Digital ID',
-        _chipLogo('ፋይዳ', const Color(0xFF145471), Colors.white,
-            fontSize: 9, circle: true),
-      ),
-      (
-        'Ethiopian Shipping and\nLogistics',
-        _chipLogo('ESL', const Color(0xFF0E6B5C), Colors.white,
-            fontSize: 10, circle: true),
-      ),
+      ('Ethiopian Airlines', const _EthiopianAirlinesLogo()),
+      ('NID (Fayda) Digital ID', const _FaydaEmblemVector()),
+      ('Ethiopian Shipping and\nLogistics', const _EslWheelLogo()),
       (
         'Teninete',
-        const Icon(Icons.location_on, color: _tbBlue, size: 32),
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.location_on, color: Color(0xFF0077C2), size: 28),
+            Text('TENINETE',
+                style: TextStyle(
+                    fontSize: 6.0,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0077C2))),
+          ],
+        ),
       ),
-      (
-        'NID (Fayda) printing',
-        _chipLogo('ID', const Color(0xFF145471), Colors.white,
-            fontSize: 11, circle: true),
-      ),
-      (
-        'MyDStv',
-        _chipLogo('DStv', const Color(0xFF005DA8), Colors.white, fontSize: 10),
-      ),
+      ('NID (Fayda) printing', const _FaydaEmblemVector(withCard: true)),
+      ('MyDStv', const _MyDstvAppLogo()),
       (
         'HOWLOW',
-        _chipLogo('HOWLOW', const Color(0xFFEFF7E3), _tbGreen, fontSize: 8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 3, height: 14, color: _tbGreen),
+            const SizedBox(width: 2),
+            Container(width: 3, height: 20, color: _tbGreenDeep),
+            const SizedBox(width: 2),
+            Container(width: 3, height: 12, color: _tbGreen),
+            const SizedBox(width: 4),
+            const Text(
+              'HOWLOW',
+              style: TextStyle(
+                color: _tbGreen,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
       ),
-      (
-        'SITOTA',
-        _chipLogo('S', const Color(0xFF10B981), Colors.white,
-            fontSize: 15, circle: true),
-      ),
-      (
-        'E-Services',
-        _chipLogo('★', const Color(0xFF1D4ED8), const Color(0xFFFACC15),
-            fontSize: 17, circle: true),
-      ),
+      ('SITOTA', const _SitotaVectorLogo()),
+      ('E-Services', const _EServicesStarLogo()),
       (
         'Medhin Link',
-        _chipLogo('Medhin', const Color(0xFFE0F2FE), const Color(0xFF0369A1),
-            fontSize: 8.5),
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.favorite, color: Color(0xFF5FA8D3), size: 17),
+            SizedBox(width: 3),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Medhin',
+                    style: TextStyle(
+                        color: Color(0xFF1E3A5F),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w900,
+                        height: 1.0)),
+                Text('Link',
+                    style: TextStyle(
+                        color: _tbGreen,
+                        fontSize: 9.0,
+                        fontWeight: FontWeight.w800,
+                        height: 1.0)),
+              ],
+            ),
+          ],
+        ),
       ),
-      (
-        'RIDE',
-        _chipLogo('RIDE', const Color(0xFFFACC15), Colors.black, fontSize: 10),
-      ),
-      (
-        'Public Transport',
-        _chipLogo('BUS', const Color(0xFFEFF6FF), _tbBlue,
-            fontSize: 9.5, circle: true),
-      ),
+      ('RIDE', const _RideAppLogo()),
+      ('Public Transport', const _PublicTransportLogo()),
       (
         'Hulu beje',
-        _chipLogo('HB', const Color(0xFF3E2723), Colors.white, fontSize: 13),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFF3E2315),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          alignment: Alignment.center,
+          child: const Text(
+            'HB',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
       ),
-      (
-        'WebSprix',
-        _chipLogo('WS', const Color(0xFF111111), const Color(0xFFF5B700),
-            fontSize: 13),
-      ),
-      (
-        'Zmall',
-        _chipLogo('Z', const Color(0xFFD91E36), Colors.white, fontSize: 15),
-      ),
+      ('WebSprix', const _WebSprixVectorLogo(size: 38)),
+      ('Zmall', const _ZmallAppLogo()),
       (
         'Digital Equb',
-        _chipLogo('Equb', const Color(0xFF15803D), Colors.white,
-            fontSize: 9.5, circle: true),
+        Container(
+          width: 36,
+          height: 34,
+          decoration: BoxDecoration(
+            color: const Color(0xFF2E9E5B),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: const Icon(Icons.savings_outlined,
+              color: Color(0xFFFFD54F), size: 22),
+        ),
       ),
-      (
-        'Ashewa',
-        _chipLogo('Ashewa', const Color(0xFFE8F5E9), const Color(0xFF1B8A5A),
-            fontSize: 8.5),
-      ),
+      ('Ashewa', const _AshewaAppLogo()),
       (
         'ACT American',
-        _chipLogo('ACT', const Color(0xFF2B7BB9), Colors.white,
-            fontSize: 10, circle: true),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFF3FA0D8),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFBEE3F8), width: 2.5),
+          ),
+          alignment: Alignment.center,
+          child: const Text(
+            'ACT',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
       ),
     ];
 
     return Scaffold(
       backgroundColor: _tbBg,
-      appBar: AppBar(
-        backgroundColor: _tbGreen,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Apps',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search, color: Colors.white, size: 25),
-          ),
-        ],
-      ),
+      appBar: _buildGreenAppBar(title: 'Apps'),
       body: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+        padding: EdgeInsets.fromLTRB(
+            isTablet ? 14 : 12, 14, isTablet ? 14 : 12, 16),
         itemCount: apps.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          mainAxisExtent: 98,
+          crossAxisSpacing: isTablet ? 12 : 10,
+          mainAxisSpacing: isTablet ? 12 : 10,
+          mainAxisExtent: isTablet ? 112 : 98,
         ),
         itemBuilder: (context, i) {
           final app = apps[i];
           return Material(
             color: Colors.white,
             borderRadius: BorderRadius.circular(11),
-            elevation: 0.3,
+            elevation: 0.4,
+            shadowColor: Colors.black12,
             child: InkWell(
               borderRadius: BorderRadius.circular(11),
               onTap: () {
@@ -878,17 +1748,18 @@ class AppsTab extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(height: 36, child: Center(child: app.$2)),
-                    const SizedBox(height: 7),
+                    SizedBox(height: 38, child: Center(child: app.$2)),
+                    const SizedBox(height: 8),
                     Text(
                       app.$1,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.2,
-                        color: Color(0xFF4A4E54),
-                        height: 1.18,
+                      style: TextStyle(
+                        fontSize: isTablet ? 12.6 : 11.4,
+                        color: const Color(0xFF2B2F36),
+                        fontWeight: FontWeight.w400,
+                        height: 1.2,
                       ),
                     ),
                   ],
@@ -903,125 +1774,173 @@ class AppsTab extends StatelessWidget {
 }
 
 // ============================================================================
-// 4. ENGAGE TAB (Realistic telebirr Transaction & Promo Notifications)
+// 4. ENGAGE TAB (Exact Real telebirr Welcome Screen + Interactive Messages)
 // ============================================================================
-class EngageTab extends StatelessWidget {
+class EngageTab extends StatefulWidget {
   const EngageTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const items = [
-      (
-        'telebirr',
-        'Dear Natnael, welcome to telebirr SuperApp. Enjoy fast money transfers, airtime packages with up to 35% bonus, and merchant payments.',
-        'Today',
-      ),
-      (
-        'ethio telecom',
-        'Link your telebirr account with Fayda National ID (FAN/FCN) via VeriFayda 2.0 for seamless verification and upgraded account limits.',
-        'Yesterday',
-      ),
-      (
-        'Zemen GEBEYA',
-        'Shop groceries, electronics, and home appliances digitally on Zemen GEBEYA directly inside telebirr SuperApp.',
-        '17 Dec',
-      ),
-    ];
+  State<EngageTab> createState() => _EngageTabState();
+}
 
+class _EngageTabState extends State<EngageTab> {
+  bool _started = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isTablet = MediaQuery.of(context).size.width >= 500;
     return Scaffold(
-      backgroundColor: _tbBg,
-      appBar: AppBar(
-        backgroundColor: _tbGreen,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Engage',
-          style: TextStyle(
+      backgroundColor: _started ? _tbBg : Colors.white,
+      appBar: _buildGreenAppBar(
+        title: 'Engage',
+        leading: IconButton(
+          onPressed: () {
+            if (_started) setState(() => _started = false);
+          },
+          icon: Icon(
+            _started ? Icons.arrow_back : Icons.menu,
             color: Colors.white,
-            fontSize: 18.5,
-            fontWeight: FontWeight.w600,
+            size: 24,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search, color: Colors.white, size: 25),
-          ),
-        ],
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, i) {
-          final msg = items[i];
-          return Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 21,
-                  backgroundColor: _tbGreen.withOpacity(0.16),
-                  child: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: _tbGreen,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+      body: _started
+          ? _buildMessagesView()
+          : SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            msg.$1,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14.5,
-                              color: _tbDark,
-                            ),
-                          ),
-                          Text(
-                            msg.$3,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: _tbMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
+                      SizedBox(height: isTablet ? 64 : 44),
+                      const _EngageDualBubbleLogo(),
+                      SizedBox(height: isTablet ? 28 : 22),
                       Text(
-                        msg.$2,
-                        style: const TextStyle(
-                          fontSize: 12.8,
-                          color: Color(0xFF4B5563),
-                          height: 1.35,
+                        'Welcome to telebirr Engage',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'sans-serif-medium',
+                          color: const Color(0xFF111111),
+                          fontSize: isTablet ? 21.5 : 19.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
+                      SizedBox(height: isTablet ? 68 : 48),
+                      Text(
+                        'Engage with your friends\nand family and experience\nthe power of telebirr!!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: const Color(0xFF91959B),
+                          fontSize: isTablet ? 16.0 : 14.5,
+                          height: 1.38,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: isTablet ? 196 : 178,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _tbGreen,
+                            foregroundColor: Colors.white,
+                            elevation: 3,
+                            shadowColor: Colors.black26,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                          onPressed: () => setState(() => _started = true),
+                          child: const Text(
+                            'Start Engaging',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: isTablet ? 52 : 36),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          );
-        },
+    );
+  }
+
+  Widget _buildMessagesView() {
+    const items = [
+      (
+        'telebirr',
+        'Dear Natnael, welcome to telebirr Engage! Chat, split bills, and send pocket money directly to friends and family.',
+        'Just now',
       ),
+      (
+        'ethio telecom',
+        'Link your telebirr account with Fayda National ID (FAN/FCN) via VeriFayda 2.0 to enjoy upgraded transaction limits.',
+        'Today',
+      ),
+    ];
+    return ListView.separated(
+      padding: const EdgeInsets.all(12),
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (_, i) {
+        final m = items[i];
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(
+                radius: 21,
+                backgroundColor: Color(0xFFEAF6D7),
+                child: Icon(Icons.chat_bubble_outline,
+                    color: _tbGreen, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(m.$1,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                                color: _tbDark)),
+                        Text(m.$3,
+                            style: const TextStyle(
+                                fontSize: 11.5, color: _tbMuted)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(m.$2,
+                        style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF374151),
+                            height: 1.35)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
 // ============================================================================
-// 5. ACCOUNT TAB (Exact Profile Card + 13 Settings + Blue Logout Button)
+// 5. ACCOUNT TAB (Solid Duotone Green Vectors + Exact Profile & Logout)
 // ============================================================================
 class AccountTab extends StatefulWidget {
   const AccountTab({super.key});
@@ -1031,26 +1950,47 @@ class AccountTab extends StatefulWidget {
 }
 
 class _AccountTabState extends State<AccountTab> {
+  Widget _greenTileIcon(IconData icon) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: _tbGreen,
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: Icon(icon, color: Colors.white, size: 17),
+    );
+  }
+
+  Widget _greenCircleIcon(IconData icon) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: const BoxDecoration(
+        color: _tbGreen,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: Colors.white, size: 17),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final rows = [
+    final bool isTablet = MediaQuery.of(context).size.width >= 500;
+
+    final List<(Widget, String, String?, VoidCallback)> rows = [
       (
-        Icons.badge_outlined,
+        const SizedBox(width: 30, height: 30, child: _FaydaEmblemVector()),
         'Verify/Upgrade with Fayda (NID)',
-        null as String?,
+        null,
         () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const UpgradeLevelScreen()),
             ),
       ),
+      (_greenTileIcon(Icons.lock_rounded), 'Change PIN', null, () {}),
       (
-        Icons.lock_outline_rounded,
-        'Change PIN',
-        null as String?,
-        () {},
-      ),
-      (
-        Icons.translate_rounded,
+        _greenTileIcon(Icons.translate_rounded),
         'Change Language',
         _SessionFlags.language,
         () {
@@ -1060,63 +2000,50 @@ class _AccountTabState extends State<AccountTab> {
           });
         },
       ),
-      (Icons.help_center_outlined, 'Security Question', null as String?, () {}),
-      (Icons.quiz_outlined, 'FAQ', null as String?, () {}),
-      (Icons.feedback_outlined, 'Feedback', null as String?, () {}),
-      (Icons.headset_mic_outlined, 'Contact Us', null as String?, () {}),
-      (Icons.info_outline_rounded, 'About', null as String?, () {}),
-      (Icons.share_outlined, 'Share', null as String?, () {}),
-      (Icons.confirmation_number_outlined, 'My Coupon', null as String?, () {}),
-      (Icons.receipt_long_outlined, 'Bill Share History', null as String?, () {}),
-      (Icons.verified_user_outlined, 'Verify Payment', null as String?, () {}),
+      (_greenTileIcon(Icons.fact_check_rounded), 'Security Question', null, () {}),
+      (_greenCircleIcon(Icons.question_mark_rounded), 'FAQ', null, () {}),
+      (_greenTileIcon(Icons.mark_chat_read_rounded), 'Feedback', null, () {}),
+      (_greenCircleIcon(Icons.headset_mic_rounded), 'Contact Us', null, () {}),
+      (_greenCircleIcon(Icons.priority_high_rounded), 'About', null, () {}),
+      (_greenTileIcon(Icons.share_rounded), 'Share', null, () {}),
+      (const _EthioSwooshLogo(size: 28), 'My Coupon', null, () {}),
+      (_greenTileIcon(Icons.receipt_long_rounded), 'Bill Share History', null, () {}),
+      (_greenCircleIcon(Icons.verified_user_rounded), 'Verify Payment', null, () {}),
       (
-        Icons.wifi_rounded,
+        _greenCircleIcon(Icons.wifi_rounded),
         'Access on WI-FI',
-        null as String?,
-        () {
-          setState(() => _SessionFlags.accessOnWifi = !_SessionFlags.accessOnWifi);
-        },
+        null,
+        () => setState(
+            () => _SessionFlags.accessOnWifi = !_SessionFlags.accessOnWifi),
       ),
     ];
 
     return Scaffold(
       backgroundColor: _tbBg,
-      appBar: AppBar(
-        backgroundColor: _tbGreen,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Account',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search, color: Colors.white, size: 25),
-          ),
-        ],
-      ),
+      appBar: _buildGreenAppBar(title: 'Account'),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+        padding: EdgeInsets.fromLTRB(
+            isTablet ? 14 : 12, 12, isTablet ? 14 : 12, 18),
         children: [
-          // Profile Card: Natnael | Level 3 | +251968202653
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(13),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
             child: Row(
               children: [
                 const CircleAvatar(
-                  radius: 26,
+                  radius: 27,
                   backgroundColor: _tbGreen,
-                  child: Icon(Icons.person, color: Colors.white, size: 35),
+                  child: Icon(Icons.person, color: Colors.white, size: 36),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1126,8 +2053,9 @@ class _AccountTabState extends State<AccountTab> {
                       const Text(
                         'Natnael',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
+                          fontFamily: 'sans-serif-medium',
+                          fontSize: 18.5,
+                          fontWeight: FontWeight.w600,
                           color: _tbDark,
                         ),
                       ),
@@ -1156,8 +2084,8 @@ class _AccountTabState extends State<AccountTab> {
                           const Text(
                             '+251968202653',
                             style: TextStyle(
-                              color: Color(0xFF555960),
-                              fontSize: 13.5,
+                              color: Color(0xFF4B5563),
+                              fontSize: 13.8,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -1167,7 +2095,7 @@ class _AccountTabState extends State<AccountTab> {
                   ),
                 ),
                 const Icon(Icons.qr_code_2_rounded,
-                    color: _tbGreen, size: 30),
+                    color: _tbGreen, size: 32),
                 const SizedBox(width: 4),
                 const Icon(Icons.chevron_right,
                     color: Color(0xFF9EA2A8), size: 22),
@@ -1175,7 +2103,6 @@ class _AccountTabState extends State<AccountTab> {
             ),
           ),
           const SizedBox(height: 12),
-          // 13 Settings Rows
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -1189,13 +2116,17 @@ class _AccountTabState extends State<AccountTab> {
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 1,
+                        vertical: 1.5,
                       ),
-                      leading: Icon(r.$1, color: _tbGreen, size: 24),
+                      leading: SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: Center(child: r.$1),
+                      ),
                       title: Text(
                         r.$2,
-                        style: const TextStyle(
-                          fontSize: 14.5,
+                        style: TextStyle(
+                          fontSize: isTablet ? 15.5 : 14.8,
                           color: _tbDark,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1236,7 +2167,6 @@ class _AccountTabState extends State<AccountTab> {
             ),
           ),
           const SizedBox(height: 16),
-          // Full-Width Blue Logout Button
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -1260,8 +2190,8 @@ class _AccountTabState extends State<AccountTab> {
               child: const Text(
                 'Logout',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
