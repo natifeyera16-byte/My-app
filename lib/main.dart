@@ -9,6 +9,13 @@ void main() {
   runApp(const MyApp());
 }
 
+const ColorFilter _crispBrandLogoFilter = ColorFilter.matrix(<double>[
+  1.12, 0, 0, 0, -12,
+  0, 1.12, 0, 0, -12,
+  0, 0, 1.12, 0, -12,
+  0, 0, 0, 1, 0,
+]);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -29,7 +36,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// 1. Splash Screen (2 Seconds - Never Blank)
+// 1. Splash Screen (With Real Telebirr Dim Overlay + Spinning Green Dots Box)
 class TelebirrSplashScreen extends StatefulWidget {
   const TelebirrSplashScreen({super.key});
 
@@ -38,10 +45,16 @@ class TelebirrSplashScreen extends StatefulWidget {
 }
 
 class _TelebirrSplashScreenState extends State<TelebirrSplashScreen> {
+  bool _showSpinner = false;
+
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() => _showSpinner = true);
+    });
+    Timer(const Duration(milliseconds: 2100), () {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -54,22 +67,118 @@ class _TelebirrSplashScreenState extends State<TelebirrSplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF93C951),
-      body: Image.asset(
-        'images/splash.jpg',
-        width: double.infinity,
-        height: double.infinity,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => Image.asset(
-          'images/splash.jpg ',
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const _FallbackTelebirrSplash(),
-        ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'images/splash.jpg',
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+            isAntiAlias: true,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'images/splash.jpg ',
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.high,
+              errorBuilder: (_, __, ___) => const _FallbackTelebirrSplash(),
+            ),
+          ),
+          if (_showSpinner)
+            Container(
+              color: Colors.black.withOpacity(0.28),
+              alignment: Alignment.center,
+              child: const _SplashLoadingBox(),
+            ),
+        ],
       ),
     );
   }
+}
+
+class _SplashLoadingBox extends StatefulWidget {
+  const _SplashLoadingBox();
+
+  @override
+  State<_SplashLoadingBox> createState() => _SplashLoadingBoxState();
+}
+
+class _SplashLoadingBoxState extends State<_SplashLoadingBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 90,
+      height: 90,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      alignment: Alignment.center,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          return CustomPaint(
+            size: const Size(42, 42),
+            painter: _SplashDotsSpinnerPainter(progress: _controller.value),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SplashDotsSpinnerPainter extends CustomPainter {
+  final double progress;
+  const _SplashDotsSpinnerPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    const int dotCount = 8;
+    const double ringRadius = 15.0;
+
+    for (int i = 0; i < dotCount; i++) {
+      final double fraction = i / dotCount;
+      final double angle = (fraction + progress) * 2 * math.pi;
+
+      final double dotRadius = 1.6 + (fraction * 2.9);
+      final double opacity = 0.45 + (fraction * 0.55);
+
+      final paint = Paint()
+        ..color = const Color(0xFF8BC53F).withOpacity(opacity)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true;
+
+      final dx = center.dx + ringRadius * math.cos(angle);
+      final dy = center.dy + ringRadius * math.sin(angle);
+      canvas.drawCircle(Offset(dx, dy), dotRadius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SplashDotsSpinnerPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _FallbackTelebirrSplash extends StatelessWidget {
@@ -102,6 +211,7 @@ class _FallbackTelebirrSplash extends StatelessWidget {
                 'images/telebirr.png',
                 height: 68,
                 fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
               ),
               const SizedBox(height: 16),
               RichText(
@@ -153,7 +263,7 @@ class _SplashCirclesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Exact Real Telebirr Login Flowing S-Wave Ribbon + Bottom-Right Swirl
+// Exact Real Telebirr Login Flowing S-Ribbon Behind Mobile Number + Bottom-Right Swirl Behind Version
 class _LoginWaveTwistPainter extends CustomPainter {
   const _LoginWaveTwistPainter();
 
@@ -162,32 +272,37 @@ class _LoginWaveTwistPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    const int leftLines = 32;
+    // 1. Silky flowing S-twist ribbon curving through "Mobile Number" & phone input
+    const int leftLines = 36;
     for (int i = 0; i < leftLines; i++) {
       final t = i / (leftLines - 1);
       final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
         ..color =
-            const Color(0xFF8CB462).withOpacity(0.025 + 0.085 * smoothBell)
+            const Color(0xFF93BC64).withOpacity(0.02 + 0.088 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.95;
+        ..strokeWidth = 0.88
+        ..isAntiAlias = true;
 
-      final startX = -w * 0.08 + t * w * 0.28;
-      const startY = -18.0;
+      final startX = -w * 0.04 + t * w * 0.14;
+      const startY = -14.0;
 
-      final cp1X = w * 0.04 + t * w * 0.28;
-      final cp1Y = h * (0.11 + t * 0.02);
+      // First bend outward toward upper-left/middle
+      final cp1X = w * 0.08 + t * w * 0.22;
+      final cp1Y = h * (0.09 + t * 0.02);
 
-      final midX = -w * 0.02 + t * w * 0.25;
-      final midY = h * (0.24 + t * 0.015);
+      // Gentle narrow pinch waist around "SuperApp!" level
+      final midX = w * 0.12 + t * w * 0.10;
+      final midY = h * (0.24 - t * 0.015);
 
-      final cp2X = w * 0.08 + t * w * 0.36;
-      final cp2Y = h * (0.37 - t * 0.025);
+      // Wide billow sweeping right behind "Mobile Number" and "+251 968202653"
+      final cp2X = w * 0.16 + t * w * 0.34;
+      final cp2Y = h * (0.37 - t * 0.03);
 
-      final cp3X = w * 0.04 + t * w * 0.32;
-      final cp3Y = h * (0.50 + t * 0.03);
+      final cp3X = w * 0.08 + t * w * 0.36;
+      final cp3Y = h * (0.51 + t * 0.025);
 
-      final endX = -w * 0.14;
+      final endX = -w * 0.10;
       final endY = h * (0.48 + t * 0.16);
 
       final path = Path()
@@ -198,22 +313,24 @@ class _LoginWaveTwistPainter extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
+    // 2. Smooth planetary oval swirl at bottom-right touching the version text
     canvas.save();
-    canvas.translate(w * 0.95, h * 0.92);
-    canvas.rotate(-0.36);
+    canvas.translate(w * 0.98, h * 0.95);
+    canvas.rotate(-0.28);
 
-    const int rightLines = 28;
+    const int rightLines = 32;
     for (int i = 0; i < rightLines; i++) {
       final t = i / (rightLines - 1);
       final smoothBell = math.sin(t * math.pi);
       final paint = Paint()
         ..color =
-            const Color(0xFF8CB462).withOpacity(0.022 + 0.075 * smoothBell)
+            const Color(0xFF93BC64).withOpacity(0.02 + 0.082 * smoothBell)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.95;
+        ..strokeWidth = 0.88
+        ..isAntiAlias = true;
 
-      final rx = w * (0.10 + t * 0.32);
-      final ry = w * (0.14 + t * 0.40);
+      final rx = w * (0.09 + t * 0.32);
+      final ry = w * (0.14 + t * 0.42);
 
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
@@ -348,25 +465,37 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
           children: [
             Container(
               color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    'images/ethio.png',
-                    height: 30,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'images/ethio-logo.png',
-                      height: 28,
+                  ColorFiltered(
+                    colorFilter: _crispBrandLogoFilter,
+                    child: Image.asset(
+                      'images/ethio.png',
+                      height: 26,
                       fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      isAntiAlias: true,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'images/ethio-logo.png',
+                        height: 25,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        isAntiAlias: true,
+                      ),
                     ),
                   ),
-                  Image.asset(
-                    'images/telebirr.png',
-                    height: 32,
-                    fit: BoxFit.contain,
+                  ColorFiltered(
+                    colorFilter: _crispBrandLogoFilter,
+                    child: Image.asset(
+                      'images/telebirr.png',
+                      height: 28,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      isAntiAlias: true,
+                    ),
                   ),
                 ],
               ),
@@ -382,8 +511,8 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFFF6FAF3),
-                            Color(0xFFF2F7EC),
+                            Color(0xFFF7FAF2),
+                            Color(0xFFF3F8EC),
                           ],
                         ),
                       ),
@@ -444,7 +573,7 @@ class _TelebirrLoginPageState extends State<TelebirrLoginPage> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.center,
                                           blankSpace: 90.0,
-                                          velocity: 38.0,
+                                          velocity: 32.0,
                                           startPadding: 16.0,
                                         ),
                                       ),
