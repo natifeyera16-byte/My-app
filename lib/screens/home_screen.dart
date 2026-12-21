@@ -12,6 +12,13 @@ import 'package:telebirrbybr7/widgets/user_introduction.dart';
 const Color _telebirrGreen = Color(0xFF8CC63F);
 const Color _telebirrLabelTint = Color(0xFFF3FCE8);
 
+const ColorFilter _crispHomeLogoFilter = ColorFilter.matrix(<double>[
+  1.12, 0, 0, 0, -12,
+  0, 1.12, 0, 0, -12,
+  0, 0, 1.12, 0, -12,
+  0, 0, 0, 1, 0,
+]);
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -224,13 +231,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _onBannerTap(int idx) async {
+    if (idx == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ZemenGebeyaScreen()),
+      );
+    } else {
+      await showTelebirrLoadingDialog(context, milliseconds: 750);
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const UpgradeLevelScreen()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
     final bool isTablet = screenW >= 500;
     final double hPad = isTablet ? 14.0 : 10.0;
     final double headerHeight = isTablet ? 228.0 : 210.0;
-    // Proportional banner height so it looks crisp on both phones and tablets
     final double bannerWidth = (screenW - hPad) * 0.92 - 10.0;
     final double bannerHeight = (bannerWidth / 2.82).clamp(112.0, 210.0);
     final double qrHorizontalPad = (screenW * 0.085).clamp(28.0, 56.0);
@@ -238,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F5F7),
       appBar: AppBar(
-        toolbarHeight: isTablet ? 54 : 50,
+        toolbarHeight: isTablet ? 50 : 46,
         elevation: 0,
         scrolledUnderElevation: 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -249,10 +271,26 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset('images/ethio.png',
-                height: isTablet ? 32 : 29, fit: BoxFit.contain),
-            Image.asset('images/telebirr.png',
-                height: isTablet ? 34 : 31, fit: BoxFit.contain),
+            ColorFiltered(
+              colorFilter: _crispHomeLogoFilter,
+              child: Image.asset(
+                'images/ethio.png',
+                height: isTablet ? 28 : 25,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                isAntiAlias: true,
+              ),
+            ),
+            ColorFiltered(
+              colorFilter: _crispHomeLogoFilter,
+              child: Image.asset(
+                'images/telebirr.png',
+                height: isTablet ? 30 : 27,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                isAntiAlias: true,
+              ),
+            ),
           ],
         ),
       ),
@@ -269,9 +307,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF96D242),
+                        Color(0xFF94D042),
                         Color(0xFF8CC63E),
-                        Color(0xFF7CB632),
+                        Color(0xFF7EB834),
                       ],
                     ),
                   ),
@@ -506,7 +544,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
-                    duration: Duration(seconds: 10),
+                    // Slow, smooth real Telebirr marquee speed
+                    duration: Duration(seconds: 20),
                   ),
                 ),
               ),
@@ -543,16 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final idx = entry.key;
                         final image = entry.value;
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => idx == 0
-                                    ? const ZemenGebeyaScreen()
-                                    : const UpgradeLevelScreen(),
-                              ),
-                            );
-                          },
+                          onTap: () => _onBannerTap(idx),
                           child: Container(
                             width: double.infinity,
                             margin: const EdgeInsets.only(right: 10.0),
@@ -648,7 +678,7 @@ class _SinglePassMarqueeText extends StatefulWidget {
   const _SinglePassMarqueeText({
     required this.text,
     required this.style,
-    this.duration = const Duration(seconds: 10),
+    this.duration = const Duration(seconds: 20),
   });
 
   @override
@@ -759,7 +789,7 @@ class _TelebirrLangMarqueeState extends State<_TelebirrLangMarquee>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3400),
+      duration: const Duration(milliseconds: 4200),
     )..repeat();
   }
 
@@ -828,23 +858,23 @@ class _CleanBalanceHeaderActions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _TelebirrSearchIcon(),
-        SizedBox(width: 15),
+        SizedBox(width: 14),
         Icon(
           Icons.notifications_none_rounded,
           color: Colors.white,
-          size: 21,
+          size: 20,
         ),
-        SizedBox(width: 12),
+        SizedBox(width: 11),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 36,
+              width: 34,
               child: _TelebirrLangMarquee(
                 text: 'English',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 14.0,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -853,7 +883,7 @@ class _CleanBalanceHeaderActions extends StatelessWidget {
             Icon(
               Icons.arrow_drop_down,
               color: Colors.white,
-              size: 19,
+              size: 18,
             ),
           ],
         ),
@@ -862,14 +892,15 @@ class _CleanBalanceHeaderActions extends StatelessWidget {
   }
 }
 
+// Compact sleek search icon matching real Telebirr header
 class _TelebirrSearchIcon extends StatelessWidget {
   const _TelebirrSearchIcon();
 
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 18.5,
-      height: 18.5,
+      width: 15.5,
+      height: 15.5,
       child: CustomPaint(painter: _TelebirrSearchPainter()),
     );
   }
@@ -885,7 +916,7 @@ class _TelebirrSearchPainter extends CustomPainter {
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.65
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
@@ -894,7 +925,7 @@ class _TelebirrSearchPainter extends CustomPainter {
     canvas.drawCircle(center, radius, paint);
     canvas.drawLine(
       Offset(center.dx + radius * 0.72, center.dy + radius * 0.72),
-      Offset(w * 0.89, h * 0.89),
+      Offset(w * 0.90, h * 0.90),
       paint,
     );
   }
@@ -1132,46 +1163,29 @@ class _BoldAsteriskPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth;
 }
 
+// Planetary Orbital Concentric Wave Reaching Selam Name & Search Icon
 class _RealTelebirrBalanceWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    const int leftRings = 40;
-    final leftCenter = Offset(w * 0.08, h * 1.24);
+    // Left planetary orbit: arcs sweep all the way up behind "Selam, Natnael" & "Balance (ETB)"
+    canvas.save();
+    canvas.translate(w * 0.14, h * 1.06);
+    canvas.rotate(0.16);
+    const int leftRings = 34;
     for (int i = 0; i < leftRings; i++) {
       final t = i / (leftRings - 1);
-      final fade = pow(sin(t * pi), 0.80).toDouble();
+      final fade = pow(sin(t * pi), 0.72).toDouble();
       final paint = Paint()
-        ..color = Colors.white.withOpacity(0.025 + 0.105 * fade)
+        ..color = Colors.white.withOpacity(0.03 + 0.115 * fade)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
+        ..strokeWidth = 1.05
         ..isAntiAlias = true;
 
-      final rx = w * (0.12 + t * 0.56);
-      final ry = h * (0.28 + t * 0.96);
-      canvas.drawOval(
-        Rect.fromCenter(center: leftCenter, width: rx * 2, height: ry * 2),
-        paint,
-      );
-    }
-
-    canvas.save();
-    canvas.translate(w * 1.06, h * 0.42);
-    canvas.rotate(-0.14);
-    const int rightRings = 40;
-    for (int i = 0; i < rightRings; i++) {
-      final t = i / (rightRings - 1);
-      final fade = pow(sin(t * pi), 0.80).toDouble();
-      final paint = Paint()
-        ..color = Colors.white.withOpacity(0.025 + 0.105 * fade)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..isAntiAlias = true;
-
-      final rx = w * (0.14 + t * 0.54);
-      final ry = h * (0.26 + t * 0.94);
+      final rx = w * (0.08 + t * 0.58);
+      final ry = h * (0.18 + t * 0.98);
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
         paint,
@@ -1179,19 +1193,28 @@ class _RealTelebirrBalanceWavePainter extends CustomPainter {
     }
     canvas.restore();
 
-    final topVeilRect = Rect.fromLTWH(w * 0.22, -h * 0.15, w * 0.56, h * 0.65);
-    final topVeil = Paint()
-      ..shader = RadialGradient(
-        center: Alignment.topCenter,
-        radius: 0.95,
-        colors: [
-          const Color(0xFF94D041).withOpacity(0.50),
-          const Color(0xFF8CC63E).withOpacity(0.18),
-          const Color(0xFF8CC63E).withOpacity(0.0),
-        ],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(topVeilRect);
-    canvas.drawRect(topVeilRect, topVeil);
+    // Right planetary orbit: arcs sweep up behind Search icon, Bell, English & Reward
+    canvas.save();
+    canvas.translate(w * 0.90, h * 0.88);
+    canvas.rotate(-0.18);
+    const int rightRings = 34;
+    for (int i = 0; i < rightRings; i++) {
+      final t = i / (rightRings - 1);
+      final fade = pow(sin(t * pi), 0.72).toDouble();
+      final paint = Paint()
+        ..color = Colors.white.withOpacity(0.03 + 0.115 * fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.05
+        ..isAntiAlias = true;
+
+      final rx = w * (0.08 + t * 0.56);
+      final ry = h * (0.16 + t * 0.96);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
+        paint,
+      );
+    }
+    canvas.restore();
   }
 
   @override
