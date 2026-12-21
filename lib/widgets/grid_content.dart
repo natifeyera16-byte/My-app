@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../screens/other_tabs.dart';
 import '../send_money_page.dart';
 
-const Color _telebirrGreen = Color(0xFF8BC53F);
+const Color _telebirrGreen = Color(0xFF89C53B);
 
 class GridContent extends StatelessWidget {
   const GridContent({
@@ -74,8 +74,8 @@ class GridContent extends StatelessWidget {
                                   'To Individual',
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w400,
-                                    color: Color(0xFF222222),
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF1A1D21),
                                   ),
                                 ),
                               ),
@@ -114,8 +114,8 @@ class GridContent extends StatelessWidget {
                                   'To Group',
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w400,
-                                    color: Color(0xFF222222),
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF1A1D21),
                                   ),
                                 ),
                               ),
@@ -145,22 +145,29 @@ class GridContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double screenW = MediaQuery.of(context).size.width;
+    final bool isTablet = screenW >= 500;
+    final double tileExtent = isTablet ? 114.0 : 100.0;
+    final double iconHeight = isTablet ? 42.0 : 38.0;
+    final double labelSize = isTablet ? 12.2 : 11.2;
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 8,
-          mainAxisExtent: 102,
+          mainAxisSpacing: isTablet ? 12 : 10,
+          crossAxisSpacing: isTablet ? 10 : 8,
+          mainAxisExtent: tileExtent,
         ),
         itemCount: gridLabel.length,
         itemBuilder: (context, index) {
           final label = gridLabel[index];
           final lower = label.toLowerCase();
           final isAirtime = lower.contains('airtime');
+          final displayLabel = isAirtime ? 'Airtime/Buy\nPackage' : label;
 
           return Builder(
             builder: (tileContext) {
@@ -183,14 +190,14 @@ class GridContent extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       height: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 6),
+                      padding: EdgeInsets.fromLTRB(
+                          4, isAirtime ? 10 : 8, 4, 6),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(11),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
+                            color: Colors.black.withOpacity(0.045),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -200,19 +207,19 @@ class GridContent extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
-                            height: 38,
+                            height: iconHeight,
                             child: Center(child: gridIcon[index]),
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            label,
+                            displayLabel,
                             maxLines: 3,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Color(0xFF222222),
+                            style: TextStyle(
+                              color: const Color(0xFF1A1D21),
                               overflow: TextOverflow.ellipsis,
-                              fontSize: 11.2,
-                              fontWeight: FontWeight.w400,
+                              fontSize: labelSize,
+                              fontWeight: FontWeight.w500,
                               height: 1.18,
                             ),
                           ),
@@ -221,21 +228,34 @@ class GridContent extends StatelessWidget {
                     ),
                     if (isAirtime)
                       Positioned(
-                        top: -7,
-                        left: 3,
+                        top: -5,
+                        left: 0,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0B44C),
-                            borderRadius: BorderRadius.circular(9),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isTablet ? 9 : 7,
+                            vertical: isTablet ? 2.8 : 2.2,
                           ),
-                          child: const Text(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFFF6B545),
+                                Color(0xFFF2A434),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(8),
+                              topRight: Radius.circular(10),
+                              bottomRight: Radius.circular(10),
+                              bottomLeft: Radius.circular(3),
+                            ),
+                          ),
+                          child: Text(
                             'Up to 35%',
                             style: TextStyle(
-                              fontSize: 9.5,
+                              fontSize: isTablet ? 10.5 : 9.5,
                               color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
+                              height: 1.05,
                             ),
                           ),
                         ),
@@ -275,7 +295,7 @@ class _ToIndividualPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -284,7 +304,7 @@ class _ToIndividualPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
-      ..color = const Color(0xFFF7E07E).withOpacity(0.45)
+      ..color = const Color(0xFFF7E07E).withOpacity(0.55)
       ..style = PaintingStyle.fill;
 
     final fillWhite = Paint()
@@ -376,7 +396,7 @@ class _ToGroupPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -385,7 +405,7 @@ class _ToGroupPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
-      ..color = const Color(0xFFF7E07E).withOpacity(0.45)
+      ..color = const Color(0xFFF7E07E).withOpacity(0.55)
       ..style = PaintingStyle.fill;
 
     final fillWhite = Paint()
@@ -484,9 +504,9 @@ class GridIcons extends StatelessWidget {
 }
 
 const ColorFilter _crispLogoFilter = ColorFilter.matrix(<double>[
-  1.15, 0, 0, 0, -16,
-  0, 1.15, 0, 0, -16,
-  0, 0, 1.15, 0, -16,
+  1.18, 0, 0, 0, -18,
+  0, 1.18, 0, 0, -18,
+  0, 0, 1.18, 0, -18,
   0, 0, 0, 1, 0,
 ]);
 
@@ -570,8 +590,8 @@ class _SendMoneyVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 34,
-      height: 34,
+      width: 35,
+      height: 35,
       child: CustomPaint(painter: _SendMoneyPainter()),
     );
   }
@@ -587,7 +607,7 @@ class _SendMoneyPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
+      ..strokeWidth = 1.55
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -608,7 +628,7 @@ class _SendMoneyPainter extends CustomPainter {
       Offset(w * 0.56, h * 0.34),
       Paint()
         ..color = Colors.white
-        ..strokeWidth = 2.4,
+        ..strokeWidth = 2.6,
     );
 
     final clasp = RRect.fromRectAndRadius(
@@ -617,7 +637,7 @@ class _SendMoneyPainter extends CustomPainter {
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.60), 1.3, fillGreen);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.60), 1.4, fillGreen);
 
     final arrowX = w * 0.49;
     canvas.drawLine(Offset(arrowX, h * 0.43), Offset(arrowX, h * 0.13), stroke);
@@ -638,8 +658,8 @@ class _CashInOutVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 34,
-      height: 34,
+      width: 35,
+      height: 35,
       child: CustomPaint(painter: _CashInOutPainter()),
     );
   }
@@ -655,7 +675,7 @@ class _CashInOutPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
+      ..strokeWidth = 1.55
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillWhite = Paint()
@@ -677,7 +697,7 @@ class _CashInOutPainter extends CustomPainter {
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.3, fillGreen);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.64), 1.4, fillGreen);
 
     final coinCenter = Offset(w * 0.49, h * 0.30);
     final coinRadius = w * 0.185;
@@ -707,8 +727,8 @@ class _AirtimeGiftVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 36,
-      height: 36,
+      width: 37,
+      height: 37,
       child: CustomPaint(painter: _AirtimeGiftPainter()),
     );
   }
@@ -724,7 +744,7 @@ class _AirtimeGiftPainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fillGreen = Paint()
@@ -741,41 +761,41 @@ class _AirtimeGiftPainter extends CustomPainter {
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.26, h * 0.60, w * 0.74, h * 0.88),
-        const Radius.circular(1.8),
+        Rect.fromLTRB(w * 0.25, h * 0.60, w * 0.75, h * 0.88),
+        const Radius.circular(2.0),
       ),
       stroke,
     );
 
     canvas.drawLine(
-        Offset(w * 0.46, h * 0.48), Offset(w * 0.46, h * 0.88), stroke);
+        Offset(w * 0.45, h * 0.48), Offset(w * 0.45, h * 0.88), stroke);
     canvas.drawLine(
-        Offset(w * 0.54, h * 0.48), Offset(w * 0.54, h * 0.88), stroke);
+        Offset(w * 0.55, h * 0.48), Offset(w * 0.55, h * 0.88), stroke);
 
     final thinStroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round;
 
     canvas.drawLine(
-        Offset(w * 0.50, h * 0.41), Offset(w * 0.50, h * 0.25), thinStroke);
+        Offset(w * 0.50, h * 0.42), Offset(w * 0.50, h * 0.25), thinStroke);
     canvas.drawLine(
-        Offset(w * 0.42, h * 0.42), Offset(w * 0.31, h * 0.27), thinStroke);
+        Offset(w * 0.41, h * 0.43), Offset(w * 0.30, h * 0.28), thinStroke);
     canvas.drawLine(
-        Offset(w * 0.58, h * 0.42), Offset(w * 0.69, h * 0.27), thinStroke);
+        Offset(w * 0.59, h * 0.43), Offset(w * 0.70, h * 0.28), thinStroke);
     canvas.drawLine(
-        Offset(w * 0.34, h * 0.44), Offset(w * 0.21, h * 0.36), thinStroke);
+        Offset(w * 0.33, h * 0.45), Offset(w * 0.20, h * 0.37), thinStroke);
     canvas.drawLine(
-        Offset(w * 0.66, h * 0.44), Offset(w * 0.79, h * 0.36), thinStroke);
+        Offset(w * 0.67, h * 0.45), Offset(w * 0.80, h * 0.37), thinStroke);
 
-    canvas.drawCircle(Offset(w * 0.50, h * 0.15), 1.3, fillGreen);
-    canvas.drawCircle(Offset(w * 0.25, h * 0.19), 1.2, fillGreen);
-    canvas.drawCircle(Offset(w * 0.75, h * 0.19), 1.2, fillGreen);
-    canvas.drawCircle(Offset(w * 0.37, h * 0.17), 1.0, fillGreen);
-    canvas.drawCircle(Offset(w * 0.63, h * 0.17), 1.0, fillGreen);
-    canvas.drawCircle(Offset(w * 0.16, h * 0.28), 1.1, fillGreen);
-    canvas.drawCircle(Offset(w * 0.84, h * 0.28), 1.1, fillGreen);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.14), 1.5, fillGreen);
+    canvas.drawCircle(Offset(w * 0.24, h * 0.19), 1.35, fillGreen);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.19), 1.35, fillGreen);
+    canvas.drawCircle(Offset(w * 0.37, h * 0.16), 1.1, fillGreen);
+    canvas.drawCircle(Offset(w * 0.63, h * 0.16), 1.1, fillGreen);
+    canvas.drawCircle(Offset(w * 0.15, h * 0.28), 1.2, fillGreen);
+    canvas.drawCircle(Offset(w * 0.85, h * 0.28), 1.2, fillGreen);
   }
 
   @override
@@ -788,8 +808,8 @@ class _TransferToBankVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 34,
-      height: 34,
+      width: 35,
+      height: 35,
       child: CustomPaint(painter: _TransferToBankPainter()),
     );
   }
@@ -857,15 +877,15 @@ class _SiinqeeVectorLogo extends StatelessWidget {
         RichText(
           text: const TextSpan(
             style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w600,
+              fontSize: 16.0,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
               height: 1.0,
             ),
             children: [
-              TextSpan(text: 'S', style: TextStyle(color: Color(0xFF7B8D5E))),
-              TextSpan(text: 'ii', style: TextStyle(color: Color(0xFFD98746))),
-              TextSpan(text: 'nqee', style: TextStyle(color: Color(0xFF7B8D5E))),
+              TextSpan(text: 'S', style: TextStyle(color: Color(0xFF718752))),
+              TextSpan(text: 'ii', style: TextStyle(color: Color(0xFFD9823B))),
+              TextSpan(text: 'nqee', style: TextStyle(color: Color(0xFF718752))),
             ],
           ),
         ),
@@ -873,19 +893,19 @@ class _SiinqeeVectorLogo extends StatelessWidget {
         RichText(
           text: const TextSpan(
             style: TextStyle(
-              fontSize: 4.8,
-              fontWeight: FontWeight.w500,
+              fontSize: 5.0,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
               height: 1.0,
             ),
             children: [
               TextSpan(
                 text: 'SIINQEE BANK ',
-                style: TextStyle(color: Color(0xFF8C8C8C)),
+                style: TextStyle(color: Color(0xFF7A7A7A)),
               ),
               TextSpan(
                 text: 'S.C',
-                style: TextStyle(color: Color(0xFFD98746)),
+                style: TextStyle(color: Color(0xFFD9823B)),
               ),
             ],
           ),
@@ -900,38 +920,45 @@ class _MastercardVectorLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 40,
-      height: 26,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 3,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEB001B),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            right: 3,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF79E1B).withOpacity(0.92),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return const SizedBox(
+      width: 44,
+      height: 28,
+      child: CustomPaint(painter: _MastercardPainter()),
     );
   }
+}
+
+class _MastercardPainter extends CustomPainter {
+  const _MastercardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.height * 0.44;
+    final cy = size.height / 2;
+    final leftCx = size.width * 0.36;
+    final rightCx = size.width * 0.64;
+
+    canvas.drawCircle(
+      Offset(leftCx, cy),
+      r,
+      Paint()..color = const Color(0xFFEB001B),
+    );
+    canvas.drawCircle(
+      Offset(rightCx, cy),
+      r,
+      Paint()..color = const Color(0xFFF79E1B),
+    );
+    final leftPath = Path()
+      ..addOval(Rect.fromCircle(center: Offset(leftCx, cy), radius: r));
+    final rightPath = Path()
+      ..addOval(Rect.fromCircle(center: Offset(rightCx, cy), radius: r));
+    final overlap =
+        Path.combine(PathOperation.intersect, leftPath, rightPath);
+    canvas.drawPath(overlap, Paint()..color = const Color(0xFFFF5F00));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ZemenExpoBadge extends StatelessWidget {
@@ -940,22 +967,37 @@ class _ZemenExpoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44,
-      height: 22,
+      width: 46,
+      height: 24,
       decoration: BoxDecoration(
-        color: const Color(0xFF0E3E2D),
-        borderRadius: BorderRadius.circular(3),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0A3A28), Color(0xFF14593E)],
+        ),
+        borderRadius: BorderRadius.circular(4),
       ),
       alignment: Alignment.center,
-      child: const Text(
-        'Zemen\nEXPO',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Color(0xFFBCE664),
-          fontSize: 6.5,
-          fontWeight: FontWeight.w900,
-          height: 1.05,
-        ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'ዘመን EXPO',
+            style: TextStyle(
+              color: Color(0xFFD6F372),
+              fontSize: 6.5,
+              fontWeight: FontWeight.w900,
+              height: 1.0,
+            ),
+          ),
+          Text(
+            '2019',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 6.0,
+              fontWeight: FontWeight.w700,
+              height: 1.1,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -967,8 +1009,8 @@ class _PayMerchantVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 34,
-      height: 34,
+      width: 35,
+      height: 35,
       child: CustomPaint(painter: _PayMerchantPainter()),
     );
   }
@@ -1044,8 +1086,8 @@ class _MoreVectorIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 34,
-      height: 34,
+      width: 35,
+      height: 35,
       child: CustomPaint(painter: _MorePainter()),
     );
   }
@@ -1060,7 +1102,7 @@ class _MorePainter extends CustomPainter {
     final stroke = Paint()
       ..color = _telebirrGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
+      ..strokeWidth = 1.55
       ..strokeCap = StrokeCap.round;
 
     canvas.drawCircle(center, size.width * 0.36, stroke);
@@ -1082,15 +1124,14 @@ class _MorePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Top Grid Icons: Airtime #2, Cash In/Out #3 (matching real telebirr)
 List<Widget> topGridIcon = const [
   GridLogoImage(
     assetPath: 'images/IS.png',
     fallbackIcon: Icons.account_balance_wallet_outlined,
     fallbackColor: _telebirrGreen,
     fallbackWidget: _SendMoneyVectorIcon(),
-    width: 34,
-    height: 34,
+    width: 35,
+    height: 35,
     applyFilter: false,
   ),
   _AirtimeGiftVectorIcon(),
@@ -1099,28 +1140,27 @@ List<Widget> topGridIcon = const [
     assetPath: 'images/zemen.jpg',
     fallbackIcon: Icons.shopping_bag,
     fallbackColor: Color(0xFF0A4D3C),
-    width: 38,
-    height: 38,
+    width: 39,
+    height: 39,
   ),
   GridLogoImage(
     assetPath: 'images/dashen.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF1A3A7E),
-    width: 34,
-    height: 34,
+    width: 35,
+    height: 35,
   ),
   GridLogoImage(
     assetPath: 'images/cbe.png',
     fallbackIcon: Icons.account_balance,
     fallbackColor: Color(0xFF7B3F00),
-    width: 38,
-    height: 38,
+    width: 39,
+    height: 39,
   ),
   _SiinqeeVectorLogo(),
   _TransferToBankVectorIcon(),
 ];
 
-// Bottom Grid Icons: Mastercard #4, ZemenGEBEYA Gena Expo #5 (matching real telebirr)
 List<Widget> bottomGridIcon = const [
   GridLogoImage(
     assetPath: 'images/awash.jpg',
