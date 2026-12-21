@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:telebirrbybr7/screens/other_tabs.dart';
+import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 
 const Color _telebirrGreen = Color(0xFF8BC53F);
 const MethodChannel _telebirrNotifyChannel =
@@ -475,25 +477,39 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                 setState(() => _bannerIndex = index);
               },
             ),
-            items: _bannerPaths.map((path) {
-              return Image.asset(
-                path,
-                width: double.infinity,
-                height: widget.height,
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.high,
-                isAntiAlias: true,
-                errorBuilder: (_, __, ___) => Container(
+            items: _bannerPaths.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final path = entry.value;
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => idx == 0
+                          ? const ZemenGebeyaScreen()
+                          : const UpgradeLevelScreen(),
+                    ),
+                  );
+                },
+                child: Image.asset(
+                  path,
                   width: double.infinity,
                   height: widget.height,
-                  color: const Color(0xFF0A4D3C),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'telebirr SuperApp',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                  isAntiAlias: true,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: double.infinity,
+                    height: widget.height,
+                    color: const Color(0xFF0A4D3C),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'telebirr SuperApp',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -1235,6 +1251,19 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
                   final txNow = DateTime.now();
                   final txNumber = _generateTelebirrTxNumber();
 
+                  TelebirrTxStore.instance.addTransaction(
+                    TelebirrTxRecord(
+                      txNumber: txNumber,
+                      txType: 'Transfer Money',
+                      partyName: receiverDisplay,
+                      partyPhone: widget.receiverPhone,
+                      amount: totalDeducted,
+                      serviceFee: serviceFee,
+                      isCredit: false,
+                      timestamp: txNow,
+                    ),
+                  );
+
                   Future.delayed(const Duration(milliseconds: 450), () {
                     _trigger127TransferNotification(
                       receiverName: receiverDisplay,
@@ -1753,6 +1782,8 @@ class ReceiptPage extends StatefulWidget {
   final String? serviceFee;
   final String? txNumber;
   final DateTime? timestamp;
+  final bool isCredit;
+  final String txType;
 
   const ReceiptPage({
     super.key,
@@ -1761,6 +1792,8 @@ class ReceiptPage extends StatefulWidget {
     this.serviceFee,
     this.txNumber,
     this.timestamp,
+    this.isCredit = false,
+    this.txType = 'Transfer Money',
   });
 
   @override
@@ -1832,6 +1865,9 @@ class _ReceiptPageState extends State<ReceiptPage> {
 
   @override
   Widget build(BuildContext context) {
+    final amountPrefix = widget.isCredit ? '+' : '-';
+    final partyLabel = widget.isCredit ? 'Transaction From:' : 'Transaction To:';
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -1930,7 +1966,7 @@ class _ReceiptPageState extends State<ReceiptPage> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              '-${widget.amount}',
+                              '$amountPrefix${widget.amount}',
                               style: const TextStyle(
                                 fontSize: 33,
                                 fontWeight: FontWeight.w400,
@@ -1962,9 +1998,9 @@ class _ReceiptPageState extends State<ReceiptPage> {
                               const SizedBox(height: 8),
                               _row('Transaction Time:', _timeStr,
                                   rowVerticalPad),
-                              _row('Transaction Type:', 'Transfer Money',
+                              _row('Transaction Type:', widget.txType,
                                   rowVerticalPad),
-                              _row('Transaction To:', widget.receiverName,
+                              _row(partyLabel, widget.receiverName,
                                   rowVerticalPad),
                               _row('Transaction Number:', _txNumber,
                                   rowVerticalPad),
