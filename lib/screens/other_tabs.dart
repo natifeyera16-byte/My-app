@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,111 @@ class _SessionFlags {
   static bool zemenTermsAgreed = false;
   static String language = 'English';
   static bool accessOnWifi = true;
+}
+
+// ============================================================================
+// SHARED REAL TELEBIRR WHITE LOADING BOX WITH SPINNING GREEN DOTS
+// ============================================================================
+Future<void> showTelebirrLoadingDialog(
+  BuildContext context, {
+  int milliseconds = 850,
+}) async {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withOpacity(0.36),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: _TelebirrDotsLoadingCard()),
+    ),
+  );
+  await Future.delayed(Duration(milliseconds: milliseconds));
+  if (context.mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
+class _TelebirrDotsLoadingCard extends StatefulWidget {
+  const _TelebirrDotsLoadingCard();
+
+  @override
+  State<_TelebirrDotsLoadingCard> createState() =>
+      _TelebirrDotsLoadingCardState();
+}
+
+class _TelebirrDotsLoadingCardState extends State<_TelebirrDotsLoadingCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 90,
+      height: 90,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      alignment: Alignment.center,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, __) {
+          return CustomPaint(
+            size: const Size(42, 42),
+            painter: _TelebirrGreenDotsPainter(progress: _controller.value),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TelebirrGreenDotsPainter extends CustomPainter {
+  final double progress;
+  const _TelebirrGreenDotsPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    const int dotCount = 8;
+    const double ringRadius = 15.0;
+
+    for (int i = 0; i < dotCount; i++) {
+      final double fraction = i / dotCount;
+      final double angle = (fraction + progress) * 2 * math.pi;
+
+      final double dotRadius = 1.6 + (fraction * 2.9);
+      final double opacity = 0.45 + (fraction * 0.55);
+
+      final paint = Paint()
+        ..color = _tbGreen.withOpacity(opacity)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true;
+
+      final dx = center.dx + ringRadius * math.cos(angle);
+      final dy = center.dy + ringRadius * math.sin(angle);
+      canvas.drawCircle(Offset(dx, dy), dotRadius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TelebirrGreenDotsPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 PreferredSizeWidget _buildGreenAppBar({
@@ -59,8 +165,8 @@ class _ThinWhiteSearchIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
-      width: 21,
-      height: 21,
+      width: 20,
+      height: 20,
       child: CustomPaint(painter: _ThinSearchPainter()),
     );
   }
@@ -74,7 +180,7 @@ class _ThinSearchPainter extends CustomPainter {
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.75
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
     final c = Offset(size.width * 0.43, size.height * 0.43);
@@ -703,7 +809,8 @@ class _EServicesStarPainter extends CustomPainter {
       ..strokeWidth = 1.4;
     final pts = List.generate(5, (i) {
       final a = -math.pi / 2 + i * 2 * math.pi / 5;
-      return Offset(c.dx + r * 0.68 * math.cos(a), c.dy + r * 0.68 * math.sin(a));
+      return Offset(
+          c.dx + r * 0.68 * math.cos(a), c.dy + r * 0.68 * math.sin(a));
     });
     final path = Path()
       ..moveTo(pts[0].dx, pts[0].dy)
@@ -811,15 +918,13 @@ class _EngageDualBubblePainter extends CustomPainter {
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
 
-    // Outer broken circular blue arcs (top and bottom)
     final ringRect =
         Rect.fromCircle(center: Offset(w * 0.50, h * 0.52), radius: h * 0.45);
     canvas.drawArc(ringRect, -math.pi * 0.82, math.pi * 0.64, false, blueStroke);
     canvas.drawArc(ringRect, math.pi * 0.18, math.pi * 0.64, false, blueStroke);
 
-    // Left yellow speech bubble
-    final yellowRect =
-        Rect.fromCenter(center: Offset(w * 0.33, h * 0.50), width: w * 0.52, height: h * 0.48);
+    final yellowRect = Rect.fromCenter(
+        center: Offset(w * 0.33, h * 0.50), width: w * 0.52, height: h * 0.48);
     final yellowBubble = Path()
       ..addOval(yellowRect)
       ..moveTo(w * 0.22, h * 0.68)
@@ -828,7 +933,6 @@ class _EngageDualBubblePainter extends CustomPainter {
       ..close();
     canvas.drawPath(yellowBubble, Paint()..color = const Color(0xFFF9C526));
 
-    // Yellow bubble 3 blue-ring dots
     final blueDot = Paint()
       ..color = const Color(0xFF0A66A6)
       ..style = PaintingStyle.stroke
@@ -837,9 +941,8 @@ class _EngageDualBubblePainter extends CustomPainter {
       canvas.drawCircle(Offset(w * dx, h * 0.50), 3.3, blueDot);
     }
 
-    // Right blue speech bubble (slightly overlapping)
-    final blueRect =
-        Rect.fromCenter(center: Offset(w * 0.68, h * 0.50), width: w * 0.52, height: h * 0.48);
+    final blueRect = Rect.fromCenter(
+        center: Offset(w * 0.68, h * 0.50), width: w * 0.52, height: h * 0.48);
     final blueBubble = Path()
       ..addOval(blueRect)
       ..moveTo(w * 0.78, h * 0.68)
@@ -855,7 +958,6 @@ class _EngageDualBubblePainter extends CustomPainter {
         ..strokeWidth = 1.2,
     );
 
-    // Blue bubble 3 white-ring dots
     final whiteDot = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -898,8 +1000,11 @@ void showFaydaHomePopup(BuildContext context) {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(ctx);
+                      await showTelebirrLoadingDialog(context,
+                          milliseconds: 750);
+                      if (!context.mounted) return;
                       Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -1102,7 +1207,7 @@ void showFaydaHomePopup(BuildContext context) {
 }
 
 // ============================================================================
-// 2. PAYMENT TAB (Crisp Multi-Color Vectors + Vibrant Blue Header)
+// 2. PAYMENT TAB
 // ============================================================================
 class PaymentTab extends StatefulWidget {
   const PaymentTab({super.key});
@@ -1350,7 +1455,7 @@ class _PaymentTabState extends State<PaymentTab> {
                         final item = cat.$2[i];
                         return InkWell(
                           borderRadius: BorderRadius.circular(8),
-                          onTap: () {
+                          onTap: () async {
                             if (item.$1.contains('Zemen')) {
                               Navigator.push(
                                 context,
@@ -1359,6 +1464,9 @@ class _PaymentTabState extends State<PaymentTab> {
                                 ),
                               );
                             } else if (item.$1.contains('Fayda')) {
+                              await showTelebirrLoadingDialog(context,
+                                  milliseconds: 750);
+                              if (!context.mounted) return;
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -1403,7 +1511,7 @@ class _PaymentTabState extends State<PaymentTab> {
 }
 
 // ============================================================================
-// 3. APPS TAB (Exact 21 Mini-Apps with Crisp Multi-Color Vector Logos)
+// 3. APPS TAB
 // ============================================================================
 class _MyDstvAppLogo extends StatelessWidget {
   const _MyDstvAppLogo();
@@ -1734,8 +1842,10 @@ class AppsTab extends StatelessWidget {
             shadowColor: Colors.black12,
             child: InkWell(
               borderRadius: BorderRadius.circular(11),
-              onTap: () {
+              onTap: () async {
                 if (app.$1.contains('Fayda')) {
+                  await showTelebirrLoadingDialog(context, milliseconds: 750);
+                  if (!context.mounted) return;
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const VeriFaydaScreen()),
@@ -1774,7 +1884,7 @@ class AppsTab extends StatelessWidget {
 }
 
 // ============================================================================
-// 4. ENGAGE TAB (Exact Real telebirr Welcome Screen + Interactive Messages)
+// 4. ENGAGE TAB
 // ============================================================================
 class EngageTab extends StatefulWidget {
   const EngageTab({super.key});
@@ -1940,7 +2050,7 @@ class _EngageTabState extends State<EngageTab> {
 }
 
 // ============================================================================
-// 5. ACCOUNT TAB (Solid Duotone Green Vectors + Exact Profile & Logout)
+// 5. ACCOUNT TAB
 // ============================================================================
 class AccountTab extends StatefulWidget {
   const AccountTab({super.key});
@@ -2203,7 +2313,7 @@ class _AccountTabState extends State<AccountTab> {
 }
 
 // ============================================================================
-// 6. UPGRADE LEVEL & VERIFAYDA 2.0 SCREENS
+// 6. UPGRADE LEVEL (Crisp + Spinning Green Dots Box) & VERIFAYDA 2.0 (With Top Green Web Progress)
 // ============================================================================
 class UpgradeLevelScreen extends StatelessWidget {
   const UpgradeLevelScreen({super.key});
@@ -2211,40 +2321,49 @@ class UpgradeLevelScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _tbBg,
+      backgroundColor: const Color(0xFFF6F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF6F7F8),
         foregroundColor: _tbDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text(
           'Upgrade Level',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 18.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF111111),
+          ),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         child: Material(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const VeriFaydaScreen()),
-            ),
+            onTap: () async {
+              await showTelebirrLoadingDialog(context, milliseconds: 900);
+              if (!context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const VeriFaydaScreen()),
+              );
+            },
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
               child: Row(
                 children: [
                   CircleAvatar(
-                    radius: 20,
+                    radius: 21,
                     backgroundColor: _tbGreen,
                     child: Text(
                       'ID',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
-                        fontSize: 13,
+                        fontSize: 13.5,
                       ),
                     ),
                   ),
@@ -2259,7 +2378,7 @@ class UpgradeLevelScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w500,
-                            color: _tbDark,
+                            color: Color(0xFF111111),
                           ),
                         ),
                         SizedBox(height: 3),
@@ -2267,7 +2386,7 @@ class UpgradeLevelScreen extends StatelessWidget {
                           'Prompt message for selecting National ID for information upgrade',
                           style: TextStyle(
                             fontSize: 11.8,
-                            color: _tbMuted,
+                            color: Color(0xFF4B5563),
                           ),
                         ),
                       ],
@@ -2291,12 +2410,30 @@ class VeriFaydaScreen extends StatefulWidget {
   State<VeriFaydaScreen> createState() => _VeriFaydaScreenState();
 }
 
-class _VeriFaydaScreenState extends State<VeriFaydaScreen> {
+class _VeriFaydaScreenState extends State<VeriFaydaScreen>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _fanController = TextEditingController();
+  late final AnimationController _webProgressController;
+  bool _webFinished = false;
   bool _darkMode = false;
 
   @override
+  void initState() {
+    super.initState();
+    _webProgressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1450),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _webFinished = true);
+        }
+      });
+    _webProgressController.forward();
+  }
+
+  @override
   void dispose() {
+    _webProgressController.dispose();
     _fanController.dispose();
     super.dispose();
   }
@@ -2308,6 +2445,7 @@ class _VeriFaydaScreenState extends State<VeriFaydaScreen> {
         backgroundColor: Colors.white,
         foregroundColor: _tbDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text(
           'VeriFayda 2.0',
           style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w600),
@@ -2319,236 +2457,260 @@ class _VeriFaydaScreenState extends State<VeriFaydaScreen> {
           ),
         ],
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: _darkMode
-                ? const [Color(0xFF071A26), Color(0xFF102F42)]
-                : const [Color(0xFF0B425E), Color(0xFF2882A0)],
-          ),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.14),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withOpacity(0.28)),
-                ),
-                child: const Text(
-                  'ENG  ▾',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
+      body: Stack(
+        children: [
+          Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: _darkMode
+                    ? const [Color(0xFF071A26), Color(0xFF102F42)]
+                    : const [Color(0xFF0B425E), Color(0xFF2882A0)],
+              ),
+            ),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white.withOpacity(0.28)),
+                    ),
+                    child: const Text(
+                      'ENG  ▾',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 28),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _iconTile('telebirr'),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Icon(Icons.swap_horiz,
-                      color: Colors.white70, size: 28),
+                const SizedBox(height: 28),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _iconTile('telebirr'),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 14),
+                      child: Icon(Icons.swap_horiz,
+                          color: Colors.white70, size: 28),
+                    ),
+                    _iconTile('Fayda'),
+                  ],
                 ),
-                _iconTile('Fayda'),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Service Authentication Request',
-              style: TextStyle(
-                color: Color(0xFFB5DF6F),
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'ETHIO TELECOM S C',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-              ),
-            ),
-            const SizedBox(height: 26),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.76),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: 16),
+                const Text(
+                  'Service Authentication Request',
+                  style: TextStyle(
+                    color: Color(0xFFB5DF6F),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'ETHIO TELECOM S C',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 26),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.76),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Enter Identification Number',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: _tbDark,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: const Text(
+                              'Code (OTP)',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
                       const Text(
-                        'Enter Identification Number',
+                        'FAN/FCN',
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
                           color: _tbDark,
                         ),
                       ),
-                      Container(
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _fanController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: Colors.white,
+                                hintText: '1234 1234 1234 1234',
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 13,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.85),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.qr_code_scanner,
+                                    size: 18, color: _tbBlue),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Scan QR',
+                                  style: TextStyle(
+                                    color: _tbBlue,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD0C38A),
+                            foregroundColor: _tbDark,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'One-Time Code (OTP) request submitted.'),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            'Get One-Time Code (OTP) →',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(width: 72),
+                    const Text(
+                      'Powered by VeriFayda 2.0',
+                      style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                    ),
+                    GestureDetector(
+                      onTap: () => setState(() => _darkMode = !_darkMode),
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                          horizontal: 12,
+                          vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
+                          color: Colors.white.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
-                          'Code (OTP)',
-                          style: TextStyle(
-                            fontSize: 11,
+                        child: Text(
+                          _darkMode ? 'Light mode' : 'Dark mode',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'FAN/FCN',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: _tbDark,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _fanController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            hintText: '1234 1234 1234 1234',
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 13,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.85),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Row(
-                          children: [
-                            Icon(Icons.qr_code_scanner,
-                                size: 18, color: _tbBlue),
-                            SizedBox(width: 4),
-                            Text(
-                              'Scan QR',
-                              style: TextStyle(
-                                color: _tbBlue,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFD0C38A),
-                        foregroundColor: _tbDark,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content:
-                                Text('One-Time Code (OTP) request submitted.'),
-                          ),
-                        );
-                      },
-                      child: const Text(
-                        'Get One-Time Code (OTP) →',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const SizedBox(width: 72),
-                const Text(
-                  'Powered by VeriFayda 2.0',
-                  style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                ),
-                GestureDetector(
-                  onTap: () => setState(() => _darkMode = !_darkMode),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      _darkMode ? 'Light mode' : 'Dark mode',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          // Top Green WebView-Style Loading Progress Line
+          if (!_webFinished)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: AnimatedBuilder(
+                animation: _webProgressController,
+                builder: (_, __) {
+                  final v = Curves.easeOutQuart
+                      .transform(_webProgressController.value);
+                  return LinearProgressIndicator(
+                    value: v,
+                    minHeight: 3.0,
+                    backgroundColor: Colors.transparent,
+                    valueColor: const AlwaysStoppedAnimation<Color>(_tbGreen),
+                  );
+                },
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -2576,7 +2738,7 @@ class _VeriFaydaScreenState extends State<VeriFaydaScreen> {
 }
 
 // ============================================================================
-// 7. ZEMEN GEBEYA MINI-APP (With Welcome Terms Bottom Sheet)
+// 7. ZEMEN GEBEYA MINI-APP (With Real Reload Screen + Rotating Green Arc)
 // ============================================================================
 class ZemenGebeyaScreen extends StatefulWidget {
   const ZemenGebeyaScreen({super.key});
@@ -2585,17 +2747,35 @@ class ZemenGebeyaScreen extends StatefulWidget {
   State<ZemenGebeyaScreen> createState() => _ZemenGebeyaScreenState();
 }
 
-class _ZemenGebeyaScreenState extends State<ZemenGebeyaScreen> {
+class _ZemenGebeyaScreenState extends State<ZemenGebeyaScreen>
+    with SingleTickerProviderStateMixin {
   int _tab = 0;
+  bool _isLoading = true;
+  late final AnimationController _arcController;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _arcController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
+
+    Timer(const Duration(milliseconds: 1400), () {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
       if (!_SessionFlags.zemenTermsAgreed) {
-        _showTermsSheet();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showTermsSheet();
+        });
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _arcController.dispose();
+    super.dispose();
   }
 
   void _showTermsSheet() {
@@ -2687,8 +2867,94 @@ class _ZemenGebeyaScreenState extends State<ZemenGebeyaScreen> {
     );
   }
 
+  Widget _buildZemenReloadView() {
+    final topGap = MediaQuery.of(context).size.height * 0.14;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            children: [
+              SizedBox(height: topGap),
+              SizedBox(
+                width: 74,
+                height: 74,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.06),
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                    RotationTransition(
+                      turns: _arcController,
+                      child: const SizedBox(
+                        width: 72,
+                        height: 72,
+                        child: CustomPaint(painter: _ZemenArcLoaderPainter()),
+                      ),
+                    ),
+                    ClipOval(
+                      child: Image.asset(
+                        'images/zemen.jpg',
+                        width: 54,
+                        height: 54,
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.high,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 54,
+                          height: 54,
+                          color: _zemenDark,
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'ዘመን',
+                            style: TextStyle(
+                              color: Color(0xFFD6EE8A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Zemen GEBEYA',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF222222),
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return _buildZemenReloadView();
+    }
+
     const stores = [
       ('LAVOCA\nCosmetics', Color(0xFF14532D)),
       ('Sunset\nCosmetics', Color(0xFF7C2D12)),
@@ -2937,4 +3203,23 @@ class _ZemenGebeyaScreenState extends State<ZemenGebeyaScreen> {
       ),
     );
   }
+}
+
+class _ZemenArcLoaderPainter extends CustomPainter {
+  const _ZemenArcLoaderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(1.5);
+    final paint = Paint()
+      ..color = _tbGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 0.55, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
