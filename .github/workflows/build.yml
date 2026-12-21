@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,8 +33,13 @@ jobs:
       - name: Build APK
         run: flutter build apk --release
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: telebirr-clone-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload APK to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-latest"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/app/outputs/flutter-apk/app-release.apk --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" build/app/outputs/flutter-apk/app-release.apk --title "Latest Telebirr APK" --notes "Latest release build" --repo "${{ github.repository }}"
+          fi
