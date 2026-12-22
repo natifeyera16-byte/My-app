@@ -198,7 +198,7 @@ class _ThinSearchPainter extends CustomPainter {
 }
 
 // ============================================================================
-// CUSTOM VECTOR LOGOS (Crisp, Vibrant, Exact Real telebirr Visuals)
+// CUSTOM VECTOR LOGOS
 // ============================================================================
 class _EthioSwooshLogo extends StatelessWidget {
   final double size;
@@ -606,36 +606,36 @@ class _FaydaEmblemVector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 40,
-      height: 36,
+      width: 34,
+      height: 32,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 28,
+            height: 28,
             decoration: const BoxDecoration(
-              color: Color(0xFF154E69),
+              color: Color(0xFF12465E),
               shape: BoxShape.circle,
             ),
             child: const CustomPaint(painter: _FaydaSwirlPainter()),
           ),
           Positioned(
-            right: 2,
+            right: 1,
             bottom: 1,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
               decoration: BoxDecoration(
                 color: withCard
                     ? const Color(0xFFE2E8F0)
-                    : const Color(0xFFEA7A2E),
+                    : const Color(0xFFE86A24),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.white, width: 1),
+                border: Border.all(color: Colors.white, width: 1.2),
               ),
               child: Text(
                 withCard ? 'ID' : 'e',
                 style: TextStyle(
-                  color: withCard ? const Color(0xFF154E69) : Colors.white,
+                  color: withCard ? const Color(0xFF12465E) : Colors.white,
                   fontSize: 7.5,
                   fontWeight: FontWeight.w900,
                 ),
@@ -656,11 +656,11 @@ class _FaydaSwirlPainter extends CustomPainter {
     final p = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = 1.7
       ..strokeCap = StrokeCap.round;
     final c = Offset(size.width / 2, size.height / 2);
-    canvas.drawArc(Rect.fromCircle(center: c, radius: 5), -1.2, 4.2, false, p);
-    canvas.drawArc(Rect.fromCircle(center: c, radius: 9), 0.4, 4.4, false, p);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: 4.5), -1.2, 4.2, false, p);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: 8.2), 0.4, 4.4, false, p);
     canvas.drawCircle(c, 1.8, Paint()..color = const Color(0xFF8CC63F));
   }
 
@@ -972,7 +972,541 @@ class _EngageDualBubblePainter extends CustomPainter {
 }
 
 // ============================================================================
-// 1. REAL TELEBIRR FAYDA POPUP ON HOME OPEN
+// BOLD CUSTOM VECTOR ICONS FOR ACCOUNT PAGE (Matching Real Telebirr Image 5)
+// ============================================================================
+class _AccBoldPinIcon extends StatelessWidget {
+  const _AccBoldPinIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _AccBoldPinPainter()),
+    );
+  }
+}
+
+class _AccBoldPinPainter extends CustomPainter {
+  const _AccBoldPinPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final fill = Paint()..color = _tbGreen;
+    final darkFill = Paint()..color = _tbGreenDeep;
+    final white = Paint()..color = Colors.white;
+
+    // Shackle
+    canvas.drawArc(
+      Rect.fromLTRB(w * 0.30, h * 0.08, w * 0.70, h * 0.50),
+      math.pi,
+      math.pi,
+      false,
+      Paint()
+        ..color = _tbGreen
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    // Lock body
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.21, h * 0.33, w * 0.79, h * 0.72),
+        const Radius.circular(4),
+      ),
+      fill,
+    );
+    // Keyhole
+    canvas.drawCircle(Offset(w * 0.50, h * 0.49), 2.3, white);
+    canvas.drawRect(
+        Rect.fromCenter(center: Offset(w * 0.50, h * 0.58), width: 2.2, height: 4.5),
+        white);
+    // Bottom PIN bar with 4 bold dots
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.12, h * 0.67, w * 0.88, h * 0.90),
+        const Radius.circular(3.5),
+      ),
+      darkFill,
+    );
+    for (final dx in [0.27, 0.42, 0.58, 0.73]) {
+      canvas.drawCircle(Offset(w * dx, h * 0.785), 1.65, white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _AccBoldLanguageIcon extends StatelessWidget {
+  const _AccBoldLanguageIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 1,
+            top: 1,
+            child: Container(
+              width: 17,
+              height: 17,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                borderRadius: BorderRadius.circular(3),
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                'A',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 1,
+            bottom: 1,
+            child: Container(
+              width: 17,
+              height: 17,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: Colors.white, width: 1.2),
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                '文',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldSecurityIcon extends StatelessWidget {
+  const _AccBoldSecurityIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 1,
+            top: 2,
+            child: Container(
+              width: 20,
+              height: 24,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                borderRadius: BorderRadius.circular(3.5),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(height: 2.2, width: 10, color: Colors.white),
+                  Container(height: 2.2, width: 8, color: Colors.white),
+                  Container(height: 2.2, width: 10, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 1,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.3),
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                '?',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 9.0,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldFaqIcon extends StatelessWidget {
+  const _AccBoldFaqIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            right: 1,
+            bottom: 2,
+            child: Container(
+              width: 17,
+              height: 15,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 1,
+            top: 2,
+            child: Container(
+              width: 19,
+              height: 18,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.2),
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                '?',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldFeedbackIcon extends StatelessWidget {
+  const _AccBoldFeedbackIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 1,
+            top: 2,
+            child: Container(
+              width: 18,
+              height: 15,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 1,
+            bottom: 2,
+            child: Container(
+              width: 18,
+              height: 15,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.white, width: 1.2),
+              ),
+              child: const Icon(Icons.check, color: Colors.white, size: 11),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldContactIcon extends StatelessWidget {
+  const _AccBoldContactIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _AccBoldContactPainter()),
+    );
+  }
+}
+
+class _AccBoldContactPainter extends CustomPainter {
+  const _AccBoldContactPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final fill = Paint()..color = _tbGreen;
+    final stroke = Paint()
+      ..color = _tbGreenDeep
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+
+    // Headset arc
+    canvas.drawArc(
+      Rect.fromLTRB(w * 0.22, h * 0.12, w * 0.78, h * 0.64),
+      math.pi,
+      math.pi,
+      false,
+      stroke,
+    );
+    // Ear cups
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.16, h * 0.32, w * 0.28, h * 0.50),
+          const Radius.circular(2)),
+      fill,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.72, h * 0.32, w * 0.84, h * 0.50),
+          const Radius.circular(2)),
+      fill,
+    );
+    // Head
+    canvas.drawCircle(Offset(w * 0.50, h * 0.40), w * 0.17, fill);
+    // Shoulders
+    final shoulders = Path()
+      ..moveTo(w * 0.18, h * 0.88)
+      ..quadraticBezierTo(w * 0.20, h * 0.62, w * 0.50, h * 0.62)
+      ..quadraticBezierTo(w * 0.80, h * 0.62, w * 0.82, h * 0.88)
+      ..close();
+    canvas.drawPath(shoulders, fill);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _AccBoldAboutIcon extends StatelessWidget {
+  const _AccBoldAboutIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: const BoxDecoration(
+        color: _tbGreen,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(13),
+          topRight: Radius.circular(13),
+          bottomLeft: Radius.circular(13),
+          bottomRight: Radius.circular(3),
+        ),
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'i',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class _AccBoldShareIcon extends StatelessWidget {
+  const _AccBoldShareIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 1,
+            top: 3,
+            child: Container(
+              width: 19,
+              height: 21,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                borderRadius: BorderRadius.circular(3.5),
+              ),
+              child: const Icon(Icons.qr_code_2, color: Colors.white, size: 15),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 2,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.2),
+              ),
+              child: const Icon(Icons.share, color: Colors.white, size: 8.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldBillShareIcon extends StatelessWidget {
+  const _AccBoldBillShareIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 2,
+            top: 2,
+            child: Container(
+              width: 19,
+              height: 23,
+              decoration: BoxDecoration(
+                color: _tbGreen,
+                borderRadius: BorderRadius.circular(3.5),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(height: 2.3, width: 10, color: Colors.white),
+                  Container(height: 2.3, width: 7, color: Colors.white),
+                  Container(height: 2.3, width: 9, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 2,
+            child: Container(
+              width: 13,
+              height: 13,
+              decoration: BoxDecoration(
+                color: _tbGreenDeep,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.2),
+              ),
+              child: const Icon(Icons.share, color: Colors.white, size: 8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccBoldVerifyPaymentIcon extends StatelessWidget {
+  const _AccBoldVerifyPaymentIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _AccBoldShieldPainter()),
+    );
+  }
+}
+
+class _AccBoldShieldPainter extends CustomPainter {
+  const _AccBoldShieldPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final shield = Path()
+      ..moveTo(w * 0.50, h * 0.08)
+      ..lineTo(w * 0.86, h * 0.22)
+      ..lineTo(w * 0.86, h * 0.52)
+      ..quadraticBezierTo(w * 0.84, h * 0.78, w * 0.50, h * 0.93)
+      ..quadraticBezierTo(w * 0.16, h * 0.78, w * 0.14, h * 0.52)
+      ..lineTo(w * 0.14, h * 0.22)
+      ..close();
+    canvas.drawPath(shield, Paint()..color = _tbGreen);
+
+    final check = Path()
+      ..moveTo(w * 0.34, h * 0.50)
+      ..lineTo(w * 0.46, h * 0.62)
+      ..lineTo(w * 0.68, h * 0.38);
+    canvas.drawPath(
+      check,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _AccBoldWifiIcon extends StatelessWidget {
+  const _AccBoldWifiIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 27,
+      height: 27,
+      decoration: const BoxDecoration(
+        color: _tbGreen,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(Icons.wifi_rounded, color: Colors.white, size: 18),
+    );
+  }
+}
+
+// ============================================================================
+// 1. SHARP-CORNERED SQUARE FAYDA POPUP (Exact Match to Image 6)
 // ============================================================================
 void showFaydaHomePopup(BuildContext context) {
   if (_SessionFlags.faydaPopupDismissedForever ||
@@ -990,220 +1524,373 @@ void showFaydaHomePopup(BuildContext context) {
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setModalState) {
+          final double screenW = MediaQuery.of(context).size.width;
+          final double boxSize = (screenW * 0.72).clamp(260.0, 360.0);
+
           return Dialog(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 26),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 380),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () async {
-                      Navigator.pop(ctx);
-                      await showTelebirrLoadingDialog(context,
-                          milliseconds: 750);
-                      if (!context.mounted) return;
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const UpgradeLevelScreen(),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0xFF0C4C6A),
-                            Color(0xFF196E84),
-                            Color(0xFF8CC63F),
-                          ],
-                          stops: [0.0, 0.56, 1.0],
-                        ),
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await showTelebirrLoadingDialog(context, milliseconds: 750);
+                    if (!context.mounted) return;
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const UpgradeLevelScreen(),
                       ),
-                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Image.asset(
-                                'images/ethio.png',
-                                height: 18,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text(
-                                  'ethio telecom',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              Image.asset(
-                                'images/telebirr.png',
-                                height: 18,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text(
-                                  'telebirr',
-                                  style: TextStyle(
-                                    color: Color(0xFFB5EC67),
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const Text(
-                                'National ID',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          const Text(
-                            "If you haven't linked your telebirr\naccount with your Fayda ID,",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              height: 1.28,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF194B5F),
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.45),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.touch_app_rounded,
-                                  color: Color(0xFFD6F487),
-                                  size: 17,
-                                ),
-                                SizedBox(width: 6),
-                                Text(
-                                  'click here to link it now!',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.asset(
-                              'images/banner-1.jpg',
-                              height: 128,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                height: 120,
-                                width: double.infinity,
-                                color: const Color(0xFF0A3248),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  'Link your telebirr with FAYDA',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                    );
+                  },
+                  child: Container(
+                    width: boxSize,
+                    height: boxSize,
+                    clipBehavior: Clip.hardEdge,
+                    // Sharp square edges (አራት ማዕዘን)
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.zero,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF0A4967),
+                          Color(0xFF125A75),
+                          Color(0xFF1A6B82),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  GestureDetector(
-                    onTap: () {
-                      _SessionFlags.faydaPopupDismissedForever = doNotShowAgain;
-                      Navigator.pop(ctx);
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.black.withOpacity(0.32),
-                        border: Border.all(color: Colors.white, width: 1.6),
-                      ),
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 21,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  GestureDetector(
-                    onTap: () =>
-                        setModalState(() => doNotShowAgain = !doNotShowAgain),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Stack(
                       children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
+                        // Lower diagonal vibrant telebirr green band
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _FaydaPopupSlopePainter(),
                           ),
-                          child: doNotShowAgain
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 16,
-                                  color: _tbGreen,
-                                )
-                              : null,
                         ),
-                        const SizedBox(width: 9),
-                        const Text(
-                          'do not popup again',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                          child: Column(
+                            children: [
+                              // Top brand row
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _EthioSwooshLogo(size: 18),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'ethio telecom',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Text(
+                                    'telebirr',
+                                    style: TextStyle(
+                                      color: Color(0xFFB5EC67),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 15,
+                                        height: 15,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color: Colors.white, width: 1.2),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: const Text(
+                                          'ID',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 6.5,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 3),
+                                      const Text(
+                                        'National ID',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 8.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                "If you haven't linked your telebirr\naccount with your Fayda ID,",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14.2,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.26,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF15475C),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.55),
+                                    width: 1.0,
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.touch_app_rounded,
+                                      color: Color(0xFFD6F487),
+                                      size: 16,
+                                    ),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'click here to link it now!',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.8,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // Crisp VeriFayda 2.0 Phone Preview Card
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Container(
+                                      width: boxSize * 0.34,
+                                      height: boxSize * 0.44,
+                                      margin: const EdgeInsets.only(bottom: 10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF0A3952),
+                                        borderRadius: BorderRadius.circular(11),
+                                        border: Border.all(
+                                            color: const Color(0xFF1E293B),
+                                            width: 3.2),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                                Colors.black.withOpacity(0.28),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 3),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.vertical(
+                                                top: Radius.circular(7),
+                                              ),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: const Text(
+                                              'VeriFayda 2.0',
+                                              style: TextStyle(
+                                                color: _tbDark,
+                                                fontSize: 6.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          const Text(
+                                            'ETHIO TELECOM S C',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 5.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Expanded(
+                                            child: Container(
+                                              margin: const EdgeInsets.fromLTRB(
+                                                  6, 0, 6, 8),
+                                              padding: const EdgeInsets.all(5),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white
+                                                    .withOpacity(0.88),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                              ),
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Container(
+                                                    height: 10,
+                                                    color: Colors.white,
+                                                  ),
+                                                  const SizedBox(height: 5),
+                                                  Container(
+                                                    height: 11,
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(
+                                                          0xFF155E75),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              3),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Crisp square visual preview on right
+                                    Container(
+                                      width: boxSize * 0.44,
+                                      height: boxSize * 0.46,
+                                      margin: const EdgeInsets.only(bottom: 0),
+                                      child: Image.asset(
+                                        'images/banner-1.jpg',
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.centerRight,
+                                        filterQuality: FilterQuality.high,
+                                        isAntiAlias: true,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Icon(
+                                          Icons.verified_user_rounded,
+                                          color: Colors.white,
+                                          size: 56,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () {
+                    _SessionFlags.faydaPopupDismissedForever = doNotShowAgain;
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withOpacity(0.32),
+                      border: Border.all(color: Colors.white, width: 1.7),
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 21,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                GestureDetector(
+                  onTap: () =>
+                      setModalState(() => doNotShowAgain = !doNotShowAgain),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: doNotShowAgain
+                            ? const Icon(
+                                Icons.check,
+                                size: 16,
+                                color: _tbGreen,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(width: 9),
+                      const Text(
+                        'do not popup again',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           );
         },
       );
     },
   );
+}
+
+class _FaydaPopupSlopePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height * 0.78)
+      ..lineTo(size.width, size.height * 0.64)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFF8CC63F), Color(0xFF9AD445)],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ============================================================================
@@ -2050,7 +2737,7 @@ class _EngageTabState extends State<EngageTab> {
 }
 
 // ============================================================================
-// 5. ACCOUNT TAB
+// 5. ACCOUNT TAB (13 Bold Custom Vector Icons Matching Real Telebirr Image 5)
 // ============================================================================
 class AccountTab extends StatefulWidget {
   const AccountTab({super.key});
@@ -2060,37 +2747,13 @@ class AccountTab extends StatefulWidget {
 }
 
 class _AccountTabState extends State<AccountTab> {
-  Widget _greenTileIcon(IconData icon) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: _tbGreen,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Icon(icon, color: Colors.white, size: 17),
-    );
-  }
-
-  Widget _greenCircleIcon(IconData icon) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: const BoxDecoration(
-        color: _tbGreen,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: Colors.white, size: 17),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool isTablet = MediaQuery.of(context).size.width >= 500;
 
     final List<(Widget, String, String?, VoidCallback)> rows = [
       (
-        const SizedBox(width: 30, height: 30, child: _FaydaEmblemVector()),
+        const _FaydaEmblemVector(),
         'Verify/Upgrade with Fayda (NID)',
         null,
         () => Navigator.push(
@@ -2098,9 +2761,9 @@ class _AccountTabState extends State<AccountTab> {
               MaterialPageRoute(builder: (_) => const UpgradeLevelScreen()),
             ),
       ),
-      (_greenTileIcon(Icons.lock_rounded), 'Change PIN', null, () {}),
+      (const _AccBoldPinIcon(), 'Change PIN', null, () {}),
       (
-        _greenTileIcon(Icons.translate_rounded),
+        const _AccBoldLanguageIcon(),
         'Change Language',
         _SessionFlags.language,
         () {
@@ -2110,17 +2773,17 @@ class _AccountTabState extends State<AccountTab> {
           });
         },
       ),
-      (_greenTileIcon(Icons.fact_check_rounded), 'Security Question', null, () {}),
-      (_greenCircleIcon(Icons.question_mark_rounded), 'FAQ', null, () {}),
-      (_greenTileIcon(Icons.mark_chat_read_rounded), 'Feedback', null, () {}),
-      (_greenCircleIcon(Icons.headset_mic_rounded), 'Contact Us', null, () {}),
-      (_greenCircleIcon(Icons.priority_high_rounded), 'About', null, () {}),
-      (_greenTileIcon(Icons.share_rounded), 'Share', null, () {}),
-      (const _EthioSwooshLogo(size: 28), 'My Coupon', null, () {}),
-      (_greenTileIcon(Icons.receipt_long_rounded), 'Bill Share History', null, () {}),
-      (_greenCircleIcon(Icons.verified_user_rounded), 'Verify Payment', null, () {}),
+      (const _AccBoldSecurityIcon(), 'Security Question', null, () {}),
+      (const _AccBoldFaqIcon(), 'FAQ', null, () {}),
+      (const _AccBoldFeedbackIcon(), 'Feedback', null, () {}),
+      (const _AccBoldContactIcon(), 'Contact Us', null, () {}),
+      (const _AccBoldAboutIcon(), 'About', null, () {}),
+      (const _AccBoldShareIcon(), 'Share', null, () {}),
+      (const _EthioSwooshLogo(size: 30), 'My Coupon', null, () {}),
+      (const _AccBoldBillShareIcon(), 'Bill Share History', null, () {}),
+      (const _AccBoldVerifyPaymentIcon(), 'Verify Payment', null, () {}),
       (
-        _greenCircleIcon(Icons.wifi_rounded),
+        const _AccBoldWifiIcon(),
         'Access on WI-FI',
         null,
         () => setState(
@@ -2226,11 +2889,11 @@ class _AccountTabState extends State<AccountTab> {
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 1.5,
+                        vertical: 2.0,
                       ),
                       leading: SizedBox(
-                        width: 30,
-                        height: 30,
+                        width: 34,
+                        height: 32,
                         child: Center(child: r.$1),
                       ),
                       title: Text(
@@ -2238,7 +2901,7 @@ class _AccountTabState extends State<AccountTab> {
                         style: TextStyle(
                           fontSize: isTablet ? 15.5 : 14.8,
                           color: _tbDark,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       trailing: Row(
@@ -2313,7 +2976,7 @@ class _AccountTabState extends State<AccountTab> {
 }
 
 // ============================================================================
-// 6. UPGRADE LEVEL (Crisp + Spinning Green Dots Box) & VERIFAYDA 2.0 (With Top Green Web Progress)
+// 6. UPGRADE LEVEL & VERIFAYDA 2.0 SCREENS
 // ============================================================================
 class UpgradeLevelScreen extends StatelessWidget {
   const UpgradeLevelScreen({super.key});
@@ -2690,7 +3353,6 @@ class _VeriFaydaScreenState extends State<VeriFaydaScreen>
               ],
             ),
           ),
-          // Top Green WebView-Style Loading Progress Line
           if (!_webFinished)
             Positioned(
               top: 0,
