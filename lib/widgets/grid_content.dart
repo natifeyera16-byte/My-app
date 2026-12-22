@@ -4,6 +4,7 @@ import '../screens/transfer_to_bank_page.dart';
 import '../send_money_page.dart';
 
 const Color _telebirrGreen = Color(0xFF89C53B);
+const Color _softMenuGreen = Color(0xFF9AC95B);
 
 class GridContent extends StatelessWidget {
   const GridContent({
@@ -75,8 +76,8 @@ class GridContent extends StatelessWidget {
                                   'To Individual',
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF1A1D21),
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFF555960),
                                   ),
                                 ),
                               ),
@@ -89,7 +90,7 @@ class GridContent extends StatelessWidget {
                         thickness: 0.7,
                         indent: 14,
                         endIndent: 14,
-                        color: Color(0xFFF0F0F0),
+                        color: Color(0xFFF2F2F2),
                       ),
                       InkWell(
                         onTap: () {
@@ -115,8 +116,8 @@ class GridContent extends StatelessWidget {
                                   'To Group',
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF1A1D21),
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFF555960),
                                   ),
                                 ),
                               ),
@@ -301,18 +302,18 @@ class _ToIndividualPainter extends CustomPainter {
     final h = size.height;
 
     final stroke = Paint()
-      ..color = _telebirrGreen
+      ..color = _softMenuGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.45
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final fillGreen = Paint()
-      ..color = _telebirrGreen
+      ..color = _softMenuGreen
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
-      ..color = const Color(0xFFF7E07E).withOpacity(0.55)
+      ..color = const Color(0xFFF9E79F).withOpacity(0.42)
       ..style = PaintingStyle.fill;
 
     final fillWhite = Paint()
@@ -363,7 +364,7 @@ class _ToIndividualPainter extends CustomPainter {
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.3, fillGreen);
 
     final personX = w * 0.39;
     canvas.drawCircle(Offset(personX, h * 0.54), w * 0.085, fillGreen);
@@ -402,18 +403,18 @@ class _ToGroupPainter extends CustomPainter {
     final h = size.height;
 
     final stroke = Paint()
-      ..color = _telebirrGreen
+      ..color = _softMenuGreen
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.45
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final fillGreen = Paint()
-      ..color = _telebirrGreen
+      ..color = _softMenuGreen
       ..style = PaintingStyle.fill;
 
     final softYellowFill = Paint()
-      ..color = const Color(0xFFF7E07E).withOpacity(0.55)
+      ..color = const Color(0xFFF9E79F).withOpacity(0.42)
       ..style = PaintingStyle.fill;
 
     final fillWhite = Paint()
@@ -464,7 +465,7 @@ class _ToGroupPainter extends CustomPainter {
     );
     canvas.drawRRect(clasp, fillWhite);
     canvas.drawRRect(clasp, stroke);
-    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.4, fillGreen);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.63), 1.3, fillGreen);
 
     final p2X = w * 0.50;
     canvas.drawCircle(Offset(p2X, h * 0.57), w * 0.068, fillGreen);
