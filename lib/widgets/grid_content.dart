@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../screens/other_tabs.dart';
+import '../screens/transfer_to_bank_page.dart';
 import '../send_money_page.dart';
 
 const Color _telebirrGreen = Color(0xFF89C53B);
@@ -180,6 +181,13 @@ class GridContent extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (_) => const ZemenGebeyaScreen(),
+                      ),
+                    );
+                  } else if (lower.contains('transfer to bank')) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const TransferToBankPage(),
                       ),
                     );
                   }
@@ -652,7 +660,6 @@ class _SendMoneyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Refined Compact Cash In/Out Vector Matching Real Telebirr Icon
 class _CashInOutVectorIcon extends StatelessWidget {
   const _CashInOutVectorIcon();
 
@@ -690,7 +697,6 @@ class _CashInOutPainter extends CustomPainter {
       ..color = _telebirrGreen
       ..style = PaintingStyle.fill;
 
-    // Subtle back wallet pocket top edge
     final backFlap = RRect.fromRectAndCorners(
       Rect.fromLTRB(w * 0.21, h * 0.34, w * 0.79, h * 0.44),
       topLeft: const Radius.circular(2.6),
@@ -699,7 +705,6 @@ class _CashInOutPainter extends CustomPainter {
     canvas.drawRRect(backFlap, softTint);
     canvas.drawRRect(backFlap, stroke);
 
-    // Main compact wallet body
     final body = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.15, h * 0.41, w * 0.84, h * 0.88),
       const Radius.circular(3.6),
@@ -707,7 +712,6 @@ class _CashInOutPainter extends CustomPainter {
     canvas.drawRRect(body, fillWhite);
     canvas.drawRRect(body, stroke);
 
-    // Right-side clasp with green dot
     final clasp = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.65, h * 0.57, w * 0.88, h * 0.73),
       const Radius.circular(2.4),
@@ -716,7 +720,6 @@ class _CashInOutPainter extends CustomPainter {
     canvas.drawRRect(clasp, stroke);
     canvas.drawCircle(Offset(w * 0.74, h * 0.65), 1.35, fillGreen);
 
-    // Compact coin with crisp '+' tucked cleanly at top center
     final coinCenter = Offset(w * 0.50, h * 0.29);
     final coinRadius = w * 0.185;
     canvas.drawCircle(coinCenter, coinRadius + 0.8, fillWhite);
