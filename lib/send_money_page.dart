@@ -9,16 +9,16 @@ const Color _telebirrGreen = Color(0xFF8BC53F);
 const MethodChannel _telebirrNotifyChannel =
     MethodChannel('telebirr_127_notification');
 
-// Separate flexible balance for 127 SMS notification ONLY (random 500.00 - 2300.76 from the very first transfer)
+// Separate flexible balance for 127 SMS notification ONLY (random 500.00 - 2300.76)
 final Random _smsBalanceRandom = Random();
 double? _lastSmsBalance;
 
 double _nextSmsAccountBalance() {
   for (int i = 0; i < 20; i++) {
-    final int wholeBirr = 500 + _smsBalanceRandom.nextInt(1801); // 500..2300
+    final int wholeBirr = 500 + _smsBalanceRandom.nextInt(1801);
     final int cents = wholeBirr == 2300
-        ? _smsBalanceRandom.nextInt(77) // 0..76 so it stays <= 2300.76
-        : _smsBalanceRandom.nextInt(100); // 0..99
+        ? _smsBalanceRandom.nextInt(77)
+        : _smsBalanceRandom.nextInt(100);
     final double val = wholeBirr + (cents / 100.0);
 
     if (_lastSmsBalance == null || (val - _lastSmsBalance!).abs() >= 1.0) {
@@ -82,7 +82,7 @@ Future<void> _requestTelebirrNotificationPermission() async {
   } catch (_) {}
 }
 
-// Exact Real Telebirr-to-Telebirr 127 SMS Format (inline link + exact spacing)
+// Exact Real Telebirr-to-Telebirr 127 SMS Format
 Future<void> _trigger127TransferNotification({
   required String receiverName,
   required String receiverPhone,
@@ -120,7 +120,6 @@ Future<void> _trigger127TransferNotification({
   } catch (_) {}
 }
 
-// Exact Real Telebirr White Rounded Loading Box with Spinning Green Dots
 Future<void> _showTelebirrLoading(
   BuildContext context, {
   int milliseconds = 750,
@@ -441,11 +440,13 @@ class _TelebirrTwoBannerSlider extends StatefulWidget {
   final double height;
   final double borderRadius;
   final double dotSpacing;
+  final bool faydaFirst;
 
   const _TelebirrTwoBannerSlider({
     this.height = 112,
-    this.borderRadius = 12,
-    this.dotSpacing = 7,
+    this.borderRadius = 14,
+    this.dotSpacing = 10,
+    this.faydaFirst = false,
   });
 
   @override
@@ -456,13 +457,13 @@ class _TelebirrTwoBannerSlider extends StatefulWidget {
 class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
   int _bannerIndex = 0;
 
-  static const List<String> _bannerPaths = [
-    'images/banner-2.jpg',
-    'images/banner-1.jpg',
-  ];
+  List<String> get _bannerPaths => widget.faydaFirst
+      ? const ['images/banner-1.jpg', 'images/banner-2.jpg']
+      : const ['images/banner-2.jpg', 'images/banner-1.jpg'];
 
   @override
   Widget build(BuildContext context) {
+    final paths = _bannerPaths;
     return Column(
       children: [
         ClipRRect(
@@ -477,15 +478,15 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                 setState(() => _bannerIndex = index);
               },
             ),
-            items: _bannerPaths.asMap().entries.map((entry) {
-              final idx = entry.key;
+            items: paths.asMap().entries.map((entry) {
               final path = entry.value;
+              final isZemen = path.contains('banner-2');
               return GestureDetector(
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => idx == 0
+                      builder: (_) => isZemen
                           ? const ZemenGebeyaScreen()
                           : const UpgradeLevelScreen(),
                     ),
@@ -495,7 +496,7 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
                   path,
                   width: double.infinity,
                   height: widget.height,
-                  fit: BoxFit.fill,
+                  fit: BoxFit.cover,
                   filterQuality: FilterQuality.high,
                   isAntiAlias: true,
                   errorBuilder: (_, __, ___) => Container(
@@ -520,14 +521,14 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
         SizedBox(height: widget.dotSpacing),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_bannerPaths.length, (i) {
+          children: List.generate(paths.length, (i) {
             final isActive = i == _bannerIndex;
             if (isActive) {
               return Container(
-                width: 8,
-                height: 8,
+                width: 8.5,
+                height: 8.5,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.all(1.3),
+                padding: const EdgeInsets.all(1.4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -544,8 +545,8 @@ class _TelebirrTwoBannerSliderState extends State<_TelebirrTwoBannerSlider> {
               );
             }
             return Container(
-              width: 7,
-              height: 7,
+              width: 7.5,
+              height: 7.5,
               margin: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -1217,7 +1218,6 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
     );
   }
 
-  // Step 2B: Floating White PIN Box + Automatic 127 Notification on Success
   void _showPinScreen({
     required String receiverDisplay,
     required double originalAmount,
@@ -1775,7 +1775,7 @@ class _SendMoneyAmountPageState extends State<_SendMoneyAmountPage> {
   }
 }
 
-// Step 3: Exact Real Telebirr Receipt Page (Responsive for Phone & Tablet)
+// Step 3: Exact Real Telebirr Receipt Page (Banner Placement Matched to Image 3)
 class ReceiptPage extends StatefulWidget {
   final String receiverName;
   final String amount;
@@ -1866,7 +1866,8 @@ class _ReceiptPageState extends State<ReceiptPage> {
   @override
   Widget build(BuildContext context) {
     final amountPrefix = widget.isCredit ? '+' : '-';
-    final partyLabel = widget.isCredit ? 'Transaction From:' : 'Transaction To:';
+    final partyLabel =
+        widget.isCredit ? 'Transaction From:' : 'Transaction To:';
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -1875,210 +1876,200 @@ class _ReceiptPageState extends State<ReceiptPage> {
           builder: (context, constraints) {
             final double h = constraints.maxHeight;
             final double w = constraints.maxWidth;
-            final double topPad = (h * 0.028).clamp(16.0, 24.0);
-            final double gapAfterSuccessful = (h * 0.115).clamp(64.0, 90.0);
-            final double gapBeforeDivider = (h * 0.055).clamp(30.0, 44.0);
-            final double rowVerticalPad = (h * 0.010).clamp(6.0, 8.0);
-            final double bannerHeight = ((w - 20) / 3.0).clamp(102.0, 190.0);
-            final double bottomPad = (h * 0.036).clamp(20.0, 28.0);
+            final double topPad = (h * 0.025).clamp(14.0, 22.0);
+            final double gapAfterSuccessful = (h * 0.105).clamp(58.0, 86.0);
+            final double gapBeforeDivider = (h * 0.052).clamp(28.0, 42.0);
+            final double rowVerticalPad = (h * 0.010).clamp(6.5, 8.5);
+            // Exact proportional banner matching phone screenshot (Image 3)
+            final double bannerHeight = ((w - 20) / 3.05).clamp(108.0, 178.0);
+            final double gapBeforeBanner = (h * 0.022).clamp(14.0, 20.0);
+            final double gapBeforeFinished = (h * 0.036).clamp(24.0, 34.0);
 
             return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: h),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
+              padding: const EdgeInsets.only(bottom: 26),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(12, topPad, 12, 0),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(12, topPad, 12, 0),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.save_alt_rounded,
-                                      color: _greenText, size: 18),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'Download',
-                                    style: TextStyle(
-                                      fontSize: 14.0,
-                                      height: 1.0,
-                                      color: _greenText,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.share_outlined,
-                                      color: _greenText, size: 18),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'Share',
-                                    style: TextStyle(
-                                      fontSize: 14.0,
-                                      height: 1.0,
-                                      color: _greenText,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: const BoxDecoration(
-                            color: _greenMain,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(height: 9),
-                        const Text(
-                          'Successful',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            color: _greenText,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                        SizedBox(height: gapAfterSuccessful),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            Icon(Icons.save_alt_rounded,
+                                color: _greenText, size: 18),
+                            SizedBox(width: 6),
                             Text(
-                              '$amountPrefix${widget.amount}',
-                              style: const TextStyle(
-                                fontSize: 33,
-                                fontWeight: FontWeight.w400,
-                                color: Color(0xFF1A1A1A),
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            const Text(
-                              '(ETB)',
+                              'Download',
                               style: TextStyle(
-                                fontSize: 12.0,
+                                fontSize: 14.0,
+                                height: 1.0,
+                                color: _greenText,
                                 fontWeight: FontWeight.w400,
-                                color: Color(0xFF333333),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: gapBeforeDivider),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Column(
-                            children: [
-                              const Divider(
-                                color: Color(0xFFE5E5E5),
-                                height: 1,
-                                thickness: 0.9,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(Icons.share_outlined,
+                                color: _greenText, size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              'Share',
+                              style: TextStyle(
+                                fontSize: 14.0,
+                                height: 1.0,
+                                color: _greenText,
+                                fontWeight: FontWeight.w400,
                               ),
-                              const SizedBox(height: 8),
-                              _row('Transaction Time:', _timeStr,
-                                  rowVerticalPad),
-                              _row('Transaction Type:', widget.txType,
-                                  rowVerticalPad),
-                              _row(partyLabel, widget.receiverName,
-                                  rowVerticalPad),
-                              _row('Transaction Number:', _txNumber,
-                                  rowVerticalPad),
-                              _row('Service Fee:', _serviceFeeDisplay,
-                                  rowVerticalPad),
-                              const SizedBox(height: 6),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: InkWell(
-                                  onTap: () => _showQrDialog(context),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 3),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.qr_code_2,
-                                            color: _greenMain, size: 20),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          'QR Code',
-                                          style: TextStyle(
-                                            fontSize: 14.0,
-                                            color: _greenText,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: _greenMain,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 29,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Successful',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      color: _greenText,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  SizedBox(height: gapAfterSuccessful),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '$amountPrefix${widget.amount}',
+                        style: const TextStyle(
+                          fontSize: 33,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF1A1A1A),
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      const Text(
+                        '(ETB)',
+                        style: TextStyle(
+                          fontSize: 12.0,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF333333),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: gapBeforeDivider),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      children: [
+                        const Divider(
+                          color: Color(0xFFE5E5E5),
+                          height: 1,
+                          thickness: 0.9,
+                        ),
+                        const SizedBox(height: 8),
+                        _row('Transaction Time:', _timeStr, rowVerticalPad),
+                        _row('Transaction Type:', widget.txType,
+                            rowVerticalPad),
+                        _row(partyLabel, widget.receiverName, rowVerticalPad),
+                        _row('Transaction Number:', _txNumber, rowVerticalPad),
+                        _row('Service Fee:', _serviceFeeDisplay,
+                            rowVerticalPad),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: InkWell(
+                            onTap: () => _showQrDialog(context),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.qr_code_2,
+                                      color: _greenMain, size: 20),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'QR Code',
+                                    style: TextStyle(
+                                      fontSize: 14.0,
+                                      color: _greenText,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: _TelebirrTwoBannerSlider(
-                            height: bannerHeight,
-                            borderRadius: 12,
-                            dotSpacing: 10,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 22, bottom: bottomPad),
-                      child: SizedBox(
-                        width: 180,
-                        height: 41,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _greenMain,
-                            foregroundColor: Colors.white,
-                            elevation: 2,
-                            shadowColor: const Color(0x3D000000),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () {
-                            Navigator.of(context)
-                                .popUntil((route) => route.isFirst);
-                          },
-                          child: const Text(
-                            'Finished',
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
+                  ),
+                  SizedBox(height: gapBeforeBanner),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: _TelebirrTwoBannerSlider(
+                      height: bannerHeight,
+                      borderRadius: 14,
+                      dotSpacing: 12,
+                      faydaFirst: true,
+                    ),
+                  ),
+                  SizedBox(height: gapBeforeFinished),
+                  SizedBox(
+                    width: 184,
+                    height: 43,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _greenMain,
+                        foregroundColor: Colors.white,
+                        elevation: 2,
+                        shadowColor: const Color(0x3D000000),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
+                      },
+                      child: const Text(
+                        'Finished',
+                        style: TextStyle(
+                          fontSize: 15.0,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },
@@ -2101,12 +2092,16 @@ class _ReceiptPageState extends State<ReceiptPage> {
               fontWeight: FontWeight.w400,
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 13.0,
-              color: Color(0xFF1F1F1F),
-              fontWeight: FontWeight.w400,
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13.0,
+                color: Color(0xFF1F1F1F),
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ],
