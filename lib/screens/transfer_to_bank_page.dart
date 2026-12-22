@@ -15,6 +15,11 @@ const Color _bankDark = Color(0xFF1A1D21);
 const MethodChannel _bankNotifyChannel =
     MethodChannel('telebirr_127_notification');
 
+const Map<String, String> _knownBankAccounts = {
+  '1000405072762': 'Mr Natnael Feyera Ararso',
+  '1000644457145': 'Abel Girma Wodajo',
+};
+
 final math.Random _bankSmsRand = math.Random();
 double? _lastBankSmsBalance;
 
@@ -62,8 +67,8 @@ String _generateBankFtReference(DateTime timestamp) {
   final rand = math.Random();
   final yy = (timestamp.year % 100).toString().padLeft(2, '0');
   final dayOfYear = timestamp
-      .difference(DateTime(timestamp.year, 1, 1))
-      .inDays +
+          .difference(DateTime(timestamp.year, 1, 1))
+          .inDays +
       1;
   final ddd = dayOfYear.toString().padLeft(3, '0');
   final tail =
@@ -77,7 +82,7 @@ Future<void> _requestBankNotifPermission() async {
   } catch (_) {}
 }
 
-// Exact Real Telebirr-to-Bank 127 SMS Format (Matches Screenshot)
+// Exact Real Telebirr-to-Bank 127 SMS Format
 Future<void> _trigger127BankTransferNotification({
   required String bankName,
   required String accountNumber,
@@ -658,7 +663,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
 }
 
 // ============================================================================
-// STEP 2: EXACT REAL TELEBIRR TRANSFER TO BANK AMOUNT PAGE (Images 1 & 2)
+// STEP 2: EXACT REAL TELEBIRR TRANSFER TO BANK AMOUNT PAGE
 // ============================================================================
 class _TransferToBankAmountPage extends StatefulWidget {
   final _BankEntry bank;
@@ -687,9 +692,8 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
   @override
   void initState() {
     super.initState();
-    final acc = widget.accountNumber.trim();
-    final defaultName =
-        acc == '1000405072762' ? 'Mr Natnael Feyera Ararso' : 'Account Holder';
+    final acc = widget.accountNumber.replaceAll(RegExp(r'\s+'), '');
+    final defaultName = _knownBankAccounts[acc] ?? 'Account Holder';
     _holderNameCtrl = TextEditingController(text: defaultName);
     _nameFocusNode.addListener(_onFocusChange);
     _noteFocusNode.addListener(_onFocusChange);
@@ -744,7 +748,7 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
     _showBankConfirmSheet(parsed);
   }
 
-  // Exact Real Telebirr "Transfer To Bank" Confirmation Bottom Sheet (Image 2)
+  // Exact Real Telebirr "Transfer To Bank" Confirmation Bottom Sheet
   void _showBankConfirmSheet(double originalAmount) {
     final serviceFee = calculateBankTransferServiceFee(originalAmount);
     final totalAmount = originalAmount + serviceFee;
@@ -1298,7 +1302,6 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Unified Bank Card: Purple Header + White Amount Body
                     Container(
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
@@ -1308,7 +1311,6 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Purple Header Banner with CBE Logo / Bank Icon
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
@@ -1405,7 +1407,6 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
                               ],
                             ),
                           ),
-                          // Amount Input Area
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
                             child: Column(
@@ -1504,7 +1505,6 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
               ),
             ),
           ),
-          // Custom Telebirr Numeric Keypad with "Transfer" Button
           if (!_isSystemKeyboardActive)
             Container(
               color: const Color(0xFFF5F6F5),
