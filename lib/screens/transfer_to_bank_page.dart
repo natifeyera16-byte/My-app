@@ -1,14 +1,121 @@
 import 'dart:math' as math;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:telebirrbybr7/screens/other_tabs.dart';
 import 'package:telebirrbybr7/send_money_page.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 
 const Color _bankGreen = Color(0xFF8CC63F);
 const Color _bankBlue = Color(0xFF0084D6);
+const Color _bankPurple = Color(0xFF9B47DF);
 const Color _bankBg = Color(0xFFF5F6F7);
 const Color _bankDark = Color(0xFF1A1D21);
+
+const MethodChannel _bankNotifyChannel =
+    MethodChannel('telebirr_127_notification');
+
+final math.Random _bankSmsRand = math.Random();
+double? _lastBankSmsBalance;
+
+double _nextBankSmsBalance() {
+  for (int i = 0; i < 20; i++) {
+    final int wholeBirr = 500 + _bankSmsRand.nextInt(1801);
+    final int cents = wholeBirr == 2300
+        ? _bankSmsRand.nextInt(77)
+        : _bankSmsRand.nextInt(100);
+    final double val = wholeBirr + (cents / 100.0);
+    if (_lastBankSmsBalance == null ||
+        (val - _lastBankSmsBalance!).abs() >= 1.0) {
+      _lastBankSmsBalance = val;
+      return val;
+    }
+  }
+  _lastBankSmsBalance = 1485.76;
+  return _lastBankSmsBalance!;
+}
+
+// Transfer-to-Bank Service Fee (101-500 = 3.00 ETB exact; other tiers standard estimates)
+double calculateBankTransferServiceFee(double amount) {
+  if (amount <= 0) return 0.0;
+  if (amount <= 100) return 1.00;
+  if (amount <= 500) return 3.00;
+  if (amount <= 1500) return 6.00;
+  if (amount <= 5000) return 9.00;
+  if (amount <= 10000) return 12.00;
+  if (amount <= 25000) return 15.00;
+  return 20.00;
+}
+
+String _generateTelebirrBankTxNumber() {
+  const prefixes = ['DLA', 'DKB', 'DET', 'DAB', 'DKU', 'DLE'];
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  final rand = math.Random();
+  final prefix = prefixes[rand.nextInt(prefixes.length)];
+  final rest =
+      List.generate(7, (_) => chars[rand.nextInt(chars.length)]).join();
+  return '$prefix$rest';
+}
+
+String _generateBankFtReference(DateTime timestamp) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  final rand = math.Random();
+  final yy = (timestamp.year % 100).toString().padLeft(2, '0');
+  final dayOfYear = timestamp
+      .difference(DateTime(timestamp.year, 1, 1))
+      .inDays +
+      1;
+  final ddd = dayOfYear.toString().padLeft(3, '0');
+  final tail =
+      List.generate(5, (_) => chars[rand.nextInt(chars.length)]).join();
+  return 'FT$yy$ddd$tail';
+}
+
+Future<void> _requestBankNotifPermission() async {
+  try {
+    await _bankNotifyChannel.invokeMethod('requestPermission');
+  } catch (_) {}
+}
+
+// Exact Real Telebirr-to-Bank 127 SMS Format (Matches Screenshot)
+Future<void> _trigger127BankTransferNotification({
+  required String bankName,
+  required String accountNumber,
+  required double originalAmount,
+  required double serviceFee,
+  required String txNumber,
+  required String bankTxNumber,
+  required DateTime timestamp,
+}) async {
+  final feeExclVat = double.parse((serviceFee / 1.15).toStringAsFixed(2));
+  final vatAmount = double.parse((serviceFee - feeExclVat).toStringAsFixed(2));
+  final smsBalance = _nextBankSmsBalance();
+
+  final smsDate =
+      '${timestamp.day.toString().padLeft(2, '0')}/${timestamp.month.toString().padLeft(2, '0')}/${timestamp.year} '
+      '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}:${timestamp.second.toString().padLeft(2, '0')}';
+
+  final body = 'Dear Natnael\n'
+      'You have transferred ETB ${originalAmount.toStringAsFixed(2)} '
+      'successfully from your telebirr account 251968202653 '
+      'to $bankName account number $accountNumber on $smsDate. '
+      'Your telebirr transaction number is $txNumber '
+      'and your bank transaction number is $bankTxNumber. '
+      'The service fee is  ETB ${feeExclVat.toStringAsFixed(2)} '
+      'and  15% VAT on the service fee is ETB ${vatAmount.toStringAsFixed(2)}. '
+      'Your current balance is ETB ${smsBalance.toStringAsFixed(2)}. '
+      'To download your payment information please click this link: '
+      'https://transactioninfo.ethiotelecom.et/receipt/$txNumber\n'
+      'Thank you for using telebirr\n'
+      'Ethio telecom';
+
+  try {
+    await _bankNotifyChannel.invokeMethod('show127Notification', {
+      'title': '127',
+      'body': body,
+    });
+  } catch (_) {}
+}
 
 class _BankEntry {
   final String name;
@@ -80,6 +187,12 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
     'images/banner-2.jpg',
     'images/banner-1.jpg',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _requestBankNotifPermission();
+  }
 
   @override
   void dispose() {
@@ -333,7 +446,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       entry.value,
                       width: double.infinity,
                       height: bannerHeight,
-                      fit: BoxFit.fill,
+                      fit: BoxFit.cover,
                       filterQuality: FilterQuality.high,
                       isAntiAlias: true,
                     ),
@@ -367,7 +480,6 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
               }),
             ),
             const SizedBox(height: 12),
-            // Form Card (Select Bank + Account No + Next)
             Container(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
               decoration: BoxDecoration(
@@ -545,7 +657,9 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
   }
 }
 
-// Step 2: Transfer to Bank Amount + PIN + Receipt
+// ============================================================================
+// STEP 2: EXACT REAL TELEBIRR TRANSFER TO BANK AMOUNT PAGE (Images 1 & 2)
+// ============================================================================
 class _TransferToBankAmountPage extends StatefulWidget {
   final _BankEntry bank;
   final String accountNumber;
@@ -561,57 +675,588 @@ class _TransferToBankAmountPage extends StatefulWidget {
 }
 
 class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
-  final TextEditingController _amountCtrl = TextEditingController();
-  final TextEditingController _nameCtrl = TextEditingController();
+  late final TextEditingController _holderNameCtrl;
+  final TextEditingController _noteCtrl = TextEditingController();
+  final FocusNode _nameFocusNode = FocusNode();
+  final FocusNode _noteFocusNode = FocusNode();
+
+  late final double _availableBalance;
+  String _amount = '';
+  bool _isProcessing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final acc = widget.accountNumber.trim();
+    final defaultName =
+        acc == '1000405072762' ? 'Mr Natnael Feyera Ararso' : 'Account Holder';
+    _holderNameCtrl = TextEditingController(text: defaultName);
+    _nameFocusNode.addListener(_onFocusChange);
+    _noteFocusNode.addListener(_onFocusChange);
+
+    final rand = math.Random();
+    _availableBalance = 50000.0 + rand.nextInt(17658);
+  }
+
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
-    _amountCtrl.dispose();
-    _nameCtrl.dispose();
+    _nameFocusNode.removeListener(_onFocusChange);
+    _noteFocusNode.removeListener(_onFocusChange);
+    _nameFocusNode.dispose();
+    _noteFocusNode.dispose();
+    _holderNameCtrl.dispose();
+    _noteCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    final parsed =
-        double.tryParse(_amountCtrl.text.replaceAll(',', '').trim()) ?? 0;
-    if (parsed <= 0) return;
+  bool get _isSystemKeyboardActive =>
+      _nameFocusNode.hasFocus || _noteFocusNode.hasFocus;
 
+  void _onKeyTap(String val) {
+    setState(() {
+      if (val == '.' && _amount.contains('.')) return;
+      if (_amount.length >= 10) return;
+      _amount += val;
+    });
+  }
+
+  void _onBackspace() {
+    if (_amount.isNotEmpty) {
+      setState(() => _amount = _amount.substring(0, _amount.length - 1));
+    }
+  }
+
+  Future<void> _onTransferPressed() async {
+    if (_isProcessing) return;
+    final parsed = double.tryParse(_amount);
+    if (parsed == null || parsed <= 0) return;
+
+    _isProcessing = true;
     FocusScope.of(context).unfocus();
-    await showTelebirrLoadingDialog(context, milliseconds: 850);
+
+    await showTelebirrLoadingDialog(context, milliseconds: 750);
+    _isProcessing = false;
     if (!mounted) return;
+    _showBankConfirmSheet(parsed);
+  }
 
-    final fee = calculateTelebirrServiceFee(parsed);
-    final total = parsed + fee;
-    final now = DateTime.now();
-    final txNumber =
-        'DBK${(1000000 + math.Random().nextInt(8999999)).toString()}';
-    final holder = _nameCtrl.text.trim().isEmpty
-        ? '${widget.bank.name} (${widget.accountNumber})'
-        : '${_nameCtrl.text.trim()} - ${widget.bank.name}';
+  // Exact Real Telebirr "Transfer To Bank" Confirmation Bottom Sheet (Image 2)
+  void _showBankConfirmSheet(double originalAmount) {
+    final serviceFee = calculateBankTransferServiceFee(originalAmount);
+    final totalAmount = originalAmount + serviceFee;
 
-    TelebirrTxStore.instance.addTransaction(
-      TelebirrTxRecord(
-        txNumber: txNumber,
-        txType: 'Transfer to Bank',
-        partyName: holder,
-        partyPhone: widget.accountNumber,
-        amount: total,
-        serviceFee: fee,
-        isCredit: false,
-        timestamp: now,
-      ),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF6F7F6),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(ctx),
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Icon(Icons.close, color: Colors.black87, size: 24),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Transfer To Bank',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      formatEtbAmount(totalAmount),
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Text(
+                      'ETB',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Original Amount',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              color: Color(0xFF757575),
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Text(
+                            '${formatEtbAmount(originalAmount)}ETB',
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Service fee',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              color: Color(0xFF757575),
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Text(
+                            '${formatEtbAmount(serviceFee)}ETB',
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Payment Method',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          color: Color(0xFF757575),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const _BankConfirmWalletIcon(),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Balance',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '(Available Balance:${formatEtbAmount(_availableBalance)}ETB)',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: Color(0xFF8E8E8E),
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.check_circle,
+                            color: _bankGreen,
+                            size: 22,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _bankGreen,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _showBankPinOverlay(
+                        originalAmount: originalAmount,
+                        serviceFee: serviceFee,
+                        totalAmount: totalAmount,
+                      );
+                    },
+                    child: const Text(
+                      'Transfer',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
+  }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ReceiptPage(
-          receiverName: holder,
-          amount: formatEtbAmount(total),
-          serviceFee: formatEtbAmount(fee),
-          txNumber: txNumber,
-          timestamp: now,
-          txType: 'Transfer to Bank',
+  void _showBankPinOverlay({
+    required double originalAmount,
+    required double serviceFee,
+    required double totalAmount,
+  }) {
+    String pin = '';
+    bool submitted = false;
+    final formattedTotal = formatEtbAmount(totalAmount);
+    final formattedFee = formatEtbAmount(serviceFee);
+    final holderName = _holderNameCtrl.text.trim().isEmpty
+        ? widget.bank.name
+        : _holderNameCtrl.text.trim();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            void tapPin(String v) {
+              if (submitted || pin.length >= 6) return;
+              setModalState(() => pin += v);
+              if (pin.length == 6) {
+                submitted = true;
+                Future.delayed(const Duration(milliseconds: 180), () async {
+                  if (!mounted) return;
+                  Navigator.pop(ctx);
+                  await showTelebirrLoadingDialog(this.context,
+                      milliseconds: 850);
+                  if (!mounted) return;
+
+                  final txNow = DateTime.now();
+                  final txNumber = _generateTelebirrBankTxNumber();
+                  final bankTxNumber = _generateBankFtReference(txNow);
+
+                  TelebirrTxStore.instance.addTransaction(
+                    TelebirrTxRecord(
+                      txNumber: txNumber,
+                      txType: 'Transfer to Bank',
+                      partyName: holderName,
+                      partyPhone: widget.accountNumber,
+                      amount: totalAmount,
+                      serviceFee: serviceFee,
+                      isCredit: false,
+                      timestamp: txNow,
+                    ),
+                  );
+
+                  Future.delayed(const Duration(milliseconds: 450), () {
+                    _trigger127BankTransferNotification(
+                      bankName: widget.bank.name,
+                      accountNumber: widget.accountNumber,
+                      originalAmount: originalAmount,
+                      serviceFee: serviceFee,
+                      txNumber: txNumber,
+                      bankTxNumber: bankTxNumber,
+                      timestamp: txNow,
+                    );
+                  });
+
+                  Navigator.pushReplacement(
+                    this.context,
+                    MaterialPageRoute(
+                      builder: (_) => ReceiptPage(
+                        receiverName: holderName,
+                        amount: formattedTotal,
+                        serviceFee: formattedFee,
+                        txNumber: txNumber,
+                        timestamp: txNow,
+                        txType: 'Transfer to Bank',
+                      ),
+                    ),
+                  );
+                });
+              }
+            }
+
+            void backPin() {
+              if (submitted) return;
+              if (pin.isNotEmpty) {
+                setModalState(() => pin = pin.substring(0, pin.length - 1));
+              }
+            }
+
+            Widget pinKey(String v) {
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => tapPin(v),
+                  child: Container(
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        top: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
+                        right: BorderSide(color: Color(0xFFEAEAEA), width: 0.7),
+                      ),
+                    ),
+                    child: Text(
+                      v,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF222222),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return SizedBox(
+              height: MediaQuery.of(context).size.height,
+              child: Column(
+                children: [
+                  const Spacer(flex: 11),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 22),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: GestureDetector(
+                            onTap: () => Navigator.pop(ctx),
+                            child: const Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Icon(Icons.close,
+                                  color: Color(0xFF7A7A7A), size: 21),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Enter PIN',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF262626),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              formattedTotal,
+                              style: const TextStyle(
+                                fontSize: 27,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF1F1F1F),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            const Text(
+                              'ETB',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF333333),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 28),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Row(
+                            children: List.generate(6, (i) {
+                              final filled = i < pin.length;
+                              return Expanded(
+                                child: Container(
+                                  height: 44,
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 4.5),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEAECEF),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: filled
+                                      ? Container(
+                                          width: 10,
+                                          height: 10,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF222222),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(flex: 10),
+                  Container(
+                    color: Colors.white,
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(children: [pinKey('1'), pinKey('2'), pinKey('3')]),
+                          Row(children: [pinKey('4'), pinKey('5'), pinKey('6')]),
+                          Row(children: [pinKey('7'), pinKey('8'), pinKey('9')]),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  height: 62,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFE7E8EA),
+                                    border: Border(
+                                      top: BorderSide(
+                                          color: Color(0xFFDDDDDD), width: 0.7),
+                                      right: BorderSide(
+                                          color: Color(0xFFDDDDDD), width: 0.7),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              pinKey('0'),
+                              Expanded(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: backPin,
+                                  child: Container(
+                                    height: 62,
+                                    alignment: Alignment.center,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFE7E8EA),
+                                      border: Border(
+                                        top: BorderSide(
+                                            color: Color(0xFFDDDDDD),
+                                            width: 0.7),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.backspace_outlined,
+                                      color: Color(0xFF444444),
+                                      size: 23,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _keypadButton(String text) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _onKeyTap(text),
+        child: Container(
+          height: 56,
+          margin: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+              color: Colors.black87,
+            ),
+          ),
         ),
       ),
     );
@@ -619,8 +1264,8 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
 
   @override
   Widget build(BuildContext context) {
-    final canSend =
-        (double.tryParse(_amountCtrl.text.replaceAll(',', '').trim()) ?? 0) > 0;
+    final canSubmit = _amount.isNotEmpty && (double.tryParse(_amount) ?? 0) > 0;
+    final bool isCbe = widget.bank.logoKey == 'cbe';
 
     return Scaffold(
       backgroundColor: _bankBg,
@@ -628,114 +1273,416 @@ class _TransferToBankAmountPageState extends State<_TransferToBankAmountPage> {
         backgroundColor: _bankBg,
         foregroundColor: _bankDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: _bankDark),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: const Text(
           'Transfer to Bank',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: _bankDark,
+            fontSize: 18.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Center(
-                      child: _BankLogoWidget(logoKey: widget.bank.logoKey),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.bank.name,
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w600,
-                            color: _bankDark,
+      body: Column(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              behavior: HitTestBehavior.translucent,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Unified Bank Card: Purple Header + White Amount Body
+                    Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Purple Header Banner with CBE Logo / Bank Icon
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 18,
+                            ),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Color(0xFF9F4AE2), _bankPurple],
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                if (isCbe)
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.95),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Image.asset(
+                                      'images/cbe.png',
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                      errorBuilder: (_, __, ___) =>
+                                          const _CbeVectorFallback(),
+                                    ),
+                                  )
+                                else
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: SizedBox(
+                                      width: 28,
+                                      height: 28,
+                                      child: FittedBox(
+                                        fit: BoxFit.contain,
+                                        child: _BankLogoWidget(
+                                          logoKey: widget.bank.logoKey,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      TextField(
+                                        controller: _holderNameCtrl,
+                                        focusNode: _nameFocusNode,
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        textInputAction: TextInputAction.done,
+                                        onSubmitted: (_) =>
+                                            FocusScope.of(context).unfocus(),
+                                        cursorColor: Colors.white,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        decoration: const InputDecoration(
+                                          isDense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                          border: InputBorder.none,
+                                          hintText: 'Account Holder Name',
+                                          hintStyle: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 15.5,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        '${widget.bank.name} (${widget.accountNumber})',
+                                        style: TextStyle(
+                                          color: Colors.white.withOpacity(0.88),
+                                          fontSize: 13.0,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          // Amount Input Area
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Amount',
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    if (_amount.isNotEmpty)
+                                      Text(
+                                        _amount,
+                                        style: const TextStyle(
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    if (!_isSystemKeyboardActive)
+                                      Container(
+                                        width: 2,
+                                        height: 32,
+                                        margin: const EdgeInsets.only(left: 1),
+                                        color: _bankGreen,
+                                      ),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.only(left: 12),
+                                      decoration: BoxDecoration(
+                                        border: Border(
+                                          left: BorderSide(
+                                              color: Colors.grey.shade200),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        '(ETB)',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          color: Colors.black38,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Divider(
+                                  height: 26,
+                                  color: Color(0xFFEEEEEE),
+                                ),
+                                Text(
+                                  'Balance: ${formatEtbAmount(_availableBalance)}(ETB)',
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    color: Color(0xFF4B5563),
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: TextField(
+                        controller: _noteCtrl,
+                        focusNode: _noteFocusNode,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: _bankDark,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.accountNumber,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: Color(0xFF7D8187),
+                        decoration: const InputDecoration(
+                          hintText: 'Add notes(optional)',
+                          hintStyle: TextStyle(
+                            color: _bankGreen,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Custom Telebirr Numeric Keypad with "Transfer" Button
+          if (!_isSystemKeyboardActive)
+            Container(
+              color: const Color(0xFFF5F6F5),
+              padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  children: [
+                    const Icon(Icons.keyboard_arrow_down,
+                        color: Colors.black26, size: 22),
+                    Row(
+                      children: [
+                        _keypadButton('1'),
+                        _keypadButton('2'),
+                        _keypadButton('3'),
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _onBackspace,
+                            child: Container(
+                              height: 56,
+                              margin: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(Icons.backspace_outlined,
+                                  color: Colors.black87, size: 22),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              TextField(
-                controller: _nameCtrl,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: 'Account Holder Name (Optional)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _amountCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: 'Amount (ETB)',
-                  hintText: '0.00',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        canSend ? _bankGreen : const Color(0xFFD5E6C5),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            children: [
+                              Row(children: [
+                                _keypadButton('4'),
+                                _keypadButton('5'),
+                                _keypadButton('6'),
+                              ]),
+                              Row(children: [
+                                _keypadButton('7'),
+                                _keypadButton('8'),
+                                _keypadButton('9'),
+                              ]),
+                              Row(children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => _onKeyTap('0'),
+                                    child: Container(
+                                      height: 56,
+                                      margin: const EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        '0',
+                                        style: TextStyle(
+                                          fontSize: 23,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                _keypadButton('.'),
+                              ]),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: canSubmit ? _onTransferPressed : null,
+                            child: Container(
+                              height: 180,
+                              margin: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: canSubmit
+                                    ? _bankGreen
+                                    : const Color(0xFFDCEAD0),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Text(
+                                'Transfer',
+                                style: TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  onPressed: canSend ? _submit : null,
-                  child: const Text(
-                    'Transfer',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
 }
 
+class _BankConfirmWalletIcon extends StatelessWidget {
+  const _BankConfirmWalletIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 26,
+      height: 24,
+      child: CustomPaint(painter: _BankConfirmWalletPainter()),
+    );
+  }
+}
+
+class _BankConfirmWalletPainter extends CustomPainter {
+  const _BankConfirmWalletPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(w * 0.44, h * 0.08, w * 0.84, h * 0.34),
+        topLeft: const Radius.circular(3.0),
+        topRight: const Radius.circular(3.0),
+      ),
+      Paint()..color = const Color(0xFFF6C618),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.06, h * 0.24, w * 0.92, h * 0.92),
+        const Radius.circular(3.8),
+      ),
+      Paint()..color = _bankGreen,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(w * 0.62, h * 0.45, w * 0.94, h * 0.71),
+        topLeft: const Radius.circular(4.5),
+        bottomLeft: const Radius.circular(4.5),
+        topRight: const Radius.circular(2.5),
+        bottomRight: const Radius.circular(2.5),
+      ),
+      Paint()..color = const Color(0xFF7CB732),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.76, h * 0.58),
+      w * 0.08,
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 // ============================================================================
-// NO RECORD ILLUSTRATION (Exact Green Check Document + Yellow x_x Badge)
+// NO RECORD ILLUSTRATION
 // ============================================================================
 class _NoRecordIllustration extends StatelessWidget {
   const _NoRecordIllustration();
@@ -758,21 +1705,18 @@ class _NoRecordPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Back darker green stacked layer
     final backCard = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.14, h * 0.04, w * 0.84, h * 0.84),
       const Radius.circular(8),
     );
     canvas.drawRRect(backCard, Paint()..color = const Color(0xFF70AC2E));
 
-    // Front vibrant telebirr green card
     final frontCard = RRect.fromRectAndRadius(
       Rect.fromLTRB(w * 0.07, h * 0.04, w * 0.76, h * 0.84),
       const Radius.circular(8),
     );
     canvas.drawRRect(frontCard, Paint()..color = _bankGreen);
 
-    // Bold white checkmark
     final check = Path()
       ..moveTo(w * 0.25, h * 0.44)
       ..lineTo(w * 0.37, h * 0.56)
@@ -787,7 +1731,6 @@ class _NoRecordPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Yellow circular face badge at bottom-right
     final badgeC = Offset(w * 0.73, h * 0.71);
     final badgeR = w * 0.22;
     canvas.drawCircle(badgeC, badgeR, Paint()..color = const Color(0xFFF9CA24));
@@ -798,19 +1741,16 @@ class _NoRecordPainter extends CustomPainter {
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
 
-    // Left 'x' eye
     canvas.drawLine(Offset(badgeC.dx - 10, badgeC.dy - 6),
         Offset(badgeC.dx - 4, badgeC.dy), facePaint);
     canvas.drawLine(Offset(badgeC.dx - 4, badgeC.dy - 6),
         Offset(badgeC.dx - 10, badgeC.dy), facePaint);
 
-    // Right 'x' eye
     canvas.drawLine(Offset(badgeC.dx + 4, badgeC.dy - 6),
         Offset(badgeC.dx + 10, badgeC.dy), facePaint);
     canvas.drawLine(Offset(badgeC.dx + 10, badgeC.dy - 6),
         Offset(badgeC.dx + 4, badgeC.dy), facePaint);
 
-    // Flat mouth line
     canvas.drawLine(Offset(badgeC.dx - 6, badgeC.dy + 6),
         Offset(badgeC.dx + 6, badgeC.dy + 6), facePaint);
   }
@@ -820,7 +1760,7 @@ class _NoRecordPainter extends CustomPainter {
 }
 
 // ============================================================================
-// BANK & MICROFINANCE LOGOS (Including Real CBE Logo + All 44 Grid Icons)
+// BANK & MICROFINANCE LOGOS
 // ============================================================================
 class _BankLogoWidget extends StatelessWidget {
   final String logoKey;
@@ -1191,8 +2131,7 @@ class _MiniCardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          Offset.zero & size, const Radius.circular(2.5)),
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2.5)),
       Paint()..color = _bankGreen,
     );
     canvas.drawRect(
