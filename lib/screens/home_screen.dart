@@ -3,13 +3,14 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:telebirrbybr7/colors.dart';
 import 'package:telebirrbybr7/constants.dart';
 import 'package:telebirrbybr7/screens/other_tabs.dart';
 import 'package:telebirrbybr7/widgets/grid_content.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
 
-const Color _telebirrGreen = Color(0xFF8CC63F);
+const Color _telebirrGreen = telebirrGreen;
 const Color _telebirrLabelTint = Color(0xFFF3FCE8);
 
 const ColorFilter _crispHomeLogoFilter = ColorFilter.matrix(<double>[
@@ -251,20 +252,24 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
     final bool isTablet = screenW >= 500;
-    final double hPad = isTablet ? 14.0 : 10.0;
-    final double headerHeight = isTablet ? 228.0 : 210.0;
+    final double hPad = isTablet ? 18.0 : 10.0;
+    final double headerHeight = isTablet ? 255.0 : 210.0;
     final double bannerWidth = (screenW - hPad) * 0.92 - 10.0;
-    final double bannerHeight = (bannerWidth / 2.82).clamp(112.0, 210.0);
+    final double bannerHeight = isTablet
+        ? (bannerWidth / 3.2).clamp(112.0, 165.0)
+        : (bannerWidth / 2.82).clamp(112.0, 210.0);
     final double qrHorizontalPad = (screenW * 0.085).clamp(28.0, 56.0);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: telebirrBackground,
       appBar: AppBar(
-        toolbarHeight: isTablet ? 50 : 46,
+        toolbarHeight: isTablet ? 48 : 46,
+        centerTitle: false,
+        titleSpacing: hPad,
         elevation: 0,
         scrolledUnderElevation: 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF8CC63F),
+          statusBarColor: telebirrGreen,
           statusBarIconBrightness: Brightness.light,
         ),
         backgroundColor: Colors.white,
@@ -306,20 +311,29 @@ class _HomeScreenState extends State<HomeScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
+                      // Keep the existing wave, but stay close to the
+                      // flat #8DC73F header in the screenshots instead
+                      // of darkening noticeably at the bottom-right.
                       colors: [
-                        Color(0xFF94D042),
-                        Color(0xFF8CC63E),
-                        Color(0xFF7EB834),
+                        Color(0xFF92CC42),
+                        Color(0xFF8DC73F),
+                        Color(0xFF87C23B),
                       ],
                     ),
                   ),
                   child: CustomPaint(
                     painter: _RealTelebirrBalanceWavePainter(),
                     child: Padding(
+                      // Measured from the Home screenshot: greeting near
+                      // the top, a large green gap below the small
+                      // balances, then the orange strip.
                       padding: EdgeInsets.fromLTRB(
-                          isTablet ? 16 : 12, 8, isTablet ? 16 : 12, 36),
+                        isTablet ? 13 : 12,
+                        isTablet ? 10 : 8,
+                        isTablet ? 13 : 12,
+                        isTablet ? 56 : 36,
+                      ),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -328,11 +342,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               _CleanBalanceHeaderActions(),
                             ],
                           ),
+                          SizedBox(height: isTablet ? 30 : 14),
                           Column(
                             children: [
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
+                                  // Balances the eye icon on the right so
+                                  // the label is truly centred.
+                                  const SizedBox(width: 26.5),
                                   Text(
                                     'Balance (ETB)',
                                     style: TextStyle(
@@ -351,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 11),
+                              SizedBox(height: isTablet ? 11 : 8),
                               GestureDetector(
                                 onTap: _switchFlexibleBalance,
                                 onLongPress: _openManualBalanceDialog,
@@ -381,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                           ),
+                          SizedBox(height: isTablet ? 22 : 12),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: Row(
@@ -434,9 +453,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   )
                                                 : const _BoldTelebirrAsterisks(
                                                     count: 6,
-                                                    size: 10.6,
+                                                    size: 9.6,
                                                     strokeWidth: 2.9,
-                                                    spacing: 2.8,
+                                                    spacing: 2.4,
                                                   ),
                                           ),
                                         ),
@@ -497,9 +516,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     )
                                                   : const _BoldTelebirrAsterisks(
                                                       count: 6,
-                                                      size: 10.6,
+                                                      size: 9.6,
                                                       strokeWidth: 2.9,
-                                                      spacing: 2.8,
+                                                      spacing: 2.4,
                                                     ),
                                             ),
                                           ),
@@ -522,17 +541,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: 0,
                 right: 0,
                 child: Container(
-                  height: 22,
+                  height: isTablet ? 19 : 22,
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFFF6AD36),
-                        Color(0xFFF4A42B),
+                        Color(0xFFFEB944),
+                        Color(0xFFFDBA3A),
                       ],
                     ),
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(18),
-                      topRight: Radius.circular(18),
+                      topLeft: Radius.circular(14),
+                      topRight: Radius.circular(14),
                     ),
                   ),
                   alignment: Alignment.center,
@@ -553,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(top: 6, bottom: 18),
+              padding: EdgeInsets.only(top: isTablet ? 18 : 6, bottom: 18),
               child: Column(
                 children: [
                   Padding(
@@ -563,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       gridLabel: topGridLabel,
                     ),
                   ),
-                  SizedBox(height: isTablet ? 16 : 14),
+                  SizedBox(height: isTablet ? 18 : 14),
                   Padding(
                     padding: EdgeInsets.only(left: hPad),
                     child: CarouselSlider(
@@ -638,7 +657,7 @@ class _HomeScreenState extends State<HomeScreen> {
               height: isTablet ? 48 : 46,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0084D6),
+                  backgroundColor: const Color(0xFF0187D0),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
