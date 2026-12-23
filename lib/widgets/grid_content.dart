@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../colors.dart';
 import '../screens/other_tabs.dart';
 import '../screens/transfer_to_bank_page.dart';
 import '../send_money_page.dart';
 
-const Color _telebirrGreen = Color(0xFF89C53B);
-const Color _softMenuGreen = Color(0xFF9AC95B);
+const Color _telebirrGreen = telebirrGreen;
+const Color _softMenuGreen = telebirrGreen;
 
 class GridContent extends StatelessWidget {
   const GridContent({
@@ -151,7 +152,7 @@ class GridContent extends StatelessWidget {
     final bool isTablet = screenW >= 500;
     final double tileExtent = isTablet ? 114.0 : 100.0;
     final double iconHeight = isTablet ? 42.0 : 38.0;
-    final double labelSize = isTablet ? 12.2 : 11.2;
+    final double labelSize = isTablet ? 13.0 : 11.2;
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -160,8 +161,8 @@ class GridContent extends StatelessWidget {
         shrinkWrap: true,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4,
-          mainAxisSpacing: isTablet ? 12 : 10,
-          crossAxisSpacing: isTablet ? 10 : 8,
+          mainAxisSpacing: isTablet ? 20 : 10,
+          crossAxisSpacing: isTablet ? 13 : 8,
           mainAxisExtent: tileExtent,
         ),
         itemCount: gridLabel.length,
